@@ -1,0 +1,312 @@
+{
+  "overall": {
+    "mutations": 30,
+    "coverage_recall": {
+      "hit": 0,
+      "total": 471,
+      "rate": 0.0
+    },
+    "coverage_precision": {
+      "hit": 0,
+      "total": 0,
+      "rate": null
+    },
+    "failure_recall": {
+      "hit": 0,
+      "total": 142,
+      "rate": 0.0
+    },
+    "mutations_with_a_failing_file_suggested": {
+      "hit": 0,
+      "total": 23,
+      "rate": 0.0
+    },
+    "mutations_with_no_suggestion": 30
+  },
+  "projects": {
+    "httpx-oauth": {
+      "mutations": 10,
+      "coverage_recall": {
+        "hit": 0,
+        "total": 21,
+        "rate": 0.0
+      },
+      "coverage_precision": {
+        "hit": 0,
+        "total": 0,
+        "rate": null
+      },
+      "failure_recall": {
+        "hit": 0,
+        "total": 21,
+        "rate": 0.0
+      },
+      "mutations_with_a_failing_file_suggested": {
+        "hit": 0,
+        "total": 8,
+        "rate": 0.0
+      },
+      "mutations_with_no_suggestion": 10
+    },
+    "pydantic-settings": {
+      "mutations": 10,
+      "coverage_recall": {
+        "hit": 0,
+        "total": 27,
+        "rate": 0.0
+      },
+      "coverage_precision": {
+        "hit": 0,
+        "total": 0,
+        "rate": null
+      },
+      "failure_recall": {
+        "hit": 0,
+        "total": 27,
+        "rate": 0.0
+      },
+      "mutations_with_a_failing_file_suggested": {
+        "hit": 0,
+        "total": 10,
+        "rate": 0.0
+      },
+      "mutations_with_no_suggestion": 10
+    },
+    "sqlmodel": {
+      "mutations": 10,
+      "coverage_recall": {
+        "hit": 0,
+        "total": 423,
+        "rate": 0.0
+      },
+      "coverage_precision": {
+        "hit": 0,
+        "total": 0,
+        "rate": null
+      },
+      "failure_recall": {
+        "hit": 0,
+        "total": 94,
+        "rate": 0.0
+      },
+      "mutations_with_a_failing_file_suggested": {
+        "hit": 0,
+        "total": 5,
+        "rate": 0.0
+      },
+      "mutations_with_no_suggestion": 10
+    }
+  },
+  "mutations": [
+    {
+      "id": "httpx-oauth-01",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-02",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-03",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-04",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-05",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-06",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-07",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-08",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-09",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "httpx-oauth-10",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-01",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-02",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-03",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-04",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-05",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-06",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-07",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-08",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-09",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-settings-10",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "sqlmodel-01",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "sqlmodel-02",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "sqlmodel-03",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "sqlmodel-04",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": true
+    },
+    {
+      "id": "sqlmodel-05",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "sqlmodel-06",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": true
+    },
+    {
+      "id": "sqlmodel-07",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "sqlmodel-08",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "sqlmodel-09",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": false
+    },
+    {
+      "id": "sqlmodel-10",
+      "suggested": [],
+      "suggested_and_covering": [],
+      "suggested_and_failing": [],
+      "suite_broken": true
+    }
+  ]
+}

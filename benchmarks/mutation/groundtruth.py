@@ -1,0 +1,116 @@
+"""Record which test files cover and which fail for each frozen mutation.
+
+python -m benchmarks.mutation.groundtruth CHECKOUTS_DIR --python PROJECT=PYTHON [...]
+Each PYTHON is an environment with the project's requirements from projects.json.
+This step runs the projects' own tests and never calls ImpactLens.
+"""
+import argparse
+import ast
+import json
+import os
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).parent
+RESULT = re.compile(r"^(?:FAILED|ERROR) ([^\s:]+\.py)")
+
+
+def _pytest(python, checkout, project, *extra, env=None):
+    command = [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "-o", "addopts=",
+               *project["tests"], *project["pytest_args"], *extra]
+    return subprocess.run(command, cwd=checkout, capture_output=True, text=True, timeout=900, env=env)
+
+
+def _function_lines(checkout, path, line):
+    tree = ast.parse((checkout / path).read_text(encoding="utf-8"))
+    function = next(node for node in ast.walk(tree)
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.lineno == line)
+    return set(range(function.body[0].lineno, function.end_lineno + 1))
+
+
+def coverage_by_line(python, checkout, project):
+    with tempfile.TemporaryDirectory() as directory:
+        data_file = Path(directory) / ".coverage"
+        env = {**os.environ, "COVERAGE_FILE": str(data_file)}
+        result = _pytest(python, checkout, project, f"--cov={project['source']}", "--cov-context=test",
+                         "--cov-report=", env=env)
+        if result.returncode != 0:
+            raise SystemExit(f"{project['id']} baseline suite failed:\n{result.stdout[-2000:]}")
+        script = (
+            "import json, sys\nfrom coverage import CoverageData\n"
+            "data = CoverageData(sys.argv[1]); data.read()\n"
+            "out = {path: {str(line): sorted(contexts) for line, contexts in data.contexts_by_lineno(path).items()}"
+            " for path in data.measured_files()}\nprint(json.dumps(out))\n"
+        )
+        output = subprocess.run([python, "-c", script, str(data_file)], capture_output=True, text=True, check=True)
+    root = str(checkout.resolve()) + os.sep
+    return {path.removeprefix(root).replace(os.sep, "/"): lines for path, lines in json.loads(output.stdout).items()}
+
+
+def context_file(context, modules):
+    """Map a coverage context to its test file.
+
+    pytest-cov labels contexts "tests/test_x.py::test_a|run"; a project's own
+    dynamic_context = "test_function" labels them "tests.test_x.test_a".
+    """
+    if "::" in context:
+        return context.split("::")[0]
+    parts = context.split(".")
+    for end in range(len(parts) - 1, 0, -1):
+        path = modules.get(".".join(parts[:end]))
+        if path:
+            return path
+    return None
+
+
+def test_files(python, checkout, project):
+    result = _pytest(python, checkout, project, "--collect-only")
+    return sorted({line.split("::")[0] for line in result.stdout.splitlines() if "::" in line})
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("checkouts", type=Path)
+    parser.add_argument("--python", action="append", required=True, metavar="PROJECT=PYTHON")
+    parser.add_argument("--output", type=Path, default=HERE / "groundtruth.json")
+    args = parser.parse_args()
+    pythons = dict(item.split("=", 1) for item in args.python)
+    config = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
+    manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))["mutations"]
+    results = {"projects": {}, "mutations": []}
+
+    for project in config["projects"]:
+        checkout = (args.checkouts / project["id"]).resolve()
+        python = pythons[project["id"]]
+        if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=checkout,
+                          capture_output=True, text=True, check=True).stdout:
+            raise SystemExit(f"{checkout} has uncommitted changes")
+        lines = coverage_by_line(python, checkout, project)
+        files = test_files(python, checkout, project)
+        modules = {path.removesuffix(".py").replace("/", "."): path for path in files}
+        results["projects"][project["id"]] = {"test_files": files}
+
+        for mutation in (item for item in manifest if item["project"] == project["id"]):
+            body = _function_lines(checkout, mutation["path"], mutation["line"])
+            covering = sorted({path for line, contexts in lines.get(mutation["path"], {}).items()
+                               if int(line) in body
+                               for context in contexts if context and (path := context_file(context, modules))})
+            subprocess.run(["git", "apply", "-"], cwd=checkout, input=mutation["patch"], text=True, check=True)
+            try:
+                run = _pytest(python, checkout, project, "-rfE", "--tb=no")
+            finally:
+                subprocess.run(["git", "checkout", "--", "."], cwd=checkout, check=True)
+            failing = sorted({match.group(1) for line in run.stdout.splitlines() if (match := RESULT.match(line))})
+            results["mutations"].append({
+                "id": mutation["id"], "covering_files": covering, "failing_files": failing,
+                "pytest_exit": run.returncode, "suite_broken": run.returncode not in (0, 1),
+            })
+            print(f"{mutation['id']}: {len(covering)} covering, {len(failing)} failing, exit {run.returncode}")
+
+    args.output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
