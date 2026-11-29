@@ -1,0 +1,114 @@
+"""Write an ImpactLens report as Markdown for a GitHub Actions job summary.
+
+python -m github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT [--import-root FOLDER]
+"""
+import argparse
+import sys
+
+from analyzer import ImportRootError
+from cli import is_test_identifier
+from git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
+from request_budget import AnalysisLimitExceeded
+
+NOTE = (
+    "> ImpactLens reads source code; it does not run tests. Suggestions come from calls it "
+    "could resolve, so an empty section does not mean the change is safe. Calls on object "
+    "instances, constructors, and framework hooks are often missed."
+)
+
+
+def _code(text):
+    return f"`{text.replace('`', "'")}`"
+
+
+def _short(commit):
+    return commit[:7] if commit else "working tree"
+
+
+def _count(number, noun):
+    return f"{number} {noun}{'' if number == 1 else 's'}"
+
+
+def _section(title, items, limit):
+    lines = ["", f"### {title} ({len(items)})"]
+    lines.extend(f"- {item}" for item in items[:limit])
+    if len(items) > limit:
+        lines.append(f"- … and {len(items) - limit} more")
+    if not items:
+        lines.append("- none")
+    return lines
+
+
+def format_markdown(report, limit=10):
+    changed = report["changed_symbols"]
+    changed_ids = {symbol["id"] for symbol in changed}
+    tests = [test for test in report["related_tests"] if test not in changed_ids]
+    test_files = {}
+    for test in tests:
+        test_files.setdefault(test.split("::", 1)[0], []).append(test.split("::", 1)[-1])
+    callers = [
+        symbol for symbol in report["affected_symbols"]
+        if symbol not in changed_ids and symbol not in report["related_tests"] and not is_test_identifier(symbol)
+    ]
+    paths = [path for path in report["evidence_paths"] if path["source"] == "target"]
+
+    lines = [
+        "## ImpactLens impact summary",
+        "",
+        f"Compared {_code(_short(report['base_commit']))} (merge base) to "
+        f"{_code(_short(report['target_commit']))} (pull request head)."
+        + (f" Python import root: {_code(report['import_root'])}." if report.get("import_root") else ""),
+        "",
+        f"**{_count(len(changed), 'changed function')} · {_count(len(callers), 'unchanged caller')} · "
+        f"{_count(len(test_files), 'related test file')}**",
+        "",
+        NOTE,
+    ]
+    lines += _section("Changed functions", [
+        _code(symbol["id"]) + (f" ({symbol['change_type']})" if symbol.get("change_type") else "")
+        for symbol in changed
+    ], limit)
+    lines += _section("Related test files", [
+        f"{_code(path)}: {', '.join(_code(name) for name in names[:3])}"
+        + (f" and {len(names) - 3} more" if len(names) > 3 else "")
+        for path, names in sorted(test_files.items())
+    ], limit)
+    lines += _section("Unchanged callers", [_code(symbol) for symbol in callers], limit)
+    lines += _section("Impact paths", [
+        " ← ".join(_code(symbol.split("::", 1)[-1]) for symbol in path["symbols"]) for path in paths
+    ], limit)
+    routes = report["affected_routes"]
+    if routes:
+        lines += _section("Affected routes", [_code(f"{route['method']} {route['path']}") for route in routes], limit)
+    grouped = {}
+    for item in [*report["analysis_errors"], *report["analysis_warnings"]]:
+        grouped.setdefault(item.get("message") or item.get("error"), set()).add(item["path"])
+    if grouped:
+        total = sum(len(report[key]) for key in ("analysis_errors", "analysis_warnings"))
+        lines += ["", "<details>", f"<summary>{_count(total, 'analysis warning')}</summary>", ""]
+        for message, files in sorted(grouped.items(), key=lambda entry: -len(entry[1])):
+            example = sorted(files)[0]
+            lines.append(f"- {message} ({_count(len(files), 'file')}, e.g. {_code(example)})")
+        lines += ["", "</details>"]
+    return "\n".join(lines) + "\n"
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("repository")
+    parser.add_argument("base_commit")
+    parser.add_argument("head_commit")
+    parser.add_argument("--import-root", metavar="FOLDER")
+    parser.add_argument("--limit", type=int, default=10, help="Items shown per section")
+    args = parser.parse_args(arguments)
+    try:
+        report = analyze_change(args.repository, args.base_commit, args.head_commit, import_root=args.import_root)
+    except (ImportRootError, AnalysisGitError, AnalysisTimeoutError, AnalysisLimitExceeded) as error:
+        print(f"## ImpactLens impact summary\n\nImpactLens could not analyze this change: {error}\n")
+        return 1
+    sys.stdout.write(format_markdown(report, limit=args.limit))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
