@@ -262,6 +262,11 @@ def pytest_fixture_qualnames(tree):
     function or class body hides it.
     """
     bindings = module_level_bindings(tree, "", False)
+    # A relative import (`from .pytest import fixture`) names project code, never the pytest package.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level:
+            for alias in node.names:
+                bindings.setdefault(alias.asname or alias.name, set()).add(None)
 
     def imports_only(name, targets):
         bound = bindings.get(name)

@@ -330,3 +330,19 @@ def test_fixture_detection_uses_the_binding_visible_at_the_decorator(tmp_path):
     assert {"test_reassigned", "test_other_import", "TestGroup.test_class_binding",
             "outer.test_parameter_binding"} <= tests
     assert "test_still_a_fixture" not in tests
+
+
+def test_relative_pytest_helper_is_not_the_pytest_package(tmp_path):
+    _write_package(tmp_path, {
+        "tests/__init__.py": "",
+        "tests/pytest.py": "def fixture(function):\n    return function\n",
+        "tests/test_local.py": (
+            "from .pytest import fixture\nfrom . import pytest\n\n"
+            "@fixture\ndef test_local_name():\n    assert True\n\n"
+            "@pytest.fixture\ndef test_local_module():\n    assert True\n"
+        ),
+    })
+
+    tests = next(file for file in analyze_repository(tmp_path)["files"] if file["path"] == "tests/test_local.py")["tests"]
+
+    assert [test["qualname"] for test in tests] == ["test_local_name", "test_local_module"]
