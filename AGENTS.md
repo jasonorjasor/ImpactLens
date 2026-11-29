@@ -71,8 +71,33 @@
 - Limitation. Reassigned names, complex annotations, inherited methods, and HTTP dispatch remain outside this rule. The existing test-name heuristic can label a `test_`-named fixture as a test.
 - Evidence. Replaying five pinned FastAPI Users mutations against recorded test outcomes increased observed covering file/mutation pairs found from 1 of 9 to 3 of 9 and observed failing pairs found from 1 of 6 to 3 of 6. All three suggestions matched both outcomes in this sample. Eight of nine pinned PR reports matched exactly. FastAPI Users #1552 added a verified method call from the `test_app` fixture in `tests/test_openapi.py`.
 
+### 2026-11-29 — Do not report pytest fixtures as tests
+
+- Choice. Exclude functions decorated with `pytest.fixture`, `fixture`, or `pytest_asyncio.fixture` from related tests, including methods inside test classes.
+- Reason. Test detection was name-based, so FastAPI Users #1552 reported the `test_app` fixture as a test.
+- Alternative. Read pytest's collection. Not chosen; ImpactLens reads source and never imports project code.
+- Limitation. Fixtures created through aliases (`import pytest as pt`) or wrapper decorators are still detected by name only.
+- Evidence. A regression test covers four decorator forms and a fixture method. Of the nine pinned PR reports, only #1552 changed: one related test (the fixture) removed. All casebook checks pass.
+
+### 2026-11-29 — Held-out mutation benchmark
+
+- Choice. Freeze 30 seeded mutations in three outside projects (httpx-oauth, pydantic-settings, SQLModel) and measure coverage and failure ground truth from their own suites. Score ImpactLens per (mutation, test file) pair. See `benchmarks/mutation/README.md`.
+- Reason. Earlier gains were measured on the same FastAPI Users mutations that motivated the changes, so they could not show how ImpactLens does on new code.
+- Alternative. Grow the FastAPI Users set. Not chosen; it already guided design, so it is development data.
+- Rule. This set scores changes and never chooses them. If it starts guiding design, freeze a new set with a new seed and new projects before quoting results.
+- Result. ImpactLens suggested no test file for any of the 30 mutations: 0 of 471 covering pairs and 0 of 142 failing pairs. It traced callers for 11 mutations, but no path reached a test. Inspection showed three causes: calls on instances, constructors not linked to `__init__`, and framework hooks.
+- Limitation. Thirty coarse entry mutations in library code; three mutations broke pytest and are excluded from failure scores.
+
+### 2026-11-29 — Read-only pull request summary action
+
+- Choice. A composite action (`action.yml`) installs ImpactLens in a separate environment, compares the pull request's merge base with its head, and writes Markdown (`github_summary.py`) to the job summary. Repeated warnings are grouped and collapsed.
+- Reason. Reviewers work in pull requests. A job summary needs only `contents: read`, so it is safe for pull requests from forks.
+- Alternative. A pull request comment. Deferred; it needs write permission and separate handling for forks.
+- Limitation. The summary never fails the check, and it says that empty sections do not mean a change is safe. The action has been tested only by simulating its steps on a local repository; the first real run will be this repository's next pull request.
+
 ## Next steps
 
-1. Start with a read-only GitHub Actions PR job summary using pinned merge-base and head commits. Present test files and source evidence without implying individual pytest nodes were collected.
-2. Evaluate public PR-link input separately from the PR workflow.
-3. Prioritize dotted module calls, inherited method lookups, local instance types, or HTTP and fixture wiring using measured misses.
+1. Open a pull request in this repository to see the first real job summary.
+2. Link constructor calls (`Cls(...)`) to `Cls.__init__` and resolve methods on simple local instances (`x = Cls(); x.method()`, `with Cls() as x`). Instance calls were already a known gap; constructor linking was first noticed while inspecting held-out misses, so a held-out gain from it is weaker evidence. Design both from development data (the real-PR casebook and FastAPI Users), score on this set, and freeze a second held-out set before quoting an improvement.
+3. Evaluate public PR-link input separately from the PR workflow.
+4. Dotted module calls, inherited method lookups, and `Optional[X]` annotations, prioritized by measured misses.

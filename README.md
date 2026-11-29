@@ -13,6 +13,7 @@ The walkthrough uses actual local-app captures, with loading pauses shortened.
 For a repeatable walkthrough, see [DEMO.md](DEMO.md).
 For small hand-reviewed examples and a known missed dependency, see [benchmarks/ACCURACY.md](benchmarks/ACCURACY.md).
 For findings and limitations on nine frozen real pull requests, see [the real-PR casebook](benchmarks/PR_REVIEW.md).
+For measured test-suggestion accuracy on 30 held-out mutations in three outside projects, see [the mutation benchmark](benchmarks/mutation/README.md).
 For the local first-review exercise and observation guide, see [the usability checkpoint](docs/usability/README.md).
 For the proposed Docker deployment and host checks, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -150,6 +151,36 @@ If a Python file cannot be parsed, `analysis_errors` names the file and version.
 
 Reports use `schema_version: 3`. `resolved_commits` pins the analyzed snapshots; `symbol_locations` and `call_sites` preserve versioned definitions and call-site evidence for reported connections. See [the report schema](docs/REPORT_SCHEMA.md) for fields and compatibility notes.
 
+## Run on pull requests
+
+ImpactLens can write a summary to each pull request's GitHub Actions job page.
+It reads code only: it needs no secrets or write permissions, runs on pull
+requests from forks, and never fails the check.
+
+```yaml
+name: ImpactLens summary
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # ImpactLens compares from the pull request's merge base
+          persist-credentials: false
+      - uses: jasonorjasor/ImpactLens@master
+        with:
+          import-root: backend  # optional, as with --import-root
+```
+
+The summary lists changed functions, unchanged callers, related test files,
+impact paths, and grouped analysis warnings. Generate the same Markdown locally
+with `python -m github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT`. This
+repository runs the action on its own pull requests.
+
 ## Run the API
 
 Start the development server:
@@ -188,6 +219,7 @@ To preview the built app with one server, build the frontend with `npm run build
 - `analyzer.py` contains the Python parsing and dependency analysis.
 - `git_analyzer.py` connects the analysis to Git commits.
 - `cli.py` formats an impact report for the terminal or as JSON.
+- `github_summary.py` formats a report as Markdown for pull request job summaries; `action.yml` runs it in GitHub Actions.
 - `repository_loader.py` validates and temporarily clones public GitHub repositories.
 - `api.py` exposes the analyzer through FastAPI.
 - `web.py` serves a built frontend alongside the API.

@@ -14,6 +14,9 @@ never used to design ImpactLens.
   tune analyzer rules. Choose features from other evidence (the real-PR casebook,
   development mutations), then score them here. If this set starts guiding
   design, freeze a new one with a new seed and new projects.
+- **Disclosed contamination.** Inspecting the first results (below) exposed that
+  constructor calls are not linked to `__init__`. A later gain from fixing that
+  is weaker evidence on this set. Confirm it on a newly frozen set.
 - **Fixed scope.** Projects, pinned commits, source packages, test folders, and
   excluded tests are in `projects.json`. Tests that already failed on the
   unmodified commit are deselected there.
