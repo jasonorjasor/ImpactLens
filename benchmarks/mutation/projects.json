@@ -1,0 +1,37 @@
+{
+  "seed": 20261129,
+  "mutations_per_project": 10,
+  "kinds": ["raise_at_entry", "return_at_entry", "negate_first_if"],
+  "projects": [
+    {
+      "id": "httpx-oauth",
+      "url": "https://github.com/frankie567/httpx-oauth",
+      "commit": "8570ab5bff5cf10c802abbcc9cb4f80de2510b16",
+      "source": "httpx_oauth",
+      "tests": ["tests"],
+      "pytest_args": [],
+      "requirements": ["-e .", "pytest", "pytest-cov", "pytest-asyncio", "pytest-mock", "respx", "fastapi"]
+    },
+    {
+      "id": "pydantic-settings",
+      "url": "https://github.com/pydantic/pydantic-settings",
+      "commit": "9606359b83435a4a3ad99e596f3e87b05d94b3d7",
+      "source": "pydantic_settings",
+      "tests": ["tests"],
+      "pytest_args": ["--ignore=tests/test_docs.py"],
+      "requirements": ["-e .[yaml,toml]", "pytest", "pytest-cov", "pytest-mock", "pytest-examples"]
+    },
+    {
+      "id": "sqlmodel",
+      "url": "https://github.com/fastapi/sqlmodel",
+      "commit": "8debceb2d5bf1574b92c0d86199767d5efe7028c",
+      "source": "sqlmodel",
+      "tests": ["tests"],
+      "pytest_args": [
+        "--deselect=tests/test_tutorial/test_create_db_and_table/test_tutorial001.py::test_create_db_and_table[tutorial001]",
+        "--deselect=tests/test_tutorial/test_fastapi/test_app_testing/test_tutorial001_tests_main.py::test_run_tests[tutorial001]"
+      ],
+      "requirements": ["-e .", "pytest", "pytest-cov", "dirty-equals", "fastapi", "httpx", "black", "jinja2", "greenlet", "alembic", "typer", "aiosqlite", "pyyaml"]
+    }
+  ]
+}

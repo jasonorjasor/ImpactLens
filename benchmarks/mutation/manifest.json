@@ -1,0 +1,274 @@
+{
+  "mutations": [
+    {
+      "id": "httpx-oauth-01",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/clients/discord.py",
+      "qualname": "DiscordOAuth2.get_id_email",
+      "line": 67,
+      "kind": "raise_at_entry",
+      "patch": "--- a/httpx_oauth/clients/discord.py\n+++ b/httpx_oauth/clients/discord.py\n@@ -65,6 +65,7 @@\n             return cast(dict[str, Any], response.json())\n \n     async def get_id_email(self, token: str) -> tuple[str, str | None]:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         try:\n             profile = await self.get_profile(token)\n         except GetProfileError as e:\n"
+    },
+    {
+      "id": "httpx-oauth-02",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/oauth2.py",
+      "qualname": "RefreshTokenNotSupportedError.__init__",
+      "line": 46,
+      "kind": "return_at_entry",
+      "patch": "--- a/httpx_oauth/oauth2.py\n+++ b/httpx_oauth/oauth2.py\n@@ -44,6 +44,7 @@\n     \"\"\"\n \n     def __init__(self) -> None:\n+        return\n         super().__init__(\"Refresh token is not supported by this provider.\")\n \n \n"
+    },
+    {
+      "id": "httpx-oauth-03",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/clients/openid.py",
+      "qualname": "OpenID.get_profile",
+      "line": 103,
+      "kind": "negate_first_if",
+      "patch": "--- a/httpx_oauth/clients/openid.py\n+++ b/httpx_oauth/clients/openid.py\n@@ -107,7 +107,7 @@\n                 headers={**self.request_headers, \"Authorization\": f\"Bearer {token}\"},\n             )\n \n-            if response.status_code >= 400:\n+            if not (response.status_code >= 400):\n                 raise GetProfileError(response=response)\n \n             return response.json()\n"
+    },
+    {
+      "id": "httpx-oauth-04",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/clients/kakao.py",
+      "qualname": "KakaoOAuth2.get_profile",
+      "line": 55,
+      "kind": "raise_at_entry",
+      "patch": "--- a/httpx_oauth/clients/kakao.py\n+++ b/httpx_oauth/clients/kakao.py\n@@ -53,6 +53,7 @@\n         )\n \n     async def get_profile(self, token: str) -> dict[str, Any]:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         async with self.get_httpx_client() as client:\n             response = await client.post(\n                 PROFILE_ENDPOINT,\n"
+    },
+    {
+      "id": "httpx-oauth-05",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/clients/facebook.py",
+      "qualname": "FacebookOAuth2.get_profile",
+      "line": 92,
+      "kind": "return_at_entry",
+      "patch": "--- a/httpx_oauth/clients/facebook.py\n+++ b/httpx_oauth/clients/facebook.py\n@@ -90,6 +90,7 @@\n             return OAuth2Token(data)\n \n     async def get_profile(self, token: str) -> dict[str, Any]:\n+        return\n         async with self.get_httpx_client() as client:\n             response = await client.get(\n                 PROFILE_ENDPOINT,\n"
+    },
+    {
+      "id": "httpx-oauth-06",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/integrations/fastapi.py",
+      "qualname": "OAuth2AuthorizeCallback.__init__",
+      "line": 56,
+      "kind": "return_at_entry",
+      "patch": "--- a/httpx_oauth/integrations/fastapi.py\n+++ b/httpx_oauth/integrations/fastapi.py\n@@ -65,6 +65,7 @@\n             route_name: Name of the callback route, as defined in the `name` parameter of the route decorator.\n             redirect_url: Full URL to the callback route.\n         \"\"\"\n+        return\n         assert (route_name is not None and redirect_url is None) or (\n             route_name is None and redirect_url is not None\n         ), \"You should either set route_name or redirect_url\"\n"
+    },
+    {
+      "id": "httpx-oauth-07",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/clients/kakao.py",
+      "qualname": "KakaoOAuth2.__init__",
+      "line": 28,
+      "kind": "return_at_entry",
+      "patch": "--- a/httpx_oauth/clients/kakao.py\n+++ b/httpx_oauth/clients/kakao.py\n@@ -39,6 +39,7 @@\n             scopes: The default scopes to be used in the authorization URL.\n             name: A unique name for the OAuth2 client.\n         \"\"\"\n+        return\n         super().__init__(\n             client_id,\n             client_secret,\n"
+    },
+    {
+      "id": "httpx-oauth-08",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/exceptions.py",
+      "qualname": "HTTPXOAuthError.__init__",
+      "line": 9,
+      "kind": "raise_at_entry",
+      "patch": "--- a/httpx_oauth/exceptions.py\n+++ b/httpx_oauth/exceptions.py\n@@ -7,6 +7,7 @@\n     message: str\n \n     def __init__(self, message: str) -> None:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         self.message = message\n         super().__init__(message)\n \n"
+    },
+    {
+      "id": "httpx-oauth-09",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/integrations/fastapi.py",
+      "qualname": "OAuth2AuthorizeCallbackError.__init__",
+      "line": 20,
+      "kind": "raise_at_entry",
+      "patch": "--- a/httpx_oauth/integrations/fastapi.py\n+++ b/httpx_oauth/integrations/fastapi.py\n@@ -24,6 +24,7 @@\n         headers: dict[str, str] | None = None,\n         response: httpx.Response | None = None,\n     ) -> None:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         self.response = response\n         super().__init__(status_code, detail, headers)\n \n"
+    },
+    {
+      "id": "httpx-oauth-10",
+      "project": "httpx-oauth",
+      "path": "httpx_oauth/oauth2.py",
+      "qualname": "MissingRevokeTokenAuthMethodError.__init__",
+      "line": 36,
+      "kind": "return_at_entry",
+      "patch": "--- a/httpx_oauth/oauth2.py\n+++ b/httpx_oauth/oauth2.py\n@@ -34,6 +34,7 @@\n     \"\"\"Error raised when the revocation endpoint auth method is missing.\"\"\"\n \n     def __init__(self) -> None:\n+        return\n         super().__init__(\"Missing revocation endpoint auth method.\")\n \n \n"
+    },
+    {
+      "id": "pydantic-settings-01",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/sources/base.py",
+      "qualname": "PydanticBaseEnvSettingsSource.__init__",
+      "line": 520,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_settings/sources/base.py\n+++ b/pydantic_settings/sources/base.py\n@@ -528,6 +528,7 @@\n         env_parse_enums: bool | None = None,\n         _init_state: InitState | None = None,\n     ) -> None:\n+        return\n         super().__init__(settings_cls, _init_state)\n         self.case_sensitive = _resolve_setting(case_sensitive, self.config, 'case_sensitive', False)\n         self.env_prefix = _resolve_setting(env_prefix, self.config, 'env_prefix', '')\n"
+    },
+    {
+      "id": "pydantic-settings-02",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/sources/providers/toml.py",
+      "qualname": "TomlConfigSettingsSource._any_file_exists",
+      "line": 63,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_settings/sources/providers/toml.py\n+++ b/pydantic_settings/sources/providers/toml.py\n@@ -62,6 +62,7 @@\n     @classmethod\n     def _any_file_exists(cls, paths: ConfigFileSourceType | None) -> bool:\n         \"\"\"Check if any of the given file paths would be read by `_read_files`.\"\"\"\n+        return\n         return bool(cls._existing_files(paths))\n \n     def __repr__(self) -> str:\n"
+    },
+    {
+      "id": "pydantic-settings-03",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/main.py",
+      "qualname": "BaseSettings.settings_clear_cache",
+      "line": 324,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_settings/main.py\n+++ b/pydantic_settings/main.py\n@@ -330,6 +330,7 @@\n         A `settings_cached()` call already in flight may still return the instance it was\n         building, so clearing does not retroactively invalidate references other threads hold.\n         \"\"\"\n+        return\n         with _settings_cache_guard:\n             _settings_cache.pop(cls, None)\n \n"
+    },
+    {
+      "id": "pydantic-settings-04",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/sources/base.py",
+      "qualname": "PydanticBaseSettingsSource.prepare_field_value",
+      "line": 183,
+      "kind": "raise_at_entry",
+      "patch": "--- a/pydantic_settings/sources/base.py\n+++ b/pydantic_settings/sources/base.py\n@@ -193,6 +193,7 @@\n         Returns:\n             The prepared value.\n         \"\"\"\n+        raise RuntimeError(\"ImpactLens mutation\")\n         if value is not None and (self.field_is_complex(field) or value_is_complex):\n             return self.decode_complex_value(field_name, field, value)\n         return value\n"
+    },
+    {
+      "id": "pydantic-settings-05",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/sources/providers/cli.py",
+      "qualname": "CliSettingsSource._store_unknown_args",
+      "line": 1165,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_settings/sources/providers/cli.py\n+++ b/pydantic_settings/sources/providers/cli.py\n@@ -1163,6 +1163,7 @@\n                 self._cli_unknown_args[dest] = []\n \n     def _store_unknown_args(self, parser: Any, unknown_args: list[str]) -> None:\n+        return\n         for dest in self._unknown_dests_by_parser.get(id(parser), ()):\n             self._cli_unknown_args[dest] = list(unknown_args)\n \n"
+    },
+    {
+      "id": "pydantic-settings-06",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/sources/types.py",
+      "qualname": "SecretVersion.__repr__",
+      "line": 84,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_settings/sources/types.py\n+++ b/pydantic_settings/sources/types.py\n@@ -82,6 +82,7 @@\n         self.version = version\n \n     def __repr__(self) -> str:\n+        return\n         return f'{self.__class__.__name__}({self.version!r})'\n \n \n"
+    },
+    {
+      "id": "pydantic-settings-07",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/main.py",
+      "qualname": "BaseSettings.settings_customise_sources",
+      "line": 337,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_settings/main.py\n+++ b/pydantic_settings/main.py\n@@ -355,6 +355,7 @@\n         Returns:\n             A tuple containing the sources and their order for loading the settings values.\n         \"\"\"\n+        return\n         return init_settings, env_settings, dotenv_settings, file_secret_settings\n \n     @classmethod\n"
+    },
+    {
+      "id": "pydantic-settings-08",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/sources/providers/cli.py",
+      "qualname": "CliSettingsSource._unset_unselected_subcommands",
+      "line": 1148,
+      "kind": "raise_at_entry",
+      "patch": "--- a/pydantic_settings/sources/providers/cli.py\n+++ b/pydantic_settings/sources/providers/cli.py\n@@ -1148,6 +1148,7 @@\n     def _unset_unselected_subcommands(\n         self, parsed_args: dict[str, list[str] | str], selected_subcommands: list[str]\n     ) -> list[str]:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         unselected_subcommands: list[str] = []\n         for arg_dest, arg_map in self._parser_map.items():\n             if isinstance(arg_dest, str) and arg_dest.endswith(':subcommand'):\n"
+    },
+    {
+      "id": "pydantic-settings-09",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/sources/utils.py",
+      "qualname": "_annotation_contains_decimal",
+      "line": 422,
+      "kind": "raise_at_entry",
+      "patch": "--- a/pydantic_settings/sources/utils.py\n+++ b/pydantic_settings/sources/utils.py\n@@ -421,6 +421,7 @@\n \n def _annotation_contains_decimal(annotation: Any, _seen: tuple[Any, ...] = ()) -> bool:\n     \"\"\"Whether `annotation` contains `Decimal`, including in the fields of nested models and pydantic dataclasses.\"\"\"\n+    raise RuntimeError(\"ImpactLens mutation\")\n     annotation = _resolve_type_alias(annotation)\n     # Stop on recursive models and aliases, which would otherwise be inspected forever.\n     if annotation in _seen:\n"
+    },
+    {
+      "id": "pydantic-settings-10",
+      "project": "pydantic-settings",
+      "path": "pydantic_settings/sources/providers/nested_secrets.py",
+      "qualname": "NestedSecretsSettingsSource.__init__",
+      "line": 24,
+      "kind": "raise_at_entry",
+      "patch": "--- a/pydantic_settings/sources/providers/nested_secrets.py\n+++ b/pydantic_settings/sources/providers/nested_secrets.py\n@@ -40,6 +40,7 @@\n         # SecretsSettingsSource. However, it is recommended to pass\n         # SecretsSettingsSource instance instead (as it is shown in usage examples),\n         # otherwise `_secrets_dir` arg passed to Settings() constructor will be ignored.\n+        raise RuntimeError(\"ImpactLens mutation\")\n         settings_cls: type[BaseSettings] = getattr(\n             file_secret_settings,\n             'settings_cls',\n"
+    },
+    {
+      "id": "sqlmodel-01",
+      "project": "sqlmodel",
+      "path": "sqlmodel/sql/expression.py",
+      "qualname": "within_group",
+      "line": 194,
+      "kind": "return_at_entry",
+      "patch": "--- a/sqlmodel/sql/expression.py\n+++ b/sqlmodel/sql/expression.py\n@@ -194,6 +194,7 @@\n def within_group(\n     element: FunctionElement[_T], *order_by: _ColumnExpressionArgument[Any] | Any\n ) -> WithinGroup[_T]:\n+    return\n     return sqlalchemy.within_group(element, *order_by)\n \n \n"
+    },
+    {
+      "id": "sqlmodel-02",
+      "project": "sqlmodel",
+      "path": "sqlmodel/_compat.py",
+      "qualname": "partial_init",
+      "line": 73,
+      "kind": "return_at_entry",
+      "patch": "--- a/sqlmodel/_compat.py\n+++ b/sqlmodel/_compat.py\n@@ -71,6 +71,7 @@\n \n @contextmanager\n def partial_init() -> Generator[None, None, None]:\n+    return\n     token = finish_init.set(False)\n     yield\n     finish_init.reset(token)\n"
+    },
+    {
+      "id": "sqlmodel-03",
+      "project": "sqlmodel",
+      "path": "sqlmodel/sql/sqltypes.py",
+      "qualname": "UTCDateTime.process_bind_param",
+      "line": 28,
+      "kind": "negate_first_if",
+      "patch": "--- a/sqlmodel/sql/sqltypes.py\n+++ b/sqlmodel/sql/sqltypes.py\n@@ -28,7 +28,7 @@\n     def process_bind_param(\n         self, value: datetime | None, dialect: Dialect\n     ) -> datetime | None:\n-        if value is None:\n+        if not (value is None):\n             return None\n         if value.utcoffset() is None:\n             raise ValueError(\n"
+    },
+    {
+      "id": "sqlmodel-04",
+      "project": "sqlmodel",
+      "path": "sqlmodel/main.py",
+      "qualname": "SQLModelMetaclass.__setattr__",
+      "line": 565,
+      "kind": "raise_at_entry",
+      "patch": "--- a/sqlmodel/main.py\n+++ b/sqlmodel/main.py\n@@ -563,6 +563,7 @@\n \n     # Replicate SQLAlchemy\n     def __setattr__(cls, name: str, value: Any) -> None:  # ty: ignore[invalid-method-override]\n+        raise RuntimeError(\"ImpactLens mutation\")\n         if is_table_model_class(cls):\n             DeclarativeMeta.__setattr__(cls, name, value)\n         else:\n"
+    },
+    {
+      "id": "sqlmodel-05",
+      "project": "sqlmodel",
+      "path": "sqlmodel/sql/sqltypes.py",
+      "qualname": "UTCDateTime.__init__",
+      "line": 15,
+      "kind": "return_at_entry",
+      "patch": "--- a/sqlmodel/sql/sqltypes.py\n+++ b/sqlmodel/sql/sqltypes.py\n@@ -13,6 +13,7 @@\n     cache_ok = True\n \n     def __init__(self) -> None:\n+        return\n         super().__init__(timezone=True)\n \n     def __repr__(self) -> str:\n"
+    },
+    {
+      "id": "sqlmodel-06",
+      "project": "sqlmodel",
+      "path": "sqlmodel/_compat.py",
+      "qualname": "get_annotations",
+      "line": 101,
+      "kind": "return_at_entry",
+      "patch": "--- a/sqlmodel/_compat.py\n+++ b/sqlmodel/_compat.py\n@@ -99,6 +99,7 @@\n \n \n def get_annotations(class_dict: dict[str, Any]) -> dict[str, Any]:\n+    return\n     raw_annotations: dict[str, Any] = class_dict.get(\"__annotations__\", {})\n     if sys.version_info >= (3, 14) and \"__annotations__\" not in class_dict:\n         # See https://github.com/pydantic/pydantic/pull/11991\n"
+    },
+    {
+      "id": "sqlmodel-07",
+      "project": "sqlmodel",
+      "path": "sqlmodel/orm/session.py",
+      "qualname": "Session.exec",
+      "line": 64,
+      "kind": "raise_at_entry",
+      "patch": "--- a/sqlmodel/orm/session.py\n+++ b/sqlmodel/orm/session.py\n@@ -78,6 +78,7 @@\n         | ScalarResult[_TSelectParam]\n         | CursorResult[*tuple[Any, ...]]\n     ):\n+        raise RuntimeError(\"ImpactLens mutation\")\n         results = super().execute(\n             statement,\n             params=params,\n"
+    },
+    {
+      "id": "sqlmodel-08",
+      "project": "sqlmodel",
+      "path": "sqlmodel/sql/expression.py",
+      "qualname": "desc",
+      "line": 113,
+      "kind": "return_at_entry",
+      "patch": "--- a/sqlmodel/sql/expression.py\n+++ b/sqlmodel/sql/expression.py\n@@ -113,6 +113,7 @@\n def desc(\n     column: _ColumnExpressionOrStrLabelArgument[_T] | _T,\n ) -> UnaryExpression[_T]:\n+    return\n     return sqlalchemy.desc(typing_cast(ColumnElement[_T], column))\n \n \n"
+    },
+    {
+      "id": "sqlmodel-09",
+      "project": "sqlmodel",
+      "path": "sqlmodel/sql/expression.py",
+      "qualname": "between",
+      "line": 78,
+      "kind": "raise_at_entry",
+      "patch": "--- a/sqlmodel/sql/expression.py\n+++ b/sqlmodel/sql/expression.py\n@@ -81,6 +81,7 @@\n     upper_bound: Any,\n     symmetric: bool = False,\n ) -> BinaryExpression[bool]:\n+    raise RuntimeError(\"ImpactLens mutation\")\n     return sqlalchemy.between(expr, lower_bound, upper_bound, symmetric=symmetric)\n \n \n"
+    },
+    {
+      "id": "sqlmodel-10",
+      "project": "sqlmodel",
+      "path": "sqlmodel/main.py",
+      "qualname": "SQLModelMetaclass.__delattr__",
+      "line": 571,
+      "kind": "raise_at_entry",
+      "patch": "--- a/sqlmodel/main.py\n+++ b/sqlmodel/main.py\n@@ -569,6 +569,7 @@\n             super().__setattr__(name, value)\n \n     def __delattr__(cls, name: str) -> None:  # ty: ignore[invalid-method-override]\n+        raise RuntimeError(\"ImpactLens mutation\")\n         if is_table_model_class(cls):\n             DeclarativeMeta.__delattr__(cls, name)\n         else:\n"
+    }
+  ]
+}
