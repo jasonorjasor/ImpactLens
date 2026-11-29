@@ -77,6 +77,17 @@ def format_markdown(report, limit=10):
     lines += _section("Impact paths", [
         " ← ".join(_code(symbol.split("::", 1)[-1]) for symbol in path["symbols"]) for path in paths
     ], limit)
+    history = report.get("historical_impact") or {}
+    former_tests = sorted({test.split("::", 1)[0] for test in history.get("related_tests", [])})
+    former_paths = [path for path in report["evidence_paths"] if path["source"] == "base"]
+    if former_tests or former_paths:
+        lines += ["", "### Before this change",
+                  "Connections found in the base version, such as callers of deleted code. "
+                  "Unchanged tests here may now fail or need updating."]
+        lines += _section("Former related test files", [_code(path) for path in former_tests], limit)
+        lines += _section("Former impact paths", [
+            " ← ".join(_code(symbol.split("::", 1)[-1]) for symbol in path["symbols"]) for path in former_paths
+        ], limit)
     routes = report["affected_routes"]
     if routes:
         lines += _section("Affected routes", [_code(f"{route['method']} {route['path']}") for route in routes], limit)

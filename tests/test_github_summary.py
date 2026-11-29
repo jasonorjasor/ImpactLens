@@ -48,3 +48,20 @@ def test_summary_groups_repeated_warnings_and_limits_long_sections():
     assert "<summary>4 analysis warnings</summary>" in summary
     assert "- Router not resolved. (3 files, e.g. `app0.py`)" in summary
     assert "- invalid syntax (1 file, e.g. `bad.py`)" in summary
+
+
+def test_summary_shows_tests_that_depended_on_deleted_code(comparison, capsys):
+    repository, commit = comparison
+    base = commit({
+        "service.py": "def calculate():\n    return 1\n",
+        "tests/test_service.py": "from service import calculate\n\ndef test_calculate():\n    assert calculate() == 1\n",
+    })
+    head = commit({"service.py": "VALUE = 1\n"})
+
+    assert main([str(repository), base, head]) == 0
+    summary = capsys.readouterr().out
+
+    assert "### Related test files (0)" in summary
+    assert "### Before this change" in summary
+    assert "### Former related test files (1)\n- `tests/test_service.py`" in summary
+    assert "- `calculate` ← `test_calculate`" in summary

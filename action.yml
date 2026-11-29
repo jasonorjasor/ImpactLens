@@ -20,7 +20,10 @@ runs:
         python-version: ${{ inputs.python-version }}
     - name: Install ImpactLens
       shell: bash
-      run: python -m venv "$RUNNER_TEMP/impactlens" && "$RUNNER_TEMP/impactlens/bin/python" -m pip install --quiet "$GITHUB_ACTION_PATH"
+      run: |
+        cd "$RUNNER_TEMP"
+        python -m venv impactlens
+        impactlens/bin/python -I -m pip install --quiet "$GITHUB_ACTION_PATH"
     - name: Write impact summary
       shell: bash
       env:
@@ -32,13 +35,17 @@ runs:
           echo "ImpactLens summarizes pull_request events; no pull request was found." >> "$GITHUB_STEP_SUMMARY"
           exit 0
         fi
-        if ! merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2>/dev/null); then
+        # Run the installed copy from outside the checkout. -I keeps the pull request's
+        # files (and PYTHON* variables) off Python's import path; the checkout is only data.
+        repository="$GITHUB_WORKSPACE"
+        cd "$RUNNER_TEMP"
+        if ! merge_base=$(git -C "$repository" merge-base "$BASE_SHA" "$HEAD_SHA" 2>/dev/null); then
           echo "ImpactLens needs the pull request history. Use actions/checkout with fetch-depth: 0." >> "$GITHUB_STEP_SUMMARY"
           echo "::warning title=ImpactLens::Pull request history is missing; set fetch-depth: 0 on actions/checkout."
           exit 0
         fi
-        arguments=(. "$merge_base" "$HEAD_SHA")
+        arguments=("$repository" "$merge_base" "$HEAD_SHA")
         if [ -n "$IMPORT_ROOT" ]; then arguments+=(--import-root "$IMPORT_ROOT"); fi
-        if ! "$RUNNER_TEMP/impactlens/bin/python" -m github_summary "${arguments[@]}" >> "$GITHUB_STEP_SUMMARY"; then
+        if ! "$RUNNER_TEMP/impactlens/bin/python" -I -m github_summary "${arguments[@]}" >> "$GITHUB_STEP_SUMMARY"; then
           echo "::warning title=ImpactLens::The change could not be analyzed; see the job summary."
         fi

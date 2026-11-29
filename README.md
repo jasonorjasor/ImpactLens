@@ -154,8 +154,11 @@ Reports use `schema_version: 3`. `resolved_commits` pins the analyzed snapshots;
 ## Run on pull requests
 
 ImpactLens can write a summary to each pull request's GitHub Actions job page.
-It reads code only: it needs no secrets or write permissions, runs on pull
-requests from forks, and never fails the check.
+It needs no secrets or write permissions and works on pull requests from forks.
+It installs its own copy of ImpactLens and reads the checkout only as data, so
+code in the pull request does not run. Analysis problems are reported in the
+summary instead of failing the check; setup problems, such as a failed Python
+install, can still fail the job.
 
 ```yaml
 name: ImpactLens summary
@@ -177,9 +180,9 @@ jobs:
 ```
 
 The summary lists changed functions, unchanged callers, related test files,
-impact paths, and grouped analysis warnings. Generate the same Markdown locally
-with `python -m github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT`. This
-repository runs the action on its own pull requests.
+impact paths, connections from the base version (for example, tests that called
+deleted code), and grouped analysis warnings. Generate the same Markdown locally
+with `python -m github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT`.
 
 ## Run the API
 
