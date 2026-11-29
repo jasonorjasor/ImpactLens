@@ -73,10 +73,11 @@
 
 ### 2026-11-29 — Do not report pytest fixtures as tests
 
-- Choice. Exclude functions decorated with `pytest.fixture`, `fixture`, or `pytest_asyncio.fixture` from related tests, including methods inside test classes.
+- Choice. Exclude functions decorated with a fixture that the file imports from `pytest` or `pytest_asyncio` (`@pytest.fixture`, `@pt.fixture` after `import pytest as pt`, `@fixture` after `from pytest import fixture`, with or without arguments), including methods inside test classes.
 - Reason. Test detection was name-based, so FastAPI Users #1552 reported the `test_app` fixture as a test.
 - Alternative. Read pytest's collection. Not chosen; ImpactLens reads source and never imports project code.
-- Limitation. Fixtures created through aliases (`import pytest as pt`) or wrapper decorators are still detected by name only.
+- Limitation. Fixtures re-exported through another module or applied by a wrapper decorator are still treated as tests when named `test_*`.
+- Review. A first version matched any decorator named `fixture`; an independent review showed it hid a real test decorated by another library's `fixture`. Matching now checks the import, with a regression test for that case.
 - Evidence. A regression test covers four decorator forms and a fixture method. Of the nine pinned PR reports, only #1552 changed: one related test (the fixture) removed. All casebook checks pass.
 
 ### 2026-11-29 — Held-out mutation benchmark
@@ -90,14 +91,15 @@
 
 ### 2026-11-29 — Read-only pull request summary action
 
-- Choice. A composite action (`action.yml`) installs ImpactLens in a separate environment, compares the pull request's merge base with its head, and writes Markdown (`github_summary.py`) to the job summary. Repeated warnings are grouped and collapsed.
+- Choice. A composite action (`action.yml`) installs ImpactLens in its own environment and runs it from outside the checkout with `python -I`, passing the checkout only as data. It compares the pull request's merge base with its head and writes Markdown (`github_summary.py`) to the job summary, including base-version connections such as tests that called deleted code. Repeated warnings are grouped and collapsed.
 - Reason. Reviewers work in pull requests. A job summary needs only `contents: read`, so it is safe for pull requests from forks.
 - Alternative. A pull request comment. Deferred; it needs write permission and separate handling for forks.
-- Limitation. The summary never fails the check, and it says that empty sections do not mean a change is safe. The action has been tested only by simulating its steps on a local repository; the first real run will be this repository's next pull request.
+- Limitation. Analysis problems are reported in the summary rather than failing the check, but setup failures (for example, a failed install) can still fail the job. The summary says empty sections do not mean a change is safe. When this repository runs the action with `uses: ./`, it installs the pull request's own version of ImpactLens, which is intended for testing the action itself. The action has been tested only by simulating its steps locally.
+- Review. An independent review found that `python -m` inside the checkout loaded the pull request's own modules, and that the summary dropped base-version paths for deletions. Both are fixed; a simulation with planted `github_summary.py` and `analyzer.py` files ran none of them.
 
 ## Next steps
 
-1. Open a pull request in this repository to see the first real job summary.
+1. Add `.github/workflows/impact.yml` (the README example with `uses: ./`), then open a small pull request to verify the first real job summary.
 2. Link constructor calls (`Cls(...)`) to `Cls.__init__` and resolve methods on simple local instances (`x = Cls(); x.method()`, `with Cls() as x`). Instance calls were already a known gap; constructor linking was first noticed while inspecting held-out misses, so a held-out gain from it is weaker evidence. Design both from development data (the real-PR casebook and FastAPI Users), score on this set, and freeze a second held-out set before quoting an improvement.
 3. Evaluate public PR-link input separately from the PR workflow.
 4. Dotted module calls, inherited method lookups, and `Optional[X]` annotations, prioritized by measured misses.
