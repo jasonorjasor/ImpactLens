@@ -300,3 +300,33 @@ def test_decorators_named_fixture_from_other_libraries_keep_tests(tmp_path):
     tests = next(file for file in analyze_repository(tmp_path)["files"] if file["path"] == "tests/test_custom.py")["tests"]
 
     assert [test["qualname"] for test in tests] == ["test_named_decorator", "test_module_decorator"]
+
+
+def test_fixture_detection_uses_the_binding_visible_at_the_decorator(tmp_path):
+    _write_package(tmp_path, {
+        "mylib.py": "def fixture(function):\n    return function\n",
+        "tests/test_reassigned.py": (
+            "from pytest import fixture\nfrom mylib import fixture\n\n"
+            "@fixture\ndef test_reassigned():\n    assert True\n"
+        ),
+        "tests/test_function_import.py": (
+            "import mylib as pytest\n\n"
+            "def helper():\n    import pytest\n    return pytest\n\n"
+            "@pytest.fixture\ndef test_other_import():\n    assert True\n"
+        ),
+        "tests/test_shadowed.py": (
+            "import pytest\nfrom pytest import fixture\n\n"
+            "class TestGroup:\n    fixture = staticmethod(lambda function: function)\n\n"
+            "    @fixture\n    def test_class_binding(self):\n        assert True\n\n"
+            "def outer(pytest):\n    @pytest.fixture\n    def test_parameter_binding():\n        assert True\n"
+            "    return test_parameter_binding\n\n"
+            "@pytest.fixture\ndef test_still_a_fixture():\n    return 1\n"
+        ),
+    })
+
+    report = analyze_repository(tmp_path)
+    tests = {test["qualname"] for file in report["files"] for test in file["tests"]}
+
+    assert {"test_reassigned", "test_other_import", "TestGroup.test_class_binding",
+            "outer.test_parameter_binding"} <= tests
+    assert "test_still_a_fixture" not in tests

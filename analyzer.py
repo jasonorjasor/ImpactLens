@@ -245,45 +245,51 @@ def is_test_symbol(relative_path, symbol):
 
 
 FIXTURE_MODULES = {"pytest", "pytest_asyncio"}
+FIXTURE_DECORATORS = {f"{module}.fixture" for module in FIXTURE_MODULES}
 
 
-def _fixture_names(tree):
-    """Local names bound to pytest's fixture decorator or to a module that provides it."""
-    modules, decorators = set(), set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name in FIXTURE_MODULES:
-                    modules.add(alias.asname or alias.name)
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module in FIXTURE_MODULES:
-            for alias in node.names:
-                if alias.name == "fixture":
-                    decorators.add(alias.asname or alias.name)
-    return modules, decorators
+def _local_names(function):
+    args = function.args
+    parameters = [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]
+    return set(_scope_writes(function.body)) | {arg.arg for arg in parameters if arg is not None}
 
 
 def pytest_fixture_qualnames(tree):
-    """Qualified names of functions decorated with a fixture imported from pytest or pytest_asyncio."""
-    modules, decorators = _fixture_names(tree)
-    fixtures = set()
+    """Qualified names of functions whose decorator resolves to pytest's or pytest_asyncio's fixture.
 
-    def is_fixture(decorator):
+    A decorator runs in the scope around its function. A module-level name counts only when every
+    module-level binding of it imports the fixture (or its module); any binding in an enclosing
+    function or class body hides it.
+    """
+    bindings = module_level_bindings(tree, "", False)
+
+    def imports_only(name, targets):
+        bound = bindings.get(name)
+        return bool(bound) and bound <= targets
+
+    def is_fixture(decorator, hidden):
         target = decorator.func if isinstance(decorator, ast.Call) else decorator
         if isinstance(target, ast.Name):
-            return target.id in decorators
+            return target.id not in hidden and imports_only(target.id, FIXTURE_DECORATORS)
         return (isinstance(target, ast.Attribute) and target.attr == "fixture"
-                and isinstance(target.value, ast.Name) and target.value.id in modules)
+                and isinstance(target.value, ast.Name) and target.value.id not in hidden
+                and imports_only(target.value.id, FIXTURE_MODULES))
 
-    def visit(nodes, scope):
+    fixtures = set()
+
+    def visit(nodes, scope, hidden, function_hidden):
+        # hidden: names bound in the scope where these nodes' decorators run.
+        # function_hidden: the same, minus class bodies, which nested functions cannot see.
         for node in nodes:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if any(is_fixture(decorator) for decorator in node.decorator_list):
+                if any(is_fixture(decorator, hidden) for decorator in node.decorator_list):
                     fixtures.add(".".join([*scope, node.name]))
-                visit(node.body, [*scope, node.name])
+                inner = function_hidden | _local_names(node)
+                visit(node.body, [*scope, node.name], inner, inner)
             elif isinstance(node, ast.ClassDef):
-                visit(node.body, [*scope, node.name])
+                visit(node.body, [*scope, node.name], hidden | set(_scope_writes(node.body)), function_hidden)
 
-    visit(tree.body, [])
+    visit(tree.body, [], set(), set())
     return fixtures
 
 
