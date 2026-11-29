@@ -263,3 +263,22 @@ def test_wildcard_package_import_makes_submodule_link_uncertain(tmp_path):
     })
 
     assert _call(analyze_repository(tmp_path), "routes.py")["callee_id"] is None
+
+
+def test_pytest_fixtures_named_like_tests_are_not_tests(tmp_path):
+    _write_package(tmp_path, {
+        "tests/test_app.py": (
+            "import pytest\nimport pytest_asyncio\nfrom pytest import fixture\n\n"
+            "@pytest.fixture\ndef test_app():\n    return 1\n\n"
+            "@pytest.fixture(scope='module')\ndef test_client():\n    return 2\n\n"
+            "@fixture\ndef test_user():\n    return 3\n\n"
+            "@pytest_asyncio.fixture\nasync def test_db():\n    return 4\n\n"
+            "def test_real(test_app):\n    assert test_app\n\n"
+            "class TestGroup:\n    @pytest.fixture\n    def test_value(self):\n        return 5\n\n"
+            "    def test_method(self, test_value):\n        assert test_value\n"
+        ),
+    })
+
+    tests = next(file for file in analyze_repository(tmp_path)["files"] if file["path"] == "tests/test_app.py")["tests"]
+
+    assert [test["qualname"] for test in tests] == ["test_real", "TestGroup", "TestGroup.test_method"]

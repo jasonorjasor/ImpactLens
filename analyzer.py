@@ -244,6 +244,31 @@ def is_test_symbol(relative_path, symbol):
     )
 
 
+def _is_fixture_decorator(decorator):
+    target = decorator.func if isinstance(decorator, ast.Call) else decorator
+    if isinstance(target, ast.Name):
+        return target.id == "fixture"
+    return (isinstance(target, ast.Attribute) and target.attr == "fixture"
+            and isinstance(target.value, ast.Name) and target.value.id in {"pytest", "pytest_asyncio"})
+
+
+def pytest_fixture_qualnames(tree):
+    """Qualified names of functions decorated as pytest fixtures."""
+    fixtures = set()
+
+    def visit(nodes, scope):
+        for node in nodes:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if any(_is_fixture_decorator(decorator) for decorator in node.decorator_list):
+                    fixtures.add(".".join([*scope, node.name]))
+                visit(node.body, [*scope, node.name])
+            elif isinstance(node, ast.ClassDef):
+                visit(node.body, [*scope, node.name])
+
+    visit(tree.body, [])
+    return fixtures
+
+
 def build_reverse_graph(calls):
     reverse_graph = {}
 
@@ -641,6 +666,7 @@ def analyze_sources(source_by_path, *, import_root=None):
         for route in routes:
             route["id"] = f"{relative_path}::{route['qualname']}"
 
+        fixtures = pytest_fixture_qualnames(tree)
         tests = [
             {
                 "id": f"{relative_path}::{symbol['qualname']}",
@@ -648,7 +674,7 @@ def analyze_sources(source_by_path, *, import_root=None):
                 "qualname": symbol["qualname"],
             }
             for symbol in symbols
-            if is_test_symbol(relative_path, symbol)
+            if is_test_symbol(relative_path, symbol) and symbol["qualname"] not in fixtures
         ]
 
         files.append(
