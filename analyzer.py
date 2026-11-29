@@ -244,22 +244,40 @@ def is_test_symbol(relative_path, symbol):
     )
 
 
-def _is_fixture_decorator(decorator):
-    target = decorator.func if isinstance(decorator, ast.Call) else decorator
-    if isinstance(target, ast.Name):
-        return target.id == "fixture"
-    return (isinstance(target, ast.Attribute) and target.attr == "fixture"
-            and isinstance(target.value, ast.Name) and target.value.id in {"pytest", "pytest_asyncio"})
+FIXTURE_MODULES = {"pytest", "pytest_asyncio"}
+
+
+def _fixture_names(tree):
+    """Local names bound to pytest's fixture decorator or to a module that provides it."""
+    modules, decorators = set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name in FIXTURE_MODULES:
+                    modules.add(alias.asname or alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module in FIXTURE_MODULES:
+            for alias in node.names:
+                if alias.name == "fixture":
+                    decorators.add(alias.asname or alias.name)
+    return modules, decorators
 
 
 def pytest_fixture_qualnames(tree):
-    """Qualified names of functions decorated as pytest fixtures."""
+    """Qualified names of functions decorated with a fixture imported from pytest or pytest_asyncio."""
+    modules, decorators = _fixture_names(tree)
     fixtures = set()
+
+    def is_fixture(decorator):
+        target = decorator.func if isinstance(decorator, ast.Call) else decorator
+        if isinstance(target, ast.Name):
+            return target.id in decorators
+        return (isinstance(target, ast.Attribute) and target.attr == "fixture"
+                and isinstance(target.value, ast.Name) and target.value.id in modules)
 
     def visit(nodes, scope):
         for node in nodes:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if any(_is_fixture_decorator(decorator) for decorator in node.decorator_list):
+                if any(is_fixture(decorator) for decorator in node.decorator_list):
                     fixtures.add(".".join([*scope, node.name]))
                 visit(node.body, [*scope, node.name])
             elif isinstance(node, ast.ClassDef):

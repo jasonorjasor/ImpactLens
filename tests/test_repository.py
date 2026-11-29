@@ -268,7 +268,10 @@ def test_wildcard_package_import_makes_submodule_link_uncertain(tmp_path):
 def test_pytest_fixtures_named_like_tests_are_not_tests(tmp_path):
     _write_package(tmp_path, {
         "tests/test_app.py": (
-            "import pytest\nimport pytest_asyncio\nfrom pytest import fixture\n\n"
+            "import pytest\nimport pytest as pt\nimport pytest_asyncio\nfrom pytest import fixture\n"
+            "from pytest_asyncio import fixture as async_fixture\n\n"
+            "@pt.fixture\ndef test_aliased():\n    return 0\n\n"
+            "@async_fixture\nasync def test_async_alias():\n    return 0\n\n"
             "@pytest.fixture\ndef test_app():\n    return 1\n\n"
             "@pytest.fixture(scope='module')\ndef test_client():\n    return 2\n\n"
             "@fixture\ndef test_user():\n    return 3\n\n"
@@ -282,3 +285,18 @@ def test_pytest_fixtures_named_like_tests_are_not_tests(tmp_path):
     tests = next(file for file in analyze_repository(tmp_path)["files"] if file["path"] == "tests/test_app.py")["tests"]
 
     assert [test["qualname"] for test in tests] == ["test_real", "TestGroup", "TestGroup.test_method"]
+
+
+def test_decorators_named_fixture_from_other_libraries_keep_tests(tmp_path):
+    _write_package(tmp_path, {
+        "mylib.py": "def fixture(function):\n    return function\n",
+        "tests/test_custom.py": (
+            "import mylib\nfrom mylib import fixture\n\n"
+            "@fixture\ndef test_named_decorator():\n    assert True\n\n"
+            "@mylib.fixture\ndef test_module_decorator():\n    assert True\n"
+        ),
+    })
+
+    tests = next(file for file in analyze_repository(tmp_path)["files"] if file["path"] == "tests/test_custom.py")["tests"]
+
+    assert [test["qualname"] for test in tests] == ["test_named_decorator", "test_module_decorator"]
