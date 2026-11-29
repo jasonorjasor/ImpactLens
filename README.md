@@ -179,6 +179,9 @@ jobs:
           import-root: backend  # optional, as with --import-root
 ```
 
+For routine use, replace `master` with a reviewed commit SHA so the analyzer
+version stays fixed across pull requests.
+
 The summary lists changed functions, unchanged callers, related test files,
 impact paths, connections from the base version (for example, tests that called
 deleted code), and grouped analysis warnings. Generate the same Markdown locally

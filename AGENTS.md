@@ -73,11 +73,11 @@
 
 ### 2026-11-29 — Do not report pytest fixtures as tests
 
-- Choice. Exclude functions decorated with a fixture that the file imports from `pytest` or `pytest_asyncio` (`@pytest.fixture`, `@pt.fixture` after `import pytest as pt`, `@fixture` after `from pytest import fixture`, with or without arguments), including methods inside test classes.
+- Choice. Exclude functions whose decorator resolves to pytest's or pytest_asyncio's `fixture` (`@pytest.fixture`, `@pt.fixture` after `import pytest as pt`, `@fixture` after `from pytest import fixture`, with or without arguments), including methods inside test classes. The name is resolved in the scope where the decorator runs: every module-level binding must import the fixture or its module, and any binding in an enclosing function (including parameters) or class body hides it.
 - Reason. Test detection was name-based, so FastAPI Users #1552 reported the `test_app` fixture as a test.
 - Alternative. Read pytest's collection. Not chosen; ImpactLens reads source and never imports project code.
 - Limitation. Fixtures re-exported through another module or applied by a wrapper decorator are still treated as tests when named `test_*`.
-- Review. A first version matched any decorator named `fixture`; an independent review showed it hid a real test decorated by another library's `fixture`. Matching now checks the import, with a regression test for that case.
+- Review. A first version matched any decorator named `fixture`; an independent review showed it hid a real test decorated by another library's `fixture`. Matching now checks the import, with a regression test for that case. A second review found that imports anywhere in the file still counted, so a reassigned `fixture` or a `pytest` import inside another function hid real tests; detection now checks the binding visible at the decorator.
 - Evidence. A regression test covers four decorator forms and a fixture method. Of the nine pinned PR reports, only #1552 changed: one related test (the fixture) removed. All casebook checks pass.
 
 ### 2026-11-29 — Held-out mutation benchmark
