@@ -84,6 +84,10 @@ def main():
     for project in config["projects"]:
         checkout = (args.checkouts / project["id"]).resolve()
         python = pythons[project["id"]]
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=checkout,
+                              capture_output=True, text=True, check=True).stdout.strip()
+        if head != project["commit"]:
+            raise SystemExit(f"{checkout} is at {head}, expected pinned commit {project['commit']}")
         if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=checkout,
                           capture_output=True, text=True, check=True).stdout:
             raise SystemExit(f"{checkout} has uncommitted changes")
