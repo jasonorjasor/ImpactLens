@@ -38,6 +38,12 @@ Change detection focuses on functions and methods. Classes are parsed for struct
 
 Dynamic calls such as `getattr`, runtime-selected callbacks, monkey-patching, and generated code can be missed. Import and method resolution uses source-level rules rather than a full type system, so ambiguous calls may be unresolved or matched imperfectly. The analyzer does not run tests or analyze JavaScript, configuration, database changes, or external services. Parse errors are included in the report and indicate incomplete analysis.
 
+For a module-level function such as `def test_login(transport: BearerTransport)`,
+ImpactLens can match `transport.get_login_response()` to a method defined on the
+named class. This handles direct class imports, aliases, and one explicit package
+re-export. Reassigned names, complex annotations, inherited methods, and runtime
+dispatch can still leave connections unresolved.
+
 Related tests come from edited test code or supported source connections. ImpactLens
 does not infer endpoint coverage from HTTP test requests or pytest fixture injection.
 Projects that import Python modules from a subfolder can set `--import-root` in the CLI.

@@ -63,9 +63,16 @@
 - Limitation. A module or top-level package collision introduced by the chosen root stops the comparison with the conflicting paths. The web form continues to use the repository root.
 - Evidence. A real Git regression reaches an unchanged route and an unchanged test that lives outside the selected root. The landed Template #689 comparison went from zero to four paths with `--import-root backend`. All nine default reports match exactly. See [the real-PR casebook](benchmarks/PR_REVIEW.md#opt-in-import-root-check).
 
+### 2026-11-27 — Use explicit parameter types to resolve method calls
+
+- Choice. Use a simple class annotation on a module-level function parameter to resolve `parameter.method()`. Follow direct imports, aliases, and one explicit package re-export. Show the annotation beside the call in the evidence.
+- Reason. Two measured FastAPI Users misses used annotated parameters. Bearer and cookie transports share method names, so matching on the method name alone can suggest the wrong test file.
+- Alternative. Infer types of local instances or match any method with the same name. Local type inference needs its own evidence, and matching by name introduced unrelated files in the comparison.
+- Limitation. Reassigned names, complex annotations, inherited methods, and HTTP dispatch remain outside this rule. The existing test-name heuristic can label a `test_`-named fixture as a test.
+- Evidence. Replaying five pinned FastAPI Users mutations against recorded test outcomes increased observed covering file/mutation pairs found from 1 of 9 to 3 of 9 and observed failing pairs found from 1 of 6 to 3 of 6. All three suggestions matched both outcomes in this sample. Eight of nine pinned PR reports matched exactly. FastAPI Users #1552 added a verified method call from the `test_app` fixture in `tests/test_openapi.py`.
+
 ## Next steps
 
-1. Public PR-link input with frozen snapshots and GitHub's merge-base semantics.
-2. Dotted module calls (`pkg.services.func()` after `import pkg.services`).
-3. Inherited `self.method()` lookups through base classes.
-4. Simple local instance types (`x = Cls(); x.method()`).
+1. Start with a read-only GitHub Actions PR job summary using pinned merge-base and head commits. Present test files and source evidence without implying individual pytest nodes were collected.
+2. Evaluate public PR-link input separately from the PR workflow.
+3. Prioritize dotted module calls, inherited method lookups, local instance types, or HTTP and fixture wiring using measured misses.

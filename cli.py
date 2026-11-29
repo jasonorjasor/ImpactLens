@@ -117,9 +117,12 @@ def format_report(report, max_paths=20):
         for site in sites if max_paths is None else sites[:max_paths]:
             commit = report["resolved_commits"][site["source"]] or "WORKING_TREE"
             relation = "depends on (FastAPI Depends)" if site.get("relationship") == "fastapi_dependency" else "calls"
+            match = f"{site['resolution']} match"
+            if site.get("receiver_annotation"):
+                match = f"parameter annotation {site['receiver_annotation']}"
             lines.append(
                 f"- [{site['source']} {commit}] {site['caller_id']} {relation} {site['callee_id']} "
-                f"at {site['path']}:{site['line']} (column {site['column']}; {site['resolution']} match)"
+                f"at {site['path']}:{site['line']} (column {site['column']}; {match})"
             )
             lines.append(f"  {site['code']}{' …' if site['code_truncated'] else ''}")
         if max_paths is not None and len(sites) > max_paths:

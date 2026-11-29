@@ -423,12 +423,15 @@ def source_evidence(reports, paths, changed):
                     })
             for call in file["calls"]:
                 if (source, call["caller_id"], call["callee_id"]) in edges:
-                    sites.append({"source": source, "relationship": call.get("relationship", "call"), **{
+                    site = {"source": source, "relationship": call.get("relationship", "call"), **{
                         key: call[key] for key in (
                             "caller_id", "callee_id", "path", "line", "line_end", "column",
                             "expression", "resolution", "code", "code_truncated",
                         )
-                    }})
+                    }}
+                    if call.get("receiver_annotation"):
+                        site["receiver_annotation"] = call["receiver_annotation"]
+                    sites.append(site)
     return locations, sites
 
 

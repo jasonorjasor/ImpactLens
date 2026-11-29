@@ -29,7 +29,8 @@ They indicate possible dependencies, not runtime failures or tests that were run
 - `call_sites`: resolved source relationships that support edges in reported paths. Each
   entry has `source`, `caller_id`, `callee_id`, `path`, inclusive `line` /
   `line_end`, `column`, `expression`, `resolution`, `code`, `code_truncated`, and
-  `relationship` (`call` or `fastapi_dependency`).
+  `relationship` (`call` or `fastapi_dependency`). A method matched by an explicit
+  parameter type also includes the optional `receiver_annotation` name as written.
 
 Call-site direction is **caller → callee**, the reverse of the displayed impact
 path direction. Sites are stored once per recorded call, rather than copied into

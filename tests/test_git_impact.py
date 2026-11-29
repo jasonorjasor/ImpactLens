@@ -7,6 +7,32 @@ import pytest
 from git_analyzer import analyze_change
 
 
+def test_typed_receiver_suggests_only_the_test_for_the_changed_class(comparison):
+    from api import AnalyzeResponse
+
+    repository, commit = comparison
+    bearer = "class BearerTransport:\n    def send(self):\n        return 1\n"
+    base = commit({
+        "transports/bearer.py": bearer,
+        "transports/__init__.py": "from .bearer import BearerTransport\n",
+        "cookie.py": "class CookieTransport:\n    def send(self):\n        return 1\n",
+        "tests/test_bearer.py": "from transports import BearerTransport as Transport\n\n"
+        "def test_bearer(transport: Transport):\n    assert transport.send() == 1\n",
+        "tests/test_cookie.py": "from cookie import CookieTransport\n\n"
+        "def test_cookie(transport: CookieTransport):\n    assert transport.send() == 1\n",
+    })
+    head = commit({"transports/bearer.py": bearer.replace("return 1", "return 2")})
+    report = analyze_change(repository, base, head)
+    assert report["related_tests"] == ["tests/test_bearer.py::test_bearer"]
+    assert report["evidence_paths"] == [{"source": "target", "symbols": [
+        "transports/bearer.py::BearerTransport.send", "tests/test_bearer.py::test_bearer",
+    ]}]
+    site, = AnalyzeResponse.model_validate(report).call_sites
+    assert (site.path, site.line, site.expression, site.receiver_annotation) == (
+        "tests/test_bearer.py", 4, "transport.send", "Transport",
+    )
+
+
 def run_git(repository, *arguments):
     return subprocess.run(
         ["git", "-C", str(repository), *arguments],

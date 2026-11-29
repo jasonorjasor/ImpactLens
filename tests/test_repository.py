@@ -1,6 +1,6 @@
 """Tests for repository-level analysis."""
 
-from analyzer import analyze_repository
+from analyzer import analyze_repository, analyze_sources
 
 
 def test_reports_invalid_source_encoding_without_guessing(tmp_path):
@@ -11,6 +11,27 @@ def test_reports_invalid_source_encoding_without_guessing(tmp_path):
     assert report["files"] == []
     assert len(report["errors"]) == 1
     assert report["errors"][0]["path"] == "invalid.py"
+
+
+def test_rebound_receivers_and_reassigned_class_names_stay_unresolved():
+    report = analyze_sources({
+        "pkg/__init__.py": "",
+        "pkg/tools.py": "class Tool:\n    def send(self):\n        return 1\n",
+        "pkg/uses.py": "from .tools import Tool\n"
+        "def replaced(item: Tool):\n    item = object()\n    item.send()\n"
+        "def plain(item: Tool):\n    item.send()\n",
+        "rebound.py": "from pkg.tools import Tool\nTool = str\n"
+        "def run(item: Tool):\n    item.send()\n",
+        "pkg/shadow/__init__.py": "from ..tools import Tool\nTool = str\n",
+        "through_shadow.py": "from pkg.shadow import Tool\ndef run(item: Tool):\n    item.send()\n",
+    })
+    calls = {c["caller_id"]: c["callee_id"] for f in report["files"] for c in f["calls"] if c["expression"] == "item.send"}
+    assert calls == {
+        "pkg/uses.py::replaced": None,
+        "pkg/uses.py::plain": "pkg/tools.py::Tool.send",
+        "rebound.py::run": None,
+        "through_shadow.py::run": None,
+    }
 
 
 def test_analyzes_nested_python_files_and_keeps_paths(tmp_path):

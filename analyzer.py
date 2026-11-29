@@ -3,6 +3,7 @@
 import ast
 import io
 import tokenize
+from collections import Counter
 from pathlib import Path, PurePosixPath
 
 from fastapi_analysis import apply_fastapi, declarations
@@ -74,9 +75,14 @@ class CallVisitor(ast.NodeVisitor):
         self.scope = []
         self.class_scope = []
         self.calls = []
+        self.typed_parameters = {}
+        self.body_start = (0, 0)
 
     def _visit_function(self, node):
         previous_function = self.current_function
+        previous_parameters, previous_start = self.typed_parameters, self.body_start
+        self.typed_parameters = _typed_parameters(node) if not self.scope else {}
+        self.body_start = (node.body[0].lineno, node.body[0].col_offset)
         self.scope.append(node.name)
         self.current_function = ".".join(self.scope)
 
@@ -84,6 +90,13 @@ class CallVisitor(ast.NodeVisitor):
 
         self.scope.pop()
         self.current_function = previous_function
+        self.typed_parameters, self.body_start = previous_parameters, previous_start
+
+    def visit_Lambda(self, node):
+        previous_parameters = self.typed_parameters
+        self.typed_parameters = {}
+        self.generic_visit(node)
+        self.typed_parameters = previous_parameters
 
     def visit_ClassDef(self, node):
         self.scope.append(node.name)
@@ -110,16 +123,21 @@ class CallVisitor(ast.NodeVisitor):
             ):
                 callee = f"{self.class_scope[-1]}.{node.func.attr}"
 
-            self.calls.append(
-                {
-                    "caller": self.current_function,
-                    "callee": callee,
-                    "line": node.lineno,
-                    "line_end": node.end_lineno,
-                    "column": node.col_offset,
-                    "expression": expression,
-                }
-            )
+            call = {
+                "caller": self.current_function,
+                "callee": callee,
+                "line": node.lineno,
+                "line_end": node.end_lineno,
+                "column": node.col_offset,
+                "expression": expression,
+            }
+            if (self.typed_parameters and not self.class_scope
+                    and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name)
+                    and (node.lineno, node.col_offset) >= self.body_start):
+                receiver = node.func.value.id
+                if receiver in self.typed_parameters:
+                    call["receiver_annotation"] = self.typed_parameters[receiver]
+            self.calls.append(call)
 
         self.generic_visit(node)
 
@@ -419,8 +437,91 @@ def _imported_submodule(binding, files_by_module):
     return None
 
 
-def _resolve_files(files):
+def _scope_writes(statements):
+    writes = Counter()
+    nodes = list(statements)
+    while nodes:
+        node = nodes.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            writes[node.name] += 1
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            writes.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            writes[node.id] += 1
+        elif (isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del))
+                and isinstance(node.value, ast.Name)):
+            writes[node.value.id] += 1
+        elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
+            writes[node.name] += 1
+        elif isinstance(node, ast.MatchMapping) and node.rest:
+            writes[node.rest] += 1
+        nodes.extend(ast.iter_child_nodes(node))
+    return writes
+
+
+def _typed_parameters(function):
+    if getattr(function, "type_params", ()):
+        return {}
+    args = function.args
+    names = {
+        arg.arg: arg.annotation.id
+        for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs]
+        if isinstance(arg.annotation, ast.Name)
+    }
+    if not names:
+        return {}
+    writes = _scope_writes(function.body)
+    return {name: None if writes[name] else annotation for name, annotation in names.items()}
+
+
+def _typed_class_facts(tree, module, is_package):
+    annotations = {}
+    methods = {}
+    writes = _scope_writes(tree.body)
+    if writes["*"]:
+        return annotations, methods
+    for statement in tree.body:
+        if isinstance(statement, ast.ClassDef) and not statement.decorator_list and writes[statement.name] == 1:
+            annotations[statement.name] = (module, statement.name)
+            class_writes = _scope_writes(statement.body)
+            methods[statement.name] = {
+                member.name for member in statement.body
+                if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)) and class_writes[member.name] == 1
+                and all(isinstance(decorator, ast.Name) and decorator.id in {"staticmethod", "classmethod"}
+                        and not writes[decorator.id] and not class_writes[decorator.id]
+                        for decorator in member.decorator_list)
+            }
+        elif isinstance(statement, ast.ImportFrom):
+            for binding in extract_imports(statement):
+                if writes[binding["local_name"]] == 1:
+                    target_module = resolve_import_module(binding["module"], module, is_package)
+                    annotations[binding["local_name"]] = (target_module, binding["name"])
+    return annotations, methods
+
+
+def _resolve_typed_call(call, file, modules):
+    call["callee_id"] = None
+    call["resolution"] = "unresolved"
+    binding = file["type_names"].get(call["receiver_annotation"])
+    if binding is None:
+        return
+    module, class_name = binding
+    target = modules.get(module)
+    if target and target["is_package"] and class_name not in target["class_methods"]:
+        reexport = target["type_names"].get(class_name)
+        if reexport is not None:
+            module, class_name = reexport
+            target = modules.get(module)
+    method = call["callee"].split(".")[-1]
+    if target and method in target["class_methods"].get(class_name, ()):
+        call["callee_id"] = f"{target['path']}::{class_name}.{method}"
+        call["resolution"] = "local" if target is file else "import"
+
+
+def _resolve_files(files, module_counts):
     files_by_module = {file["module"]: file for file in files}
+    typed_modules = {module: file for module, file in files_by_module.items() if module_counts[module] == 1}
     functions_by_file_and_qualname = {}
     for file in files:
         check_deadline()
@@ -444,6 +545,9 @@ def _resolve_files(files):
         }
 
         for call in file["calls"]:
+            if "receiver_annotation" in call:
+                _resolve_typed_call(call, file, typed_modules)
+                continue
             local_ids = functions_by_file_and_qualname.get(
                 (call["path"], call["callee"])
             )
@@ -488,10 +592,12 @@ def analyze_sources(source_by_path, *, import_root=None):
     errors = []
     framework_facts = {}
     module_names = _module_names(source_by_path, normalize_import_root(import_root))
+    module_counts = Counter()
 
     for relative_path in sorted(source_by_path):
         check_deadline()
         module = module_names[relative_path] if module_names else module_name(relative_path)
+        module_counts[module] += 1
         is_package = relative_path == "__init__.py" or relative_path.endswith("/__init__.py")
         try:
             source = decode_python_source(source_by_path[relative_path])
@@ -504,6 +610,7 @@ def analyze_sources(source_by_path, *, import_root=None):
             ]
             calls = extract_calls(tree)
             imports = extract_imports(tree)
+            type_names, class_methods = _typed_class_facts(tree, module, is_package)
             framework_module = f"{module}.__init__" if is_package and module else module
             facts = declarations(tree, framework_module, relative_path)
             framework_facts[relative_path] = facts
@@ -550,6 +657,8 @@ def analyze_sources(source_by_path, *, import_root=None):
                 "module": module,
                 "is_package": is_package,
                 "module_bindings": module_level_bindings(tree, module, is_package),
+                "type_names": type_names,
+                "class_methods": class_methods,
                 "symbols": symbols,
                 "functions": functions,
                 "calls": calls,
@@ -559,7 +668,7 @@ def analyze_sources(source_by_path, *, import_root=None):
             }
         )
 
-    _resolve_files(files)
+    _resolve_files(files, module_counts)
     warnings = apply_fastapi(files, framework_facts)
     return {"files": files, "errors": errors, "warnings": warnings}
 

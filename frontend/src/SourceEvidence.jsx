@@ -16,7 +16,9 @@ function CallStep({ report, source, step }) {
         </SourceLocation>
         <pre><code>{site.code}{site.code_truncated ? ' …' : ''}</code></pre>
         {site.relationship === 'fastapi_dependency' && <p>Declared with Depends(): FastAPI supplies this dependency when handling a request. This is not a direct call in the function body.</p>}
-        <p>{site.resolution === 'import' ? 'Matched through an imported name.' : 'Matched by a name in the same file.'}</p>
+        <p>{site.receiver_annotation
+          ? <>Matched by the parameter annotation <code>{site.receiver_annotation}</code>.</>
+          : site.resolution === 'import' ? 'Matched through an imported name.' : 'Matched by a name in the same file.'}</p>
       </li>
     )
   }

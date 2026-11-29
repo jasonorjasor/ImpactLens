@@ -26,6 +26,15 @@ test('shows the actual caller, match basis, definition and pinned source', async
   assert.ok(html.includes(`/blob/${'b'.repeat(40)}/caller.py#L3-L5`))
 })
 
+test('shows the parameter annotation used to match a method call', async () => {
+  const data = report()
+  data.schema_version = 3
+  data.call_sites[0] = { ...data.call_sites[0], relationship: 'call', receiver_annotation: 'Transport', code: 'return transport.work()' }
+  const html = await render(data, ids)
+  assert.match(html, /Matched by the parameter annotation <code>Transport<\/code>/)
+  assert.match(html, /return transport\.work\(\)/)
+})
+
 test('schema 3 labels dependency declarations without presenting them as direct calls', async () => {
   const data = report()
   data.schema_version = 3

@@ -104,6 +104,7 @@ class CallSite(APIModel):
     code: str
     code_truncated: bool
     relationship: Literal["call", "fastapi_dependency"]
+    receiver_annotation: str | None = None
 
 
 class AnalyzeResponse(ImpactSummary):
