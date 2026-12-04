@@ -80,6 +80,8 @@
 - Review. A first version matched any decorator named `fixture`; an independent review showed it hid a real test decorated by another library's `fixture`. Matching now checks the import, with a regression test for that case. A second review found that imports anywhere in the file still counted, so a reassigned `fixture` or a `pytest` import inside another function hid real tests; detection now checks the binding visible at the decorator. A third review found that `from .pytest import fixture` was read as the pytest package; relative imports now never count as pytest.
 - Evidence. A regression test covers four decorator forms and a fixture method. Of the nine pinned PR reports, only #1552 changed: one related test (the fixture) removed. All casebook checks pass.
 
+- December 4 follow-up. Reuse the module-level binding scan for fixture detection. With no module context, the scan records a relative import as unresolved. The previous file-wide scan could let a relative import inside an unrelated function hide the name of a genuine pytest fixture. The new regression covers both direct and aliased imports. The project-local helper test still passes, and all nine pinned PR reports match before and after.
+
 ### 2026-11-29 — Held-out mutation benchmark
 
 - Choice. Freeze 30 seeded mutations in three outside projects (httpx-oauth, pydantic-settings, SQLModel) and measure coverage and failure ground truth from their own suites. Score ImpactLens per (mutation, test file) pair. See `benchmarks/mutation/README.md`.

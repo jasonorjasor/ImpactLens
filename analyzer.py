@@ -261,12 +261,7 @@ def pytest_fixture_qualnames(tree):
     module-level binding of it imports the fixture (or its module); any binding in an enclosing
     function or class body hides it.
     """
-    bindings = module_level_bindings(tree, "", False)
-    # A relative import (`from .pytest import fixture`) names project code, never the pytest package.
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.level:
-            for alias in node.names:
-                bindings.setdefault(alias.asname or alias.name, set()).add(None)
+    bindings = module_level_bindings(tree)
 
     def imports_only(name, targets):
         bound = bindings.get(name)
@@ -442,9 +437,10 @@ def resolve_import_module(imported_module, current_module, is_package=False):
     return ".".join(part for part in parts if part)
 
 
-def module_level_bindings(tree, current_module, is_package):
+def module_level_bindings(tree, current_module=None, is_package=False):
     """Map each module-level name to what it is bound to: an imported module path or None.
 
+    Without a module context, record relative imports as unresolved bindings.
     The key "*" records a wildcard import, which may bind any name.
     """
     bindings = {}
@@ -460,13 +456,14 @@ def module_level_bindings(tree, current_module, is_package):
                 bindings.setdefault(name, set()).add(alias.name if alias.asname else name)
             continue
         if isinstance(node, ast.ImportFrom):
-            module = "." * node.level + (node.module or "")
-            resolved = resolve_import_module(module, current_module, is_package)
+            resolved = None
+            if current_module is not None or not node.level:
+                module = "." * node.level + (node.module or "")
+                resolved = resolve_import_module(module, current_module, is_package)
             for alias in node.names:
-                if alias.name == "*":
-                    bindings.setdefault("*", set()).add(resolved)
-                    continue
-                target = ".".join(part for part in (resolved, alias.name) if part)
+                target = resolved
+                if resolved is not None and alias.name != "*":
+                    target = f"{resolved}.{alias.name}" if resolved else alias.name
                 bindings.setdefault(alias.asname or alias.name, set()).add(target)
             continue
         if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
