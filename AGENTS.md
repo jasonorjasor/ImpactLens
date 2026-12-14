@@ -143,6 +143,7 @@ Milestones, each with its check:
 - Result (second held-out set, frozen in `e128da4` before this code ran on it). Failing test files found: 40 of 40 (before: 1 of 40). Mutations with a failing file in the first five suggestions: 23 of 25, or 16 of 18 without python-multipart, whose suite has only three test files (before: 1 of 25). Precision is low: 58 of 314 suggested files run the changed code, and in Starlette the list averages 22 of 31 files. See `benchmarks/mutation/set2/README.md`.
 - First set, for reference (it guided earlier design, so this is weaker evidence): 142 of 142 failing files and 17 of 23 caught in the top five; SQLModel's tutorial tests tie at the same import distance, so none of its five land in the top five.
 - Limitation. Ranking within the import group uses only import distance, so large groups tie. Existing report fields are unchanged (snapshot on six repositories and nine pinned pull requests).
+- Review. An independent review found that a test file deleted by the change could still be suggested to run, through the base version; suggestions now list only files present in the version under review, and the deleted test stays in `historical_impact`. It also found that a `conftest.py` fixture requesting a fixture from a parent `conftest.py` was not linked; conftest files now depend on parent conftest files through their own fixtures' parameters. Regression tests cover both. Neither case occurs in the benchmark sets or pinned pull requests, whose results are unchanged.
 
 ## Next steps
 

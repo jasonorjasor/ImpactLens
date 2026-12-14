@@ -92,3 +92,36 @@ def test_autouse_and_renamed_fixtures_link_tests_to_their_conftest():
     assert "a/conftest.py" in graph["a/test_one.py"]
     assert "b/conftest.py" in graph["b/test_two.py"]
     assert "b/conftest.py" not in graph["b/test_three.py"]
+
+
+def test_deleted_test_files_are_not_suggested_to_run(comparison):
+    repository, commit = comparison
+    base = commit({
+        "service.py": "def old():\n    return 1\n\ndef keep():\n    return 2\n",
+        "tests/test_old.py": "from service import old\n\ndef test_old():\n    assert old()\n",
+        "tests/test_keep.py": "from service import keep\n\ndef test_keep():\n    assert keep()\n",
+    })
+    (repository / "tests" / "test_old.py").unlink()
+    head = commit({"service.py": "def keep():\n    return 2\n"})
+
+    report = git_analyzer.analyze_change(repository, base, head)
+
+    assert "tests/test_old.py" not in {item["path"] for item in report["test_suggestions"]}
+    assert "tests/test_keep.py" in {item["path"] for item in report["test_suggestions"]}
+    assert "tests/test_old.py::test_old" in report["historical_impact"]["related_tests"]
+
+
+def test_a_conftest_fixture_that_requests_a_parent_conftest_fixture_links_the_chain():
+    sources = {
+        "app.py": "def connect():\n    return 1\n",
+        "tests/conftest.py": "import pytest\nimport app\n\n@pytest.fixture\ndef db():\n    return app.connect()\n",
+        "tests/api/conftest.py": "import pytest\n\n@pytest.fixture\ndef client(db):\n    return db\n",
+        "tests/api/test_api.py": "def test_api(client):\n    assert client\n",
+    }
+    graph = build_import_graph(analyze_sources({path: source.encode() for path, source in sources.items()})["files"])
+
+    assert "tests/api/conftest.py" in graph["tests/api/test_api.py"]
+    assert "tests/conftest.py" in graph["tests/api/conftest.py"]
+    assert "tests/api/conftest.py" not in graph["tests/api/conftest.py"]
+    assert import_dependents({"app.py"}, graph)["tests/api/test_api.py"] == [
+        "app.py", "tests/conftest.py", "tests/api/conftest.py", "tests/api/test_api.py"]

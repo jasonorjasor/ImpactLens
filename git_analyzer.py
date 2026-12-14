@@ -539,11 +539,13 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
     test_suggestions = suggest_test_files(
         reports["target"], graphs["target"], changed_ids["target"], changed_paths, "target")
     if "base" in reports:
+        # Only files in the version under review can be run; deleted tests stay in historical_impact.
         listed = {item["path"] for item in test_suggestions}
+        present = {file["path"] for file in reports["target"]["files"]}
         test_suggestions += [
             item for item in suggest_test_files(
                 reports["base"], graphs["base"], changed_ids["base"], changed_paths, "base")
-            if item["path"] not in listed
+            if item["path"] not in listed and item["path"] in present
         ]
 
     locations, sites = source_evidence(reports, evidence_paths, changed)

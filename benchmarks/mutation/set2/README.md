@@ -20,8 +20,8 @@ only been used to score; nothing was designed or tuned on it.
 
 Mutations: 12 raise at entry, 13 return at entry, 5 negated conditions. One
 Starlette mutation (`WebSocket.accept` returning early) made a test wait forever
-and is recorded as a broken suite; it counts toward coverage scores only. Three
-mutations broke no test.
+and is recorded as a broken suite; it counts toward coverage scores only. Four
+other mutations broke no test.
 
 ## Results — December 13, 2026
 

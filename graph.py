@@ -89,7 +89,8 @@ def build_import_graph(files):
     An import loads the imported module and every package above it (`import a.b.c`
     runs a/__init__.py and a/b/__init__.py). A test file also depends on a conftest.py
     in its folder or a folder above it when it requests one of that conftest's fixtures
-    by parameter name, or when one of them is autouse, as pytest does.
+    by parameter name, or when one of them is autouse, as pytest does. A conftest.py
+    depends on a parent conftest.py the same way, through its own fixtures' parameters.
     """
     by_module = {}
     for file in files:
@@ -116,13 +117,14 @@ def build_import_graph(files):
         for module in file.get("module_bindings", {}).get("*", ()):
             if module:
                 targets.update(loaded(module))
-        if file["tests"]:
+        is_conftest = file["path"] == "conftest.py" or file["path"].endswith("/conftest.py")
+        if file["tests"] or is_conftest:
             requested = set(file.get("requested_fixtures", ()))
             folder = file["path"].rpartition("/")[0]
             while True:
                 conftest = conftests.get(folder)
-                if conftest and any(name in requested or autouse
-                                    for name, autouse in conftest.get("fixtures", {}).items()):
+                if conftest and conftest is not file and any(
+                        name in requested or autouse for name, autouse in conftest.get("fixtures", {}).items()):
                     targets.add(conftest["path"])
                 if not folder:
                     break
