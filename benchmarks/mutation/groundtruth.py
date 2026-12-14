@@ -73,12 +73,15 @@ def test_files(python, checkout, project):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("checkouts", type=Path)
+    parser.add_argument("--set", type=Path, default=HERE, dest="set_dir",
+                        help="Folder with projects.json and manifest.json (default: the first set)")
     parser.add_argument("--python", action="append", required=True, metavar="PROJECT=PYTHON")
-    parser.add_argument("--output", type=Path, default=HERE / "groundtruth.json")
+    parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
+    args.output = args.output or args.set_dir / "groundtruth.json"
     pythons = dict(item.split("=", 1) for item in args.python)
-    config = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
-    manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))["mutations"]
+    config = json.loads((args.set_dir / "projects.json").read_text(encoding="utf-8"))
+    manifest = json.loads((args.set_dir / "manifest.json").read_text(encoding="utf-8"))["mutations"]
     results = {"projects": {}, "mutations": []}
 
     for project in config["projects"]:

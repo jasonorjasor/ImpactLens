@@ -116,9 +116,12 @@ def _byte_to_char(line, byte_offset):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("checkouts", type=Path)
-    parser.add_argument("--output", type=Path, default=HERE / "manifest.json")
+    parser.add_argument("--set", type=Path, default=HERE, dest="set_dir",
+                        help="Folder with projects.json and manifest.json (default: the first set)")
+    parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
-    config = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
+    args.output = args.output or args.set_dir / "manifest.json"
+    config = json.loads((args.set_dir / "projects.json").read_text(encoding="utf-8"))
     rng = random.Random(config["seed"])
     mutations = []
     for project in config["projects"]:

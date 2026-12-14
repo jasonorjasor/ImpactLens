@@ -61,11 +61,14 @@ def score(rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("checkouts", type=Path)
-    parser.add_argument("--output", type=Path, default=HERE / "results.json")
+    parser.add_argument("--set", type=Path, default=HERE, dest="set_dir",
+                        help="Folder with projects.json and manifest.json (default: the first set)")
+    parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
-    config = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
-    manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))["mutations"]
-    truth = {item["id"]: item for item in json.loads((HERE / "groundtruth.json").read_text(encoding="utf-8"))["mutations"]}
+    args.output = args.output or args.set_dir / "results.json"
+    config = json.loads((args.set_dir / "projects.json").read_text(encoding="utf-8"))
+    manifest = json.loads((args.set_dir / "manifest.json").read_text(encoding="utf-8"))["mutations"]
+    truth = {item["id"]: item for item in json.loads((args.set_dir / "groundtruth.json").read_text(encoding="utf-8"))["mutations"]}
     predicted = suggestions(args.checkouts, config, manifest)
 
     rows = [{"id": m["id"], "project": m["project"], "P": set(predicted[m["id"]]),
