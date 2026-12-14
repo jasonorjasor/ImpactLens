@@ -61,13 +61,6 @@ def decode_python_source(source):
     return source.decode(encoding)
 
 
-def extract_functions(source):
-    
-    symbols = extract_symbols(source)
-
-    return [symbol for symbol in symbols if symbol["kind"] in {"function", "async_function"}]
-
-
 class CallVisitor(ast.NodeVisitor):
 
     def __init__(self):
@@ -178,59 +171,6 @@ def extract_imports(source):
     return imports
 
 
-FASTAPI_METHODS = {"delete", "get", "head", "options", "patch", "post", "put", "websocket"}
-
-
-class RouteVisitor(ast.NodeVisitor):
-    def __init__(self):
-        self.scope = []
-        self.routes = []
-
-    def visit_ClassDef(self, node):
-        self.scope.append(node.name)
-        self.generic_visit(node)
-        self.scope.pop()
-
-    def _visit_function(self, node):
-        qualname = ".".join(self.scope + [node.name])
-        for decorator in node.decorator_list:
-            if not isinstance(decorator, ast.Call):
-                continue
-            if not isinstance(decorator.func, ast.Attribute):
-                continue
-            method = decorator.func.attr.lower()
-            if method not in FASTAPI_METHODS:
-                continue
-            if not decorator.args or not isinstance(decorator.args[0], ast.Constant):
-                continue
-            if not isinstance(decorator.args[0].value, str):
-                continue
-            self.routes.append(
-                {
-                    "qualname": qualname,
-                    "method": method.upper(),
-                    "path": decorator.args[0].value,
-                }
-            )
-
-        self.scope.append(node.name)
-        self.generic_visit(node)
-        self.scope.pop()
-
-    def visit_FunctionDef(self, node):
-        self._visit_function(node)
-
-    def visit_AsyncFunctionDef(self, node):
-        self._visit_function(node)
-
-
-def extract_routes(source):
-    tree = _syntax_tree(source)
-    visitor = RouteVisitor()
-    visitor.visit(tree)
-    return visitor.routes
-
-
 def is_test_symbol(relative_path, symbol):
     path = Path(relative_path)
     is_test_file = (
@@ -311,24 +251,6 @@ def build_reverse_graph(calls):
         check_deadline()
         reverse_graph[callee] = list(dict.fromkeys(callers))
     return reverse_graph
-
-
-def find_affected_functions(changed_function, graph):
-    affected = []
-    to_visit = [changed_function]
-    visited = {changed_function}
-
-    while to_visit:
-        check_deadline()
-        current = to_visit.pop()
-
-        for caller in graph.get(current, []):
-            if caller not in visited:
-                visited.add(caller)
-                affected.append(caller)
-                to_visit.append(caller)
-
-    return affected
 
 
 def find_impact_paths(changed_function, graph, budget=None):
@@ -666,7 +588,6 @@ def analyze_sources(source_by_path, *, import_root=None):
             facts = declarations(tree, framework_module, relative_path)
             framework_facts[relative_path] = facts
             calls.extend(facts["dependencies"])
-            routes = []
         except (SyntaxError, UnicodeDecodeError) as error:
             errors.append({"path": relative_path, "error": str(error)})
             continue
@@ -689,9 +610,6 @@ def analyze_sources(source_by_path, *, import_root=None):
             item["resolved_module"] = resolve_import_module(
                 item["module"], module, is_package
             )
-        for route in routes:
-            route["id"] = f"{relative_path}::{route['qualname']}"
-
         fixtures = pytest_fixture_qualnames(tree)
         tests = [
             {
@@ -715,7 +633,7 @@ def analyze_sources(source_by_path, *, import_root=None):
                 "functions": functions,
                 "calls": calls,
                 "imports": imports,
-                "routes": routes,
+                "routes": [],
                 "tests": tests,
             }
         )

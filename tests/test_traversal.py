@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from analyzer import build_reverse_graph, find_affected_functions, find_impact_paths
+from analyzer import build_reverse_graph, find_impact_paths
 from request_budget import AnalysisLimitExceeded, RequestDeadlineExceeded, TraversalBudget, request_deadline
 
 
@@ -13,9 +13,9 @@ def test_finds_direct_caller():
         "verify_user": ["login"],
     }
 
-    result = find_affected_functions("verify_user", graph)
+    result = find_impact_paths("verify_user", graph)
 
-    assert result == ["login"]
+    assert result == [["verify_user", "login"]]
 
 
 def test_finds_recursive_callers():
@@ -35,9 +35,9 @@ def test_ignores_unrelated_functions():
         "unrelated_function": ["unrelated_route"],
     }
 
-    result = find_affected_functions("verify_user", graph)
+    result = find_impact_paths("verify_user", graph)
 
-    assert result == ["login"]
+    assert result == [["verify_user", "login"]]
 
 
 def test_handles_circular_dependencies():
