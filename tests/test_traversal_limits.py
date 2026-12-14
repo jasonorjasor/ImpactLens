@@ -22,7 +22,39 @@ def branching_comparison(comparison):
     return repository, base, target
 
 
-def test_api_rejects_oversized_tracing_and_releases_its_slot_for_the_next_request(comparison, monkeypatch):
+def branching_comparison_with_tests(comparison):
+    repository, commit = comparison
+    base = commit({
+        "service.py": "def work():\n    return 1\n\ndef first():\n    return work()\n\ndef second():\n    return work()\n",
+        "tests/test_service.py": "from service import first, second\n\ndef test_first():\n    first()\n\ndef test_second():\n    second()\n",
+    })
+    target = commit({"service.py": "def work():\n    return 2\n\ndef first():\n    return work()\n\ndef second():\n    return work()\n"})
+    return repository, base, target
+
+
+def test_path_limit_keeps_every_affected_symbol_and_test(comparison, monkeypatch):
+    repository, base, target = branching_comparison_with_tests(comparison)
+    monkeypatch.setattr(git_analyzer, "TraversalBudget", lambda: TraversalBudget(max_paths=1))
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert len(report["evidence_paths"]) == 1
+    assert report["evidence_limit"] == {"resource": "connection paths", "limit": 1}
+    assert set(report["affected_symbols"]) >= {"service.py::first", "service.py::second"}
+    assert sorted(report["related_tests"]) == ["tests/test_service.py::test_first", "tests/test_service.py::test_second"]
+
+
+def test_reports_under_the_limit_say_nothing_about_it(comparison, monkeypatch):
+    repository, base, target = branching_comparison_with_tests(comparison)
+    monkeypatch.setattr(git_analyzer, "TraversalBudget", lambda: TraversalBudget(max_paths=2))
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert "evidence_limit" not in report
+    assert len(report["evidence_paths"]) == 2
+
+
+def test_api_returns_a_limited_report_and_releases_its_slot(comparison, monkeypatch):
     repository, base, target = branching_comparison(comparison)
     closed = []
 
@@ -39,26 +71,28 @@ def test_api_rejects_oversized_tracing_and_releases_its_slot_for_the_next_reques
     client = TestClient(api.app)
     payload = {"repository": "https://github.com/owner/repo", "base_commit": base, "target_commit": target}
     response = client.post("/analyze", json=payload)
-    assert response.status_code == 422
-    assert "No complete report was produced" in response.json()["detail"]
-    assert "evidence_paths" not in response.json()
+    assert response.status_code == 200
+    assert response.json()["evidence_limit"] == {"resource": "connection paths", "limit": 1}
+    assert len(response.json()["evidence_paths"]) == 1
+    assert set(response.json()["affected_symbols"]) == {"service.py::first", "service.py::second"}
     assert closed == [True]
     monkeypatch.setattr(git_analyzer, "TraversalBudget", lambda: TraversalBudget(max_paths=2))
     response = client.post("/analyze", json=payload)
     assert response.status_code == 200
+    assert "evidence_limit" not in response.json()
     assert len(response.json()["evidence_paths"]) == 2
     assert closed == [True, True]
 
 
-def test_cli_limit_error_has_no_partial_json(comparison, monkeypatch, capsys):
+def test_cli_reports_the_limit_and_keeps_json(comparison, monkeypatch, capsys):
     repository, base, target = branching_comparison(comparison)
     monkeypatch.setattr(git_analyzer, "TraversalBudget", lambda: TraversalBudget(max_paths=1))
-    with pytest.raises(SystemExit) as caught:
-        cli.main([str(repository), base, target, "--json", "--all-paths"])
-    output = capsys.readouterr()
-    assert caught.value.code == 2
-    assert output.out == ""
-    assert "No complete report was produced" in output.err
+
+    cli.main([str(repository), base, target, "--json"])
+    assert '"evidence_limit"' in capsys.readouterr().out
+
+    cli.main([str(repository), base, target])
+    assert "ImpactLens stopped listing paths after reaching its limit of 1 connection paths." in capsys.readouterr().out
 
 
 def test_changed_and_deleted_symbols_share_one_comparison_budget(comparison, monkeypatch):
@@ -66,8 +100,11 @@ def test_changed_and_deleted_symbols_share_one_comparison_budget(comparison, mon
     base = commit({"service.py": "def old():\n    return 1\n\ndef new():\n    return 1\n\ndef old_caller():\n    return old()\n\ndef new_caller():\n    return new()\n"})
     target = commit({"service.py": "def new():\n    return 2\n\ndef old_caller():\n    return old()\n\ndef new_caller():\n    return new()\n"})
     monkeypatch.setattr(git_analyzer, "TraversalBudget", lambda: TraversalBudget(max_paths=1))
-    with pytest.raises(AnalysisLimitExceeded, match="connection paths"):
-        git_analyzer.analyze_change(repository, base, target)
+    limited = git_analyzer.analyze_change(repository, base, target)
+    assert limited["evidence_limit"]["resource"] == "connection paths"
+    assert len(limited["evidence_paths"]) == 1
+    assert limited["affected_symbols"] == ["service.py::new_caller"]
+    assert limited["historical_impact"]["affected_symbols"] == ["service.py::old_caller"]
     monkeypatch.setattr(git_analyzer, "TraversalBudget", lambda: TraversalBudget(max_paths=2))
     report = git_analyzer.analyze_change(repository, base, target)
     assert {path["source"] for path in report["evidence_paths"]} == {"base", "target"}

@@ -127,9 +127,17 @@ Milestones, each with its check:
 - Rule difference. An attribute assignment (`x.a = 1`) no longer counts as rebinding `x`. On the snapshot this changes only a kept parameter annotation on seven calls in pydantic-settings tests, which still resolve to nothing.
 - Evidence. Snapshot comparison of full analyzer output on six real repositories and nine pinned pull requests (with and without `--import-root` for the template) is identical apart from that difference. The mutation benchmark is unchanged.
 
+### 2026-12-13 — Partial evidence instead of no report when tracing limits are reached
+
+- Choice. Affected symbols, routes, and tests come from a breadth-first reachability search (`graph.reachable_callers`) whenever the path budget runs out. Path listing stops at the limit, keeps what it found, and the report adds `evidence_limit`. The CLI, the API, the PR summary, and the web app say that paths are partial and the rest is complete.
+- Reason. On its first real pull request (#1, the clean-base refactor), the PR summary reported only "exceeded its connection paths limit (2000)". Listing every path grows with the number of routes through the call graph; reachability grows with its size. The same PR now reports 102 changed functions, 15 unchanged callers, and 13 related test files.
+- Alternative. Raise the limit. Not chosen; path counts grow exponentially, so any fixed limit fails on a large enough change.
+- Limitation. Under the limit, affected symbols still come from listed paths, so normal reports stay byte-identical; only reports that reach the limit change. Which paths are listed before the limit depends on traversal order, not importance.
+- Evidence. Regression tests for the analyzer, API, CLI, PR summary, and web app. Snapshot comparison on six repositories and nine pinned pull requests is identical; the mutation benchmark is unchanged.
+
 ## Next steps
 
-1. Add `.github/workflows/impact.yml` (the README example with `uses: ./`) and open the milestone 1 branch as a pull request to see the first real job summary.
+1. Merge pull request #1 once its job summary shows the complete report.
 2. Milestone 2: the import-graph ring and ranking. Freeze a second held-out set (new seed and projects) before scoring it.
 3. Link constructor calls (`Cls(...)`) to `Cls.__init__` and resolve methods on simple local instances, as resolvers in `resolution.py`, ranked inside the import-graph ring.
 4. Milestone 3: PR-link input and the two-ring map in the web app.

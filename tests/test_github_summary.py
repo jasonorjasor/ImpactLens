@@ -65,3 +65,15 @@ def test_summary_shows_tests_that_depended_on_deleted_code(comparison, capsys):
     assert "### Before this change" in summary
     assert "### Former related test files (1)\n- `tests/test_service.py`" in summary
     assert "- `calculate` ← `test_calculate`" in summary
+
+
+def test_summary_says_when_paths_were_limited():
+    report = {
+        "base_commit": "a" * 40, "target_commit": "b" * 40, "evidence_limit": {"resource": "connection paths", "limit": 2000},
+        "changed_symbols": [{"id": "m.py::f"}], "related_tests": [], "affected_symbols": [], "evidence_paths": [],
+        "affected_routes": [], "analysis_errors": [], "analysis_warnings": [],
+    }
+
+    summary = format_markdown(report)
+
+    assert "> ImpactLens stopped listing impact paths after reaching its limit of 2000 connection paths" in summary

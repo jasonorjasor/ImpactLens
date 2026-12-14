@@ -64,6 +64,11 @@ def format_markdown(report, limit=10):
         "",
         NOTE,
     ]
+    if report.get("evidence_limit"):
+        stopped = report["evidence_limit"]
+        lines += ["", f"> ImpactLens stopped listing impact paths after reaching its limit of {stopped['limit']} "
+                      f"{stopped['resource']}, so some paths are missing. Changed functions, callers, and test "
+                      "files are complete."]
     lines += _section("Changed functions", [
         _code(symbol["id"]) + (f" ({symbol['change_type']})" if symbol.get("change_type") else "")
         for symbol in changed

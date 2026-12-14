@@ -93,9 +93,12 @@ Tracing limits are shared across the entire comparison, including target and
 historical changed symbols: 50,000 root/edge processing steps, 2,000 nontrivial paths,
 512 symbols per path (including a cycle-closing marker), and 100,000 symbols
 summed across those paths. A root with no callers spends a tracing step but not a
-reported-path slot. Limit exhaustion rejects the comparison rather than emitting
-a partial report: HTTP 422 with a string `detail`, or CLI error/exit status 2 and
-no JSON report. A new analysis receives a fresh budget. These limits do not bound
+reported-path slot. When a limit is reached, path listing stops, the paths found
+so far are kept, and the report adds `evidence_limit` with the `resource` that ran
+out and its `limit`. Affected symbols, routes, and tests are then completed with a
+reachability search, so they do not depend on the limit; only `evidence_paths`,
+`impact_paths`, and the source evidence for them are partial. Reports under the
+limits omit `evidence_limit`. A new analysis receives a fresh budget. These limits do not bound
 all parsing, Git loading, source-evidence size, or total process memory; the
 existing request deadline and checkout safeguards still apply independently.
 

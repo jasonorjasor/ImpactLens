@@ -182,3 +182,15 @@ test('does not offer an empty map for a documentation-only comparison', async ()
   assert.doesNotMatch(html, /aria-label="Result view"/)
   assert.doesNotMatch(html, /Start your review/)
 })
+
+test('says when impact paths stopped at the tracing limit', async () => {
+  const limited = await render(makeReport({
+    changed_symbols: [{ id: 'service.py::work', changed_lines: [2] }],
+    evidence_limit: { resource: 'connection paths', limit: 2000 },
+  }))
+  assert.match(limited, /stopped listing impact paths after reaching its limit of 2000 connection paths/)
+  assert.match(limited, /callers, routes, and tests are complete/)
+
+  const complete = await render(makeReport({ changed_symbols: [{ id: 'service.py::work', changed_lines: [2] }] }))
+  assert.doesNotMatch(complete, /stopped listing impact paths/)
+})

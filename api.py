@@ -107,6 +107,11 @@ class CallSite(APIModel):
     receiver_annotation: str | None = None
 
 
+class EvidenceLimit(APIModel):
+    resource: str
+    limit: int
+
+
 class AnalyzeResponse(ImpactSummary):
     schema_version: Literal[3]
     import_root: str | None = None
@@ -118,6 +123,7 @@ class AnalyzeResponse(ImpactSummary):
     target_commit: str
     changed_symbols: list[ChangedSymbol]
     evidence_paths: list[ImpactPath]
+    evidence_limit: EvidenceLimit | None = None
     historical_impact: ImpactSummary
     analysis_errors: list[AnalysisError]
     analysis_warnings: list[AnalysisWarning]

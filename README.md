@@ -67,9 +67,10 @@ Connection tracing is bounded across all changed functions and both snapshots:
 50,000 tracing steps, 2,000 paths, 512 symbols per path, and 100,000 stored path
 symbols. These are initial resource limits, not a measured hosting capacity.
 Repeated calls retain their source locations but share one graph connection.
-If a limit is exceeded, the API returns a readable 422 error and the CLI exits
-with an error; neither returns a partial report. `--all-paths` changes display
-length, not these tracing limits.
+If a limit is reached, ImpactLens stops listing impact paths and says so in the
+report (`evidence_limit`). Affected symbols, routes, and tests are still complete,
+because they come from a reachability search that does not list every path.
+`--all-paths` changes display length, not these tracing limits.
 
 ## Install locally
 

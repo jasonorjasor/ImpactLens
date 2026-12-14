@@ -165,3 +165,11 @@ def test_wide_neighbor_iterator_is_not_materialized_before_the_limit():
     with pytest.raises(AnalysisLimitExceeded, match="connection paths"):
         find_impact_paths("root", {"root": neighbors()}, TraversalBudget(max_paths=2))
     assert inspected == [0, 1, 2]
+
+
+def test_reachable_callers_lists_each_caller_once_including_cycles():
+    from graph import reachable_callers
+
+    graph = {"work": ["first", "second"], "first": ["top"], "second": ["top"], "top": ["first"]}
+
+    assert reachable_callers("work", graph) == ["first", "second", "top"]

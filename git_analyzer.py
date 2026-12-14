@@ -17,7 +17,8 @@ from analyzer import (
     find_impact_paths,
     normalize_import_root,
 )
-from request_budget import TraversalBudget, check_deadline, command_timeout
+from graph import reachable_callers
+from request_budget import AnalysisLimitExceeded, TraversalBudget, check_deadline, command_timeout
 
 
 GIT_TIMEOUT_SECONDS = 60
@@ -469,15 +470,19 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
     affected = {"base": [], "target": []}
     changed_ids = {"base": [], "target": []}
     traversal_budget = TraversalBudget()
+    evidence_limit = None
 
     for symbol in changed:
         check_deadline()
         source = "base" if symbol.get("change_type") == "deleted" else "target"
         changed_ids[source].append(symbol["id"])
-        paths = [
-            path for path in find_impact_paths(symbol["id"], graphs[source], traversal_budget)
-            if len(path) > 1
-        ]
+        found = []
+        if evidence_limit is None:
+            try:
+                find_impact_paths(symbol["id"], graphs[source], traversal_budget, found)
+            except AnalysisLimitExceeded as error:
+                evidence_limit = {"resource": error.resource, "limit": error.limit}
+        paths = [path for path in found if len(path) > 1]
         symbol["impact_paths"] = [
             {"source": source, "symbols": path} for path in paths
         ]
@@ -485,6 +490,14 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
             if evidence not in evidence_paths:
                 evidence_paths.append(evidence)
             for identifier in evidence["symbols"][1:]:
+                if identifier not in affected[source]:
+                    affected[source].append(identifier)
+
+    if evidence_limit is not None:
+        # Paths stopped early, but reachability is complete: keep every affected symbol and test.
+        for symbol in changed:
+            source = "base" if symbol.get("change_type") == "deleted" else "target"
+            for identifier in reachable_callers(symbol["id"], graphs[source]):
                 if identifier not in affected[source]:
                     affected[source].append(identifier)
 
@@ -499,6 +512,7 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
         "target_commit": target_commit or "WORKING_TREE",
         "changed_symbols": changed,
         "evidence_paths": evidence_paths,
+        **({"evidence_limit": evidence_limit} if evidence_limit else {}),
         **summarize_impact(reports["target"], changed_ids["target"], affected["target"]),
         "historical_impact": summarize_impact(
             reports.get("base", {"files": []}), changed_ids["base"], affected["base"]
