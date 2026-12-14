@@ -1,6 +1,6 @@
 import ast
 
-from scopes import binding_counts, binding_targets, function_locals, resolve_import_module
+from impactlens.scopes import binding_counts, binding_targets, function_locals, resolve_import_module
 
 SOURCE = """
 import pkg.mod

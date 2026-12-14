@@ -4,7 +4,7 @@ import ast
 import io
 import tokenize
 
-from scopes import binding_counts
+from .scopes import binding_counts
 
 
 class SymbolVisitor(ast.NodeVisitor):

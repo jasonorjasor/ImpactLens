@@ -46,6 +46,6 @@ runs:
         fi
         arguments=("$repository" "$merge_base" "$HEAD_SHA")
         if [ -n "$IMPORT_ROOT" ]; then arguments+=(--import-root "$IMPORT_ROOT"); fi
-        if ! "$RUNNER_TEMP/impactlens/bin/python" -I -m github_summary "${arguments[@]}" >> "$GITHUB_STEP_SUMMARY"; then
+        if ! "$RUNNER_TEMP/impactlens/bin/python" -I -m impactlens.github_summary "${arguments[@]}" >> "$GITHUB_STEP_SUMMARY"; then
           echo "::warning title=ImpactLens::The change could not be analyzed; see the job summary."
         fi

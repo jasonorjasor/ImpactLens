@@ -3,9 +3,9 @@
 import ast
 from pathlib import PurePosixPath
 
-from parsing import extract_imports
-from request_budget import check_deadline
-from scopes import binding_counts, resolve_import_module
+from .parsing import extract_imports
+from .request_budget import check_deadline
+from .scopes import binding_counts, resolve_import_module
 
 
 def module_name(relative_path):

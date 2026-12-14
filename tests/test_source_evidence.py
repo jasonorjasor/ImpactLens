@@ -1,7 +1,7 @@
 import pytest
 
-import git_analyzer
-from cli import format_report
+from impactlens import git_analyzer
+from impactlens.cli import format_report
 
 
 @pytest.mark.parametrize("deleted", [False, True])

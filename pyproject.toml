@@ -17,8 +17,11 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest>=8,<9", "httpx>=0.27,<1"]
 
+[project.scripts]
+impactlens = "impactlens.cli:main"
+
 [tool.setuptools]
-py-modules = ["analyzer", "parsing", "resolution", "graph", "pytest_facts", "scopes", "fastapi_analysis", "git_analyzer", "cli", "github_summary", "repository_loader", "git_process", "request_budget", "api", "web"]
+packages = ["impactlens"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

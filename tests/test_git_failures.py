@@ -7,11 +7,11 @@ import threading
 import pytest
 from fastapi.testclient import TestClient
 
-import api
-import cli
-import git_analyzer
-import repository_loader
-from request_budget import RequestDeadlineExceeded
+from impactlens import api
+from impactlens import cli
+from impactlens import git_analyzer
+from impactlens import repository_loader
+from impactlens.request_budget import RequestDeadlineExceeded
 
 
 @pytest.fixture
@@ -87,7 +87,7 @@ def test_api_git_failure_is_readable_cleans_up_and_allows_recovery(
     assert "fatal:" not in response.text
     assert len(clones) == 1
     assert not clones[0].parent.exists()
-    records = [record for record in caplog.records if record.name == "api"]
+    records = [record for record in caplog.records if record.name == "impactlens.api"]
     assert len(records) == 1
     message = records[0].getMessage()
     assert "operation=cat-file" in message

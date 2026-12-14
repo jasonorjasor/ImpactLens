@@ -87,7 +87,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install ".[test]"
 ```
 
-Use `.\.venv\Scripts\python.exe` in place of `python` in the commands below, or activate the environment first. On Linux/macOS, use `.venv/bin/python`. Run the web app from the repository folder so it can find the built frontend.
+Activate the environment, or use `.\.venv\Scripts\python.exe` and `.\.venv\Scripts\impactlens.exe` in the commands below (`.venv/bin/...` on Linux/macOS). Installing adds the `impactlens` command; from a source checkout, `python cli.py` runs the same command.
 
 Install frontend dependencies once from `frontend/` with `npm ci --cache .npm-cache`.
 
@@ -106,20 +106,20 @@ For frontend report tests, run `npm test` from `frontend/`.
 The CLI compares two commits in a local Git repository or a public GitHub repository:
 
 ```powershell
-python cli.py PATH_TO_REPOSITORY BASE_COMMIT TARGET_COMMIT
+impactlens PATH_TO_REPOSITORY BASE_COMMIT TARGET_COMMIT
 ```
 
 For a public GitHub repository:
 
 ```powershell
-python cli.py https://github.com/OWNER/REPOSITORY BASE_COMMIT TARGET_COMMIT
+impactlens https://github.com/OWNER/REPOSITORY BASE_COMMIT TARGET_COMMIT
 ```
 
 If the project imports `app.crud` from `backend/app/crud.py`, use `backend` as the
 Python import root:
 
 ```powershell
-python cli.py PATH_TO_REPOSITORY BASE_COMMIT TARGET_COMMIT --import-root backend
+impactlens PATH_TO_REPOSITORY BASE_COMMIT TARGET_COMMIT --import-root backend
 ```
 
 The CLI accepts one repository-relative folder, such as `backend` or `src`. The
@@ -132,13 +132,13 @@ reports the conflicting paths. The web form uses the repository root.
 Compare the current files with `HEAD`:
 
 ```powershell
-python cli.py PATH_TO_REPOSITORY HEAD --working-tree
+impactlens PATH_TO_REPOSITORY HEAD --working-tree
 ```
 
 Use `--json` for machine-readable output:
 
 ```powershell
-python cli.py PATH_TO_REPOSITORY BASE_COMMIT TARGET_COMMIT --json
+impactlens PATH_TO_REPOSITORY BASE_COMMIT TARGET_COMMIT --json
 ```
 
 Human-readable output shows up to 20 impact paths by default. Use `--all-paths` to show the full list.
@@ -190,14 +190,14 @@ version stays fixed across pull requests.
 The summary lists changed functions, unchanged callers, related test files,
 impact paths, connections from the base version (for example, tests that called
 deleted code), and grouped analysis warnings. Generate the same Markdown locally
-with `python -m github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT`.
+with `python -m impactlens.github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT`.
 
 ## Run the API
 
 Start the development server:
 
 ```powershell
-python -m uvicorn api:app --reload
+python -m uvicorn impactlens.api:app --reload
 ```
 
 The API provides `GET /health` and `POST /analyze`. FastAPI's interactive documentation is available at `http://127.0.0.1:8000/docs`.
@@ -205,7 +205,7 @@ The API provides `GET /health` and `POST /analyze`. FastAPI's interactive docume
 Git read failures during analysis return 500 with a readable JSON error. Server logs include the Git operation, exit code, and bounded diagnostic output; those details are excluded from the response. A failed read stops analysis rather than producing an empty report.
 The API runs at most two analyses at once per process; extra requests return 503. Each analysis request has a 120-second deadline. Git loading commands have a 120-second ceiling and Git commands during analysis have a 60-second ceiling; each also uses the remaining request time. Timeouts return 504. Python analysis checks the deadline between files and graph work, so a single long operation can finish before the deadline is noticed.
 For public GitHub repositories, the temporary checkout is sampled while Git runs and Git's process tree is stopped if it exceeds 100 MiB. Size is also checked after cloning, after each commit fetch, and after analysis. Sampling can overshoot the limit between checks; this is a disk-use guard, not a network download cap.
-For a server without development reload, use one worker: `python -m uvicorn api:app --workers 1`. Each additional worker would have its own two-analysis limit; deployment capacity and shared admission control have not been established.
+For a server without development reload, use one worker: `python -m uvicorn impactlens.api:app --workers 1`. Each additional worker would have its own two-analysis limit; deployment capacity and shared admission control have not been established.
 
 ## Run the frontend
 
@@ -223,22 +223,20 @@ Results open in Map view when Python code changed. Select a change, then a calle
 
 The selected item's **Why this connection?** section shows call lines and how names were matched. Public GitHub analyses link to source at the exact analyzed commit. Local working-tree results show file locations without claiming a committed target snapshot.
 
-To preview the built app with one server, build the frontend with `npm run build`, then run `python -m uvicorn web:create_app --factory --workers 1` from the project folder. Open `http://127.0.0.1:8000`. The built frontend and API share the same address; this command reports a clear error if the frontend has not been built. Keep one worker until a deployment host and shared capacity limit are chosen.
+To preview the built app with one server, build the frontend with `npm run build`, then run `python -m uvicorn impactlens.web:create_app --factory --workers 1` from the project folder. Outside a source checkout, set `IMPACTLENS_FRONTEND_DIST` to the built `frontend/dist` folder. Open `http://127.0.0.1:8000`. The built frontend and API share the same address; this command reports a clear error if the frontend has not been built. Keep one worker until a deployment host and shared capacity limit are chosen.
 
 ## Main files
 
-- `analyzer.py` runs the analysis for a repository or a set of source files.
-- `parsing.py` reads source into symbols, calls, and imports; `scopes.py` decides which names a scope binds.
-- `resolution.py` turns imports and calls into the functions they refer to; `graph.py` follows callers to impact paths.
-- `pytest_facts.py` decides which symbols are tests and which functions are fixtures.
-- `fastapi_analysis.py` adds FastAPI routes and `Depends()` dependencies.
-- `git_analyzer.py` connects the analysis to Git commits.
-- `cli.py` formats an impact report for the terminal or as JSON.
-- `github_summary.py` formats a report as Markdown for pull request job summaries; `action.yml` runs it in GitHub Actions.
-- `repository_loader.py` validates and temporarily clones public GitHub repositories.
-- `api.py` exposes the analyzer through FastAPI.
-- `web.py` serves a built frontend alongside the API.
-- `frontend/` contains the React interface.
-- `pyproject.toml` contains project tool configuration.
-- `tests/` contains the tests.
-- `examples/` contains small repositories used by the tests and lessons.
+The Python code is the `impactlens` package:
+
+- `impactlens/analyzer.py` runs the analysis for a repository or a set of source files.
+- `impactlens/parsing.py` reads source into symbols, calls, and imports; `impactlens/scopes.py` decides which names a scope binds.
+- `impactlens/resolution.py` turns imports and calls into the functions they refer to; `impactlens/graph.py` follows callers, imports, and conftest fixtures.
+- `impactlens/pytest_facts.py` decides which symbols are tests and which functions are fixtures.
+- `impactlens/fastapi_analysis.py` adds FastAPI routes and `Depends()` dependencies.
+- `impactlens/git_analyzer.py` connects the analysis to Git commits and ranks test suggestions.
+- `impactlens/cli.py` is the `impactlens` command; `cli.py` at the top level runs it from a source checkout.
+- `impactlens/github_summary.py` formats a report for pull request job summaries; `action.yml` runs it in GitHub Actions.
+- `impactlens/repository_loader.py`, `impactlens/git_process.py`, and `impactlens/request_budget.py` load repositories and enforce size and time limits.
+- `impactlens/api.py` exposes the analyzer through FastAPI; `impactlens/web.py` serves the built frontend with it.
+- `frontend/` contains the React interface, `tests/` the tests, `benchmarks/` the accuracy and performance checks, and `examples/` small repositories used by the tests.

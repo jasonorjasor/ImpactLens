@@ -8,9 +8,9 @@ import pytest
 from fastapi.exceptions import ResponseValidationError
 from fastapi.testclient import TestClient
 
-import api
-from git_analyzer import AnalysisTimeoutError
-from repository_loader import RepositoryTimeoutError
+from impactlens import api
+from impactlens.git_analyzer import AnalysisTimeoutError
+from impactlens.repository_loader import RepositoryTimeoutError
 
 
 client = TestClient(api.app)

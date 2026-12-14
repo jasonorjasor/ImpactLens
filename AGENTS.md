@@ -145,6 +145,14 @@ Milestones, each with its check:
 - Limitation. Ranking within the import group uses only import distance, so large groups tie. Existing report fields are unchanged (snapshot on six repositories and nine pinned pull requests).
 - Review. An independent review found that a test file deleted by the change could still be suggested to run, through the base version; suggestions now list only files present in the version under review, and the deleted test stays in `historical_impact`. It also found that a `conftest.py` fixture requesting a fixture from a parent `conftest.py` was not linked; conftest files now depend on parent conftest files through their own fixtures' parameters. Regression tests cover both. Neither case occurs in the benchmark sets or pinned pull requests, whose results are unchanged.
 
+### 2026-12-14 — Package the code as `impactlens`
+
+- Choice. Move the 15 Python modules into an `impactlens` package with relative imports, add an `impactlens` console command, and keep `python cli.py` working from a source checkout through a small top-level launcher. The action runs `python -I -m impactlens.github_summary`; Docker and uvicorn use `impactlens.web` and `impactlens.api`. `web.py` finds the built frontend beside the package in a checkout, or through `IMPACTLENS_FRONTEND_DIST`, which the Docker image sets.
+- Reason. Installing ImpactLens put generic top-level modules such as `cli`, `api`, `graph`, and `web` into an environment, where they can collide with other packages or a project's own files.
+- Alternative. Sub-packages (for example `impactlens/analysis/`). Not chosen; a flat package gives a distinct import path with less churn.
+- Limitation. The API logger is now named `impactlens.api` instead of `api`. A plain installed copy needs `IMPACTLENS_FRONTEND_DIST` to serve the web app.
+- Evidence. Snapshot output on seven repositories and nine pinned pull requests is byte-identical. A fresh install lists only `impactlens` as a top-level name; the `impactlens` command, `python cli.py`, and `python -I -m impactlens.github_summary` produce the same report; the web app serves the built page and the API; an action simulation with a planted `impactlens/` package ran none of it.
+
 ## Next steps
 
 1. Milestone 3: paste a GitHub PR link and see the map with two rings, traced paths with code evidence inside and import-only test files outside.

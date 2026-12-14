@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from git_analyzer import analyze_change
+from impactlens.git_analyzer import analyze_change
 
 
 BASE_FUNCTION = "def calculate():\n    return 1\n"

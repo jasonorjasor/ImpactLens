@@ -8,11 +8,11 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 import pytest
 
-import api
-import cli
-import git_analyzer
-import repository_loader
-from request_budget import AnalysisLimitExceeded, TraversalBudget
+from impactlens import api
+from impactlens import cli
+from impactlens import git_analyzer
+from impactlens import repository_loader
+from impactlens.request_budget import AnalysisLimitExceeded, TraversalBudget
 
 
 def branching_comparison(comparison):

@@ -5,7 +5,7 @@ from contextlib import contextmanager
 import pytest
 
 from benchmarks.pr_review import check_report, load_cases, main
-from git_analyzer import analyze_change
+from impactlens.git_analyzer import analyze_change
 
 
 @pytest.fixture

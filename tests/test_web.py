@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from web import create_app
+from impactlens.web import create_app
 
 
 def test_production_app_serves_frontend_and_api(tmp_path):

@@ -1,4 +1,4 @@
-from github_summary import format_markdown, main
+from impactlens.github_summary import format_markdown, main
 
 
 def _commit_service_change(comparison):

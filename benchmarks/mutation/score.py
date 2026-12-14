@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parents[1]))
 
-from git_analyzer import analyze_change  # noqa: E402
+from impactlens.git_analyzer import analyze_change  # noqa: E402
 
 
 def _git(directory, *arguments, **options):

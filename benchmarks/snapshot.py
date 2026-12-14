@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from analyzer import analyze_repository  # noqa: E402
-from git_analyzer import analyze_change  # noqa: E402
+from impactlens.analyzer import analyze_repository  # noqa: E402
+from impactlens.git_analyzer import analyze_change  # noqa: E402
 
 
 def _json(value):

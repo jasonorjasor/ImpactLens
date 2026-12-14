@@ -4,11 +4,11 @@ import subprocess
 
 import pytest
 
-from git_analyzer import analyze_change
+from impactlens.git_analyzer import analyze_change
 
 
 def test_typed_receiver_suggests_only_the_test_for_the_changed_class(comparison):
-    from api import AnalyzeResponse
+    from impactlens.api import AnalyzeResponse
 
     repository, commit = comparison
     bearer = "class BearerTransport:\n    def send(self):\n        return 1\n"

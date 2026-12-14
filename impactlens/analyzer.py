@@ -8,15 +8,15 @@ import ast
 from collections import Counter
 from pathlib import Path
 
-from fastapi_analysis import apply_fastapi, declarations
-from graph import build_reverse_graph, find_impact_paths
-from parsing import decode_python_source, extract_calls, extract_imports, extract_symbols
-from pytest_facts import is_test_symbol, pytest_fixture_qualnames, pytest_fixtures, requested_fixture_names
-from request_budget import check_deadline
-from resolution import (
+from .fastapi_analysis import apply_fastapi, declarations
+from .graph import build_reverse_graph, find_impact_paths
+from .parsing import decode_python_source, extract_calls, extract_imports, extract_symbols
+from .pytest_facts import is_test_symbol, pytest_fixture_qualnames, pytest_fixtures, requested_fixture_names
+from .request_budget import check_deadline
+from .resolution import (
     ImportRootError, _module_names, _resolve_files, _typed_class_facts, module_name, normalize_import_root,
 )
-from scopes import binding_targets, resolve_import_module
+from .scopes import binding_targets, resolve_import_module
 
 __all__ = [
     "ImportRootError", "analyze_repository", "analyze_sources", "build_reverse_graph", "decode_python_source",

@@ -5,8 +5,8 @@ import time
 import psutil
 import pytest
 
-from git_process import GitDiskLimitExceeded, guard_repository, run_git_command
-from repository_loader import repository_size_bytes
+from impactlens.git_process import GitDiskLimitExceeded, guard_repository, run_git_command
+from impactlens.repository_loader import repository_size_bytes
 
 
 def test_active_disk_limit_stops_git_descendants(tmp_path):

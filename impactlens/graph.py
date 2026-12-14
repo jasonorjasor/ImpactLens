@@ -2,7 +2,7 @@
 
 from collections import deque
 
-from request_budget import TraversalBudget, check_deadline
+from .request_budget import TraversalBudget, check_deadline
 
 
 def build_reverse_graph(calls):

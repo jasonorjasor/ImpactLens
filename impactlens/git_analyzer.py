@@ -5,9 +5,9 @@ import re
 import subprocess
 from pathlib import Path
 
-from git_process import GitDiskLimitExceeded, run_git_command
-from repository_loader import RepositoryLoadError
-from analyzer import (
+from .git_process import GitDiskLimitExceeded, run_git_command
+from .repository_loader import RepositoryLoadError
+from .analyzer import (
     ImportRootError,
     analyze_sources,
     analyze_repository,
@@ -17,8 +17,8 @@ from analyzer import (
     find_impact_paths,
     normalize_import_root,
 )
-from graph import build_import_graph, caller_distances, import_dependents, reachable_callers
-from request_budget import AnalysisLimitExceeded, TraversalBudget, check_deadline, command_timeout
+from .graph import build_import_graph, caller_distances, import_dependents, reachable_callers
+from .request_budget import AnalysisLimitExceeded, TraversalBudget, check_deadline, command_timeout
 
 
 GIT_TIMEOUT_SECONDS = 60
