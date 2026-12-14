@@ -5,7 +5,11 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from .analyzer import ImportRootError, normalize_import_root
 from .git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
+from .github_pr import (
+    PullRequestError, analyze_pull_request, fetch_pull_request, parse_pull_request_url, pull_request_ref,
+)
 from .repository_loader import (
     RepositoryLoadError,
     RepositoryTimeoutError,
@@ -31,6 +35,12 @@ class AnalyzeRequest(BaseModel):
     repository: str = Field(min_length=1)
     base_commit: str = Field(min_length=1)
     target_commit: str = Field(min_length=1)
+    import_root: str | None = Field(default=None, max_length=300)
+
+
+class PullRequestAnalyzeRequest(BaseModel):
+    pull_request_url: str = Field(min_length=1, max_length=500)
+    import_root: str | None = Field(default=None, max_length=300)
 
 
 class ImpactPath(APIModel):
@@ -107,6 +117,14 @@ class CallSite(APIModel):
     receiver_annotation: str | None = None
 
 
+class TestLink(APIModel):
+    kind: Literal["edited", "call", "import"]
+    changed: str
+    distance: int
+    source: Literal["base", "target"]
+    chain: list[str]
+
+
 class TestSuggestion(APIModel):
     path: str
     reason: Literal["edited", "call", "import"]
@@ -114,6 +132,27 @@ class TestSuggestion(APIModel):
     source: Literal["base", "target"]
     tests: list[str] | None = None
     via: list[str] | None = None
+    links: list[TestLink] = []
+
+
+class PullRequestInfo(APIModel):
+    number: int
+    title: str
+    html_url: str
+    state: Literal["open", "closed"]
+    merged: bool
+    draft: bool
+    repository: str
+    repository_url: str
+    base_ref: str | None
+    base_sha: str
+    head_ref: str | None
+    head_sha: str
+    head_repository: str | None
+    is_fork: bool
+    github_changed_files: int | None
+    merge_base: str
+    compared_files: int
 
 
 class EvidenceLimit(APIModel):
@@ -134,6 +173,8 @@ class AnalyzeResponse(ImpactSummary):
     evidence_paths: list[ImpactPath]
     evidence_limit: EvidenceLimit | None = None
     test_suggestions: list[TestSuggestion] = []
+    test_links_limit: int | None = None
+    pull_request: PullRequestInfo | None = None
     historical_impact: ImpactSummary
     analysis_errors: list[AnalysisError]
     analysis_warnings: list[AnalysisWarning]
@@ -144,32 +185,25 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/analyze", response_model=AnalyzeResponse, response_model_exclude_none=True)
-def analyze_repository_change(request: AnalyzeRequest):
-    if not is_github_url(request.repository):
-        raise HTTPException(
-            status_code=400,
-            detail="repository must be a public HTTPS GitHub URL",
-        )
+def _clean_import_root(value):
+    try:
+        return normalize_import_root((value or "").strip() or None)
+    except ImportRootError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
+
+def _run_analysis(work):
     if not analysis_slots.acquire(blocking=False):
         raise HTTPException(status_code=503, detail="Analysis is busy. Try again shortly.")
-
     try:
         with request_deadline(MAX_REQUEST_SECONDS):
-            with open_repository(
-                request.repository,
-                request.base_commit,
-                request.target_commit,
-            ) as repository:
-                report = analyze_change(
-                    repository,
-                    request.base_commit,
-                    request.target_commit,
-                )
-                report["repository_url"] = normalize_github_url(request.repository).removesuffix(".git")
+            report = work()
             check_deadline()
             return report
+    except PullRequestError as error:
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error
+    except ImportRootError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
     except AnalysisLimitExceeded as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except (RepositoryTimeoutError, AnalysisTimeoutError, RequestDeadlineExceeded) as error:
@@ -184,3 +218,53 @@ def analyze_repository_change(request: AnalyzeRequest):
         raise HTTPException(status_code=400, detail=str(error)) from error
     finally:
         analysis_slots.release()
+
+
+@app.post("/analyze", response_model=AnalyzeResponse, response_model_exclude_none=True)
+def analyze_repository_change(request: AnalyzeRequest):
+    if not is_github_url(request.repository):
+        raise HTTPException(
+            status_code=400,
+            detail="repository must be a public HTTPS GitHub URL",
+        )
+    import_root = _clean_import_root(request.import_root)
+
+    def work():
+        with open_repository(
+            request.repository,
+            request.base_commit,
+            request.target_commit,
+        ) as repository:
+            report = analyze_change(
+                repository,
+                request.base_commit,
+                request.target_commit,
+                **({"import_root": import_root} if import_root else {}),
+            )
+            report["repository_url"] = normalize_github_url(request.repository).removesuffix(".git")
+        return report
+
+    return _run_analysis(work)
+
+
+@app.post("/analyze-pull-request", response_model=AnalyzeResponse, response_model_exclude_none=True)
+def analyze_pull_request_link(request: PullRequestAnalyzeRequest):
+    try:
+        owner, repository_name, number = parse_pull_request_url(request.pull_request_url)
+    except PullRequestError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    import_root = _clean_import_root(request.import_root)
+
+    def work():
+        facts = fetch_pull_request(owner, repository_name, number)
+        with open_repository(
+            facts["repository_url"],
+            facts["base_sha"],
+            facts["head_sha"],
+            fetch_refs=[pull_request_ref(number)],
+        ) as repository:
+            report = analyze_pull_request(repository, facts, import_root=import_root)
+        report["repository_url"] = facts["repository_url"]
+        return report
+
+    return _run_analysis(work)
