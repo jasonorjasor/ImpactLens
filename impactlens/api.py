@@ -155,6 +155,12 @@ class PullRequestInfo(APIModel):
     compared_files: int
 
 
+class ImportRootHint(APIModel):
+    folder: str
+    imports: int
+    example: str
+
+
 class EvidenceLimit(APIModel):
     resource: str
     limit: int
@@ -175,6 +181,7 @@ class AnalyzeResponse(ImpactSummary):
     test_suggestions: list[TestSuggestion] = []
     test_links_limit: int | None = None
     changed_python_files: list[str] = []
+    import_root_hint: ImportRootHint | None = None
     pull_request: PullRequestInfo | None = None
     historical_impact: ImpactSummary
     analysis_errors: list[AnalysisError]

@@ -519,6 +519,38 @@ def test_links(report, call_graph, changed_ids, changed_paths, source, *,
     return links
 
 
+def import_root_hint(files):
+    """Suggest a folder to use as the import root when more of the project's imports resolve from
+    inside it than from the repository root, for example `from app.crud import x` in a repository
+    that keeps the code in backend/app/."""
+    modules = {file["module"] for file in files}
+    packages = {module.rsplit(".", 1)[0] for module in modules if "." in module}
+    known = modules | packages
+    folders = {file["path"].split("/", 1)[0] for file in files if "/" in file["path"]}
+    counts = {}
+    examples = {}
+    resolved = 0
+    for file in files:
+        for item in file["imports"]:
+            module = item.get("resolved_module")
+            if not module:
+                continue
+            if module in known or module.split(".", 1)[0] in known:
+                resolved += 1
+                continue
+            for folder in folders:
+                if f"{folder}.{module}" in known:
+                    counts[folder] = counts.get(folder, 0) + 1
+                    examples.setdefault(folder, module)
+    if not counts:
+        return None
+    folder, imports = max(sorted(counts.items()), key=lambda item: item[1])
+    # Only when most of the project's own imports would resolve from that folder instead.
+    if imports < 3 or imports <= resolved:
+        return None
+    return {"folder": folder, "imports": imports, "example": examples[folder]}
+
+
 def _attach_links(suggestions, links_by_source):
     """Attach links to suggestions, keeping at most MAX_TEST_LINKS; edited and call links are kept first.
     Returns the total number of links when some were left out."""
@@ -624,6 +656,7 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
         "test_suggestions": test_suggestions,
         **({"test_links_limit": links_limit} if links_limit else {}),
         "changed_python_files": sorted(changed_paths),
+        **({} if import_root else {"import_root_hint": hint} if (hint := import_root_hint(reports["target"]["files"])) else {}),
         **summarize_impact(reports["target"], changed_ids["target"], affected["target"]),
         "historical_impact": summarize_impact(
             reports.get("base", {"files": []}), changed_ids["base"], affected["base"]

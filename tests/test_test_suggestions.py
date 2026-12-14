@@ -210,3 +210,22 @@ def test_link_evidence_survives_the_path_limit(comparison, monkeypatch):
     assert report["evidence_paths"] == []
     edges = {(site["caller_id"], site["callee_id"]) for site in report["call_sites"]}
     assert ("tests/test_calls.py::test_endpoint", "pkg/api.py::endpoint") in edges
+
+
+def test_import_root_hint_names_the_folder_imports_start_in():
+    sources = {
+        "backend/app/__init__.py": "",
+        "backend/app/crud.py": "def create():\n    return 1\n",
+        "backend/app/api.py": "from app.crud import create\nfrom app import crud\n\ndef route():\n    return create()\n",
+        "backend/tests/test_api.py": "from app.api import route\nimport app.crud\n\ndef test_route():\n    assert route()\n",
+        "scripts/tool.py": "import os\n",
+    }
+    files = analyze_sources({path: text.encode() for path, text in sources.items()})["files"]
+    assert git_analyzer.import_root_hint(files) == {"folder": "backend", "imports": 4, "example": "app.crud"}
+
+    rooted = analyze_sources({path: text.encode() for path, text in sources.items()}, import_root="backend")["files"]
+    assert git_analyzer.import_root_hint(rooted) is None
+
+
+def test_no_import_root_hint_when_imports_already_resolve():
+    assert git_analyzer.import_root_hint(files()) is None
