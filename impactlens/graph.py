@@ -156,6 +156,26 @@ def import_dependents(changed_paths, import_graph):
     return {path: chain for path, chain in chains.items() if path not in changed_paths}
 
 
+def caller_chains(changed_function, graph, wanted=lambda symbol: True):
+    """Yield (caller, chain) for wanted callers, nearest first, where chain is the shortest call chain
+    from the changed function to that caller (it starts with the changed function, like an impact path).
+    """
+    parents = {changed_function: None}
+    queue = deque([changed_function])
+    while queue:
+        check_deadline()
+        current = queue.popleft()
+        for caller in graph.get(current, ()):
+            if caller not in parents:
+                parents[caller] = current
+                queue.append(caller)
+                if wanted(caller):
+                    chain = [caller]
+                    while chain[-1] != changed_function:
+                        chain.append(parents[chain[-1]])
+                    yield caller, chain[::-1]
+
+
 def caller_distances(changed_function, graph):
     """Fewest call steps from each caller to the changed function."""
     distances = {changed_function: 0}

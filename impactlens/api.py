@@ -174,6 +174,7 @@ class AnalyzeResponse(ImpactSummary):
     evidence_limit: EvidenceLimit | None = None
     test_suggestions: list[TestSuggestion] = []
     test_links_limit: int | None = None
+    changed_python_files: list[str] = []
     pull_request: PullRequestInfo | None = None
     historical_impact: ImpactSummary
     analysis_errors: list[AnalysisError]

@@ -54,8 +54,8 @@ def test_traced_tests_rank_before_import_only_tests(comparison):
     report = git_analyzer.analyze_change(repository, base, head)
     suggestions = report["test_suggestions"]
 
-    assert suggestions[0] == {"path": "tests/test_calls.py", "reason": "call", "distance": 2,
-                              "tests": ["test_endpoint"], "source": "target"}
+    assert {key: value for key, value in suggestions[0].items() if key != "links"} == {
+        "path": "tests/test_calls.py", "reason": "call", "distance": 2, "tests": ["test_endpoint"], "source": "target"}
     assert [(item["path"], item["reason"], item["distance"]) for item in suggestions[1:]] == [
         ("tests/test_objects.py", "import", 1),
         ("tests/deep/test_star.py", "import", 2),
@@ -125,3 +125,88 @@ def test_a_conftest_fixture_that_requests_a_parent_conftest_fixture_links_the_ch
     assert "tests/api/conftest.py" not in graph["tests/api/conftest.py"]
     assert import_dependents({"app.py"}, graph)["tests/api/test_api.py"] == [
         "app.py", "tests/conftest.py", "tests/api/conftest.py", "tests/api/test_api.py"]
+
+
+def test_links_explain_each_connection_for_the_map(comparison):
+    repository, commit = comparison
+    base = commit(SOURCES)
+    head = commit({"pkg/service.py": SOURCES["pkg/service.py"].replace("return 2", "return 3")})
+
+    report = git_analyzer.analyze_change(repository, base, head)
+    by_path = {item["path"]: item["links"] for item in report["test_suggestions"]}
+
+    call = [link for link in by_path["tests/test_calls.py"] if link["kind"] == "call"]
+    assert call == [{"kind": "call", "changed": "pkg/service.py::helper", "distance": 2, "source": "target",
+                     "chain": ["pkg/service.py::helper", "pkg/api.py::endpoint", "tests/test_calls.py::test_endpoint"]}]
+    assert by_path["tests/test_fixture.py"] == [{"kind": "import", "changed": "pkg/service.py", "distance": 2,
+                                                  "source": "target", "chain": ["pkg/service.py", "tests/conftest.py",
+                                                                                "tests/test_fixture.py"]}]
+    edges = {(site["caller_id"], site["callee_id"]) for site in report["call_sites"]}
+    assert {("pkg/api.py::endpoint", "pkg/service.py::helper"),
+            ("tests/test_calls.py::test_endpoint", "pkg/api.py::endpoint")} <= edges
+    assert report["changed_python_files"] == ["pkg/service.py"]
+
+
+def test_edited_link_and_import_links_per_changed_file(comparison):
+    repository, commit = comparison
+    base = commit(SOURCES)
+    head = commit({
+        "tests/test_objects.py": SOURCES["tests/test_objects.py"] + "\n\ndef test_more():\n    assert True\n",
+        "pkg/api.py": SOURCES["pkg/api.py"] + "\n\ndef extra():\n    return 0\n",
+    })
+
+    links = {item["path"]: item["links"] for item in git_analyzer.analyze_change(repository, base, head)["test_suggestions"]}
+
+    assert links["tests/test_objects.py"][0]["kind"] == "edited"
+    assert [(link["kind"], link["changed"]) for link in links["tests/test_calls.py"]] == [("import", "pkg/api.py")]
+
+
+def test_former_connections_to_deleted_code_are_labeled(comparison):
+    repository, commit = comparison
+    base = commit(SOURCES)
+    head = commit({
+        "pkg/api.py": "def endpoint():\n    return 2\n",
+    })
+
+    report = git_analyzer.analyze_change(repository, base, head)
+    links = {item["path"]: item["links"] for item in report["test_suggestions"]}
+    former = [link for link in links.get("tests/test_calls.py", []) if link["source"] == "base"]
+    assert former == []  # helper was not deleted; only its caller changed
+
+    head = commit({"pkg/service.py": "class Client:\n    def fetch(self):\n        return 1\n"})
+    report = git_analyzer.analyze_change(repository, base, head)
+    links = {item["path"]: item["links"] for item in report["test_suggestions"]}
+    former = [link for link in links["tests/test_calls.py"] if link["source"] == "base"]
+    assert former[0]["kind"] == "call" and former[0]["changed"] == "pkg/service.py::helper"
+    sites = [site for site in report["call_sites"] if site["source"] == "base"]
+    assert ("pkg/api.py::endpoint", "pkg/service.py::helper") in {(s["caller_id"], s["callee_id"]) for s in sites}
+
+
+def test_link_limit_keeps_call_links_first(comparison, monkeypatch):
+    repository, commit = comparison
+    base = commit(SOURCES)
+    head = commit({"pkg/service.py": SOURCES["pkg/service.py"].replace("return 2", "return 3")})
+    monkeypatch.setattr(git_analyzer, "MAX_TEST_LINKS", 1)
+
+    report = git_analyzer.analyze_change(repository, base, head)
+
+    assert report["test_links_limit"] > 1
+    kept = [link for item in report["test_suggestions"] for link in item["links"]]
+    assert [link["kind"] for link in kept] == ["call"]
+
+
+def test_link_evidence_survives_the_path_limit(comparison, monkeypatch):
+    from impactlens.request_budget import AnalysisLimitExceeded
+    repository, commit = comparison
+    base = commit(SOURCES)
+    head = commit({"pkg/service.py": SOURCES["pkg/service.py"].replace("return 2", "return 3")})
+
+    def stop(*args):
+        raise AnalysisLimitExceeded("connection paths", 0)
+
+    monkeypatch.setattr(git_analyzer, "find_impact_paths", stop)
+    report = git_analyzer.analyze_change(repository, base, head)
+
+    assert report["evidence_paths"] == []
+    edges = {(site["caller_id"], site["callee_id"]) for site in report["call_sites"]}
+    assert ("tests/test_calls.py::test_endpoint", "pkg/api.py::endpoint") in edges
