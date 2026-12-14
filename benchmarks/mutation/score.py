@@ -23,6 +23,17 @@ def _git(directory, *arguments, **options):
                           **options).stdout.strip()
 
 
+def ranked_test_files(report):
+    """Suggested test files in rank order, with the reason for each.
+
+    Reports from versions before ranked suggestions fall back to the files of related tests.
+    """
+    if "test_suggestions" in report:
+        return [(item["path"], item["reason"]) for item in report["test_suggestions"]]
+    paths = dict.fromkeys(test.split("::")[0] for test in report["related_tests"])
+    return [(path, "call") for path in paths]
+
+
 def suggestions(checkouts, config, manifest):
     predicted = {}
     for project in config["projects"]:
@@ -35,7 +46,7 @@ def suggestions(checkouts, config, manifest):
                 _git(clone, "apply", "-", input=mutation["patch"])
                 _git(clone, "commit", "-q", "-am", mutation["id"])
                 report = analyze_change(clone, project["commit"], "HEAD")
-                predicted[mutation["id"]] = sorted({test.split("::")[0] for test in report["related_tests"]})
+                predicted[mutation["id"]] = ranked_test_files(report)
                 _git(clone, "reset", "-q", "--hard", project["commit"])
     return predicted
 
@@ -44,47 +55,70 @@ def _ratio(hit, total):
     return {"hit": hit, "total": total, "rate": round(hit / total, 3) if total else None}
 
 
-def score(rows):
-    covering = [row for row in rows]
+def score(rows, top=5):
+    """Pair-level recall and precision for a set of suggestions, plus the share of mutations
+    whose first `top` suggestions include a file that actually fails."""
     failing = [row for row in rows if not row["suite_broken"]]
+    with_failures = [row for row in failing if row["F"]]
     return {
         "mutations": len(rows),
-        "coverage_recall": _ratio(sum(len(r["P"] & r["C"]) for r in covering), sum(len(r["C"]) for r in covering)),
-        "coverage_precision": _ratio(sum(len(r["P"] & r["C"]) for r in covering), sum(len(r["P"]) for r in covering)),
-        "failure_recall": _ratio(sum(len(r["P"] & r["F"]) for r in failing), sum(len(r["F"]) for r in failing)),
+        "suggested_files": sum(len(r["P"]) for r in rows),
+        "coverage_recall": _ratio(sum(len(set(r["P"]) & r["C"]) for r in rows), sum(len(r["C"]) for r in rows)),
+        "coverage_precision": _ratio(sum(len(set(r["P"]) & r["C"]) for r in rows), sum(len(r["P"]) for r in rows)),
+        "failure_recall": _ratio(sum(len(set(r["P"]) & r["F"]) for r in failing), sum(len(r["F"]) for r in failing)),
         "mutations_with_a_failing_file_suggested": _ratio(
-            sum(1 for r in failing if r["P"] & r["F"]), sum(1 for r in failing if r["F"])),
+            sum(1 for r in with_failures if set(r["P"]) & r["F"]), len(with_failures)),
+        f"mutations_with_a_failing_file_in_top_{top}": _ratio(
+            sum(1 for r in with_failures if set(r["P"][:top]) & r["F"]), len(with_failures)),
         "mutations_with_no_suggestion": sum(1 for r in rows if not r["P"]),
     }
+
+
+VIEWS = {
+    "traced": lambda ranked: [path for path, reason in ranked if reason != "import"],
+    "all": lambda ranked: [path for path, _ in ranked],
+}
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("checkouts", type=Path)
-    parser.add_argument("--output", type=Path, default=HERE / "results.json")
+    parser.add_argument("--set", type=Path, default=HERE, dest="set_dir",
+                        help="Folder with projects.json and manifest.json (default: the first set)")
+    parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
-    config = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
-    manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))["mutations"]
-    truth = {item["id"]: item for item in json.loads((HERE / "groundtruth.json").read_text(encoding="utf-8"))["mutations"]}
+    args.output = args.output or args.set_dir / "results.json"
+    config = json.loads((args.set_dir / "projects.json").read_text(encoding="utf-8"))
+    manifest = json.loads((args.set_dir / "manifest.json").read_text(encoding="utf-8"))["mutations"]
+    truth = {item["id"]: item for item in json.loads((args.set_dir / "groundtruth.json").read_text(encoding="utf-8"))["mutations"]}
     predicted = suggestions(args.checkouts, config, manifest)
 
-    rows = [{"id": m["id"], "project": m["project"], "P": set(predicted[m["id"]]),
-             "C": set(truth[m["id"]]["covering_files"]), "F": set(truth[m["id"]]["failing_files"]),
-             "suite_broken": truth[m["id"]]["suite_broken"]} for m in manifest]
-    result = {
-        "overall": score(rows),
-        "projects": {p["id"]: score([r for r in rows if r["project"] == p["id"]]) for p in config["projects"]},
-        "mutations": [{"id": r["id"], "suggested": sorted(r["P"]), "suggested_and_covering": sorted(r["P"] & r["C"]),
-                       "suggested_and_failing": sorted(r["P"] & r["F"]), "suite_broken": r["suite_broken"]}
-                      for r in rows],
-    }
+    result = {"views": {}, "mutations": []}
+    for view, select in VIEWS.items():
+        rows = [{"id": m["id"], "project": m["project"], "P": select(predicted[m["id"]]),
+                 "C": set(truth[m["id"]]["covering_files"]), "F": set(truth[m["id"]]["failing_files"]),
+                 "suite_broken": truth[m["id"]]["suite_broken"]} for m in manifest]
+        result["views"][view] = {
+            "overall": score(rows),
+            "projects": {p["id"]: score([r for r in rows if r["project"] == p["id"]]) for p in config["projects"]},
+        }
+    for m in manifest:
+        ranked = predicted[m["id"]]
+        failing = set(truth[m["id"]]["failing_files"])
+        result["mutations"].append({
+            "id": m["id"], "suggested": [{"path": path, "reason": reason} for path, reason in ranked],
+            "first_failing_rank": next((rank for rank, (path, _) in enumerate(ranked, 1) if path in failing), None),
+            "suite_broken": truth[m["id"]]["suite_broken"],
+        })
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print("| Scope | Coverage recall | Coverage precision | Failure recall | Mutations caught |")
-    print("| --- | ---: | ---: | ---: | ---: |")
-    for name, value in [("All", result["overall"]), *result["projects"].items()]:
-        cells = [value[key] for key in ("coverage_recall", "coverage_precision", "failure_recall",
-                                        "mutations_with_a_failing_file_suggested")]
-        print(f"| {name} | " + " | ".join(f"{c['hit']}/{c['total']}" for c in cells) + " |")
+
+    keys = ("coverage_recall", "coverage_precision", "failure_recall",
+            "mutations_with_a_failing_file_suggested", "mutations_with_a_failing_file_in_top_5")
+    print("| Suggestions | Scope | Coverage recall | Coverage precision | Failure recall | Mutations caught | Caught in top 5 |")
+    print("| --- | --- | ---: | ---: | ---: | ---: | ---: |")
+    for view, value in result["views"].items():
+        for name, numbers in [("All", value["overall"]), *value["projects"].items()]:
+            print(f"| {view} | {name} | " + " | ".join(f"{numbers[k]['hit']}/{numbers[k]['total']}" for k in keys) + " |")
 
 
 if __name__ == "__main__":

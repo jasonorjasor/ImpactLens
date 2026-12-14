@@ -26,6 +26,17 @@ They indicate possible dependencies, not runtime failures or tests that were run
   `id`, `path`, `qualname`, and inclusive `line_start` / `line_end`.
   Duplicate names can have multiple definition locations; consumers must not
   silently treat the first location as an unambiguous definition.
+- `test_suggestions`: test files to run, in rank order. Each entry has `path`,
+  `reason`, `distance`, and `source` (`target`, or `base` for files reached only
+  through deleted code). `reason` is `edited` (a changed test file, distance 0),
+  `call` (a test reaches the change through resolved calls; `distance` is the
+  fewest call steps and `tests` lists the test names), or `import` (the file loads
+  the changed file through imports; `distance` is the fewest imports and `via` is
+  the chain of file paths from the changed file). Import edges include packages
+  loaded on the way and a `conftest.py` whose fixtures the file requests by
+  parameter name or that has an autouse fixture. `call` entries come before
+  `import` entries; within each, smaller distances come first. `import` entries
+  are possible effects: the file loads the changed code but may not run it.
 - `call_sites`: resolved source relationships that support edges in reported paths. Each
   entry has `source`, `caller_id`, `callee_id`, `path`, inclusive `line` /
   `line_end`, `column`, `expression`, `resolution`, `code`, `code_truncated`, and

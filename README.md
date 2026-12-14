@@ -45,8 +45,12 @@ named class. This handles direct class imports, aliases, and one explicit packag
 re-export. Reassigned names, complex annotations, inherited methods, and runtime
 dispatch can still leave connections unresolved.
 
-Related tests come from edited test code or supported source connections. ImpactLens
-does not infer endpoint coverage from HTTP test requests or pytest fixture injection.
+Suggested test files are ranked in three groups: edited test files, tests that
+reach the change through resolved calls (fewest call steps first), and test files
+that only load the changed file through imports or a requested `conftest.py`
+fixture (fewest imports first). The import group is a safety net: when a call
+cannot be resolved, for example a method on an object, the test file still appears.
+ImpactLens does not infer endpoint coverage from HTTP test requests.
 Projects that import Python modules from a subfolder can set `--import-root` in the CLI.
 
 FastAPI support includes explicit function parameter dependencies (`Depends(helper)`

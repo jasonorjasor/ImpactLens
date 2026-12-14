@@ -27,6 +27,21 @@ function SymbolLabel({ identifier }) {
   )
 }
 
+function describeSuggestion(item) {
+  let text
+  if (item.reason === 'edited') {
+    text = 'edited in this change'
+  } else if (item.reason === 'call') {
+    const steps = item.distance === 1 ? '1 call step' : `${item.distance} call steps`
+    const names = item.tests || []
+    text = `reaches the change in ${steps}: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`
+  } else {
+    const between = (item.via || []).slice(1, -1)
+    text = `imports the changed code ${between.length ? `through ${between.join(' → ')}` : 'directly'}`
+  }
+  return item.source === 'base' ? `${text} (before this change)` : text
+}
+
 function Section({ title, description, items, renderItem, emptyText = 'None found', className = '', collapseAfter, moreLabel = 'items' }) {
   const visibleItems = collapseAfter ? items.slice(0, collapseAfter) : items
   const hiddenItems = collapseAfter ? items.slice(collapseAfter) : []
@@ -317,6 +332,20 @@ export function Report({ report, initialView = 'report' }) {
               )}
             />
           </div>
+          <Section
+            title="Test files to run"
+            description="Ranked: edited tests, then tests reached through calls, then files that only import the changed code."
+            items={report.test_suggestions || []}
+            collapseAfter={5}
+            moreLabel="test files"
+            emptyText="No test files found."
+            renderItem={(item) => (
+              <>
+                <code>{item.path}</code>
+                <span className="detail">{describeSuggestion(item)}</span>
+              </>
+            )}
+          />
           <h3 className="group-heading">Possible effects in the newer version</h3>
           <ImpactSummary report={report} evidencePaths={report.evidence_paths}
             changedIds={targetChangedIds} />

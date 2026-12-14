@@ -81,3 +81,91 @@ def find_impact_paths(changed_function, graph, budget=None, found=None):
             members.add(caller)
             stack.append(iter(callers))
     return paths
+
+
+def build_import_graph(files):
+    """Map each analyzed file to the files that loading it also loads.
+
+    An import loads the imported module and every package above it (`import a.b.c`
+    runs a/__init__.py and a/b/__init__.py). A test file also depends on a conftest.py
+    in its folder or a folder above it when it requests one of that conftest's fixtures
+    by parameter name, or when one of them is autouse, as pytest does. A conftest.py
+    depends on a parent conftest.py the same way, through its own fixtures' parameters.
+    """
+    by_module = {}
+    for file in files:
+        by_module.setdefault(file["module"], file["path"])
+
+    def loaded(module):
+        parts = module.split(".") if module else []
+        for end in range(len(parts), 0, -1):
+            path = by_module.get(".".join(parts[:end]))
+            if path:
+                yield path
+
+    conftests = {file["path"].rpartition("/")[0]: file for file in files
+                 if file["path"] == "conftest.py" or file["path"].endswith("/conftest.py")}
+    graph = {}
+    for file in files:
+        check_deadline()
+        targets = set()
+        for item in file["imports"]:
+            module = item["resolved_module"]
+            if item.get("name") and item["name"] != "*":
+                targets.update(loaded(f"{module}.{item['name']}" if module else item["name"]))
+            targets.update(loaded(module))
+        for module in file.get("module_bindings", {}).get("*", ()):
+            if module:
+                targets.update(loaded(module))
+        is_conftest = file["path"] == "conftest.py" or file["path"].endswith("/conftest.py")
+        if file["tests"] or is_conftest:
+            requested = set(file.get("requested_fixtures", ()))
+            folder = file["path"].rpartition("/")[0]
+            while True:
+                conftest = conftests.get(folder)
+                if conftest and conftest is not file and any(
+                        name in requested or autouse for name, autouse in conftest.get("fixtures", {}).items()):
+                    targets.add(conftest["path"])
+                if not folder:
+                    break
+                folder = folder.rpartition("/")[0]
+        targets.discard(file["path"])
+        graph[file["path"]] = sorted(targets)
+    return graph
+
+
+def import_dependents(changed_paths, import_graph):
+    """Files that load any changed file, directly or through other files, nearest first.
+
+    Returns {path: chain}, where chain runs from a changed file to that path through
+    the shortest sequence of imports.
+    """
+    importers = {}
+    for path, targets in import_graph.items():
+        for target in targets:
+            importers.setdefault(target, []).append(path)
+    chains = {path: [path] for path in changed_paths}
+    queue = deque(sorted(changed_paths))
+    while queue:
+        check_deadline()
+        current = queue.popleft()
+        for importer in sorted(importers.get(current, ())):
+            if importer not in chains:
+                chains[importer] = chains[current] + [importer]
+                queue.append(importer)
+    return {path: chain for path, chain in chains.items() if path not in changed_paths}
+
+
+def caller_distances(changed_function, graph):
+    """Fewest call steps from each caller to the changed function."""
+    distances = {changed_function: 0}
+    queue = deque([changed_function])
+    while queue:
+        check_deadline()
+        current = queue.popleft()
+        for caller in graph.get(current, ()):
+            if caller not in distances:
+                distances[caller] = distances[current] + 1
+                queue.append(caller)
+    distances.pop(changed_function)
+    return distances

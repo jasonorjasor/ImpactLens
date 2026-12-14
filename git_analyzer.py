@@ -17,7 +17,7 @@ from analyzer import (
     find_impact_paths,
     normalize_import_root,
 )
-from graph import reachable_callers
+from graph import build_import_graph, caller_distances, import_dependents, reachable_callers
 from request_budget import AnalysisLimitExceeded, TraversalBudget, check_deadline, command_timeout
 
 
@@ -448,6 +448,40 @@ def _contains_import_root(repository, commit, import_root):
     return import_root.encode("utf-8", errors="surrogateescape") in directories.split(b"\0")
 
 
+def suggest_test_files(report, call_graph, changed_ids, changed_paths, source):
+    """Rank test files for a change: edited test files, then tests reached through calls (fewest
+    steps first), then test files that only load the changed code through imports (fewest imports
+    first). Import-only suggestions are possible effects; they keep a missed call from hiding a test.
+    """
+    tests_by_id = {test["id"]: test for file in report["files"] for test in file["tests"]}
+    test_files = {file["path"] for file in report["files"] if file["tests"]}
+    suggestions = {}
+
+    for path in sorted(changed_paths & test_files):
+        suggestions[path] = {"path": path, "reason": "edited", "distance": 0, "source": source}
+
+    traced = {}
+    for changed_id in changed_ids:
+        for symbol, distance in caller_distances(changed_id, call_graph).items():
+            test = tests_by_id.get(symbol)
+            if test is None or test["path"] in suggestions:
+                continue
+            entry = traced.setdefault(test["path"], {"distance": distance, "tests": set()})
+            entry["distance"] = min(entry["distance"], distance)
+            entry["tests"].add(test["qualname"])
+    for path, entry in sorted(traced.items(), key=lambda item: (item[1]["distance"], item[0])):
+        suggestions[path] = {"path": path, "reason": "call", "distance": entry["distance"],
+                             "tests": sorted(entry["tests"]), "source": source}
+
+    known_paths = {file["path"] for file in report["files"]}
+    dependents = import_dependents(changed_paths & known_paths, build_import_graph(report["files"]))
+    for path, chain in sorted(dependents.items(), key=lambda item: (len(item[1]), item[0])):
+        if path in test_files and path not in suggestions:
+            suggestions[path] = {"path": path, "reason": "import", "distance": len(chain) - 1,
+                                 "via": chain, "source": source}
+    return list(suggestions.values())
+
+
 def analyze_change(repository, base_commit, target_commit=None, *, import_root=None):
     import_root = normalize_import_root(import_root)
     resolved_base = resolve_commit(repository, base_commit)
@@ -501,6 +535,19 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
                 if identifier not in affected[source]:
                     affected[source].append(identifier)
 
+    changed_paths = set(changed_python_line_ranges(repository, resolved_base, resolved_target))
+    test_suggestions = suggest_test_files(
+        reports["target"], graphs["target"], changed_ids["target"], changed_paths, "target")
+    if "base" in reports:
+        # Only files in the version under review can be run; deleted tests stay in historical_impact.
+        listed = {item["path"] for item in test_suggestions}
+        present = {file["path"] for file in reports["target"]["files"]}
+        test_suggestions += [
+            item for item in suggest_test_files(
+                reports["base"], graphs["base"], changed_ids["base"], changed_paths, "base")
+            if item["path"] not in listed and item["path"] in present
+        ]
+
     locations, sites = source_evidence(reports, evidence_paths, changed)
     return {
         "schema_version": 3,
@@ -513,6 +560,7 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
         "changed_symbols": changed,
         "evidence_paths": evidence_paths,
         **({"evidence_limit": evidence_limit} if evidence_limit else {}),
+        "test_suggestions": test_suggestions,
         **summarize_impact(reports["target"], changed_ids["target"], affected["target"]),
         "historical_impact": summarize_impact(
             reports.get("base", {"files": []}), changed_ids["base"], affected["base"]

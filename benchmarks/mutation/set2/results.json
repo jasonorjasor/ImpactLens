@@ -1,0 +1,1720 @@
+{
+  "views": {
+    "traced": {
+      "overall": {
+        "mutations": 30,
+        "suggested_files": 1,
+        "coverage_recall": {
+          "hit": 1,
+          "total": 58,
+          "rate": 0.017
+        },
+        "coverage_precision": {
+          "hit": 1,
+          "total": 1,
+          "rate": 1.0
+        },
+        "failure_recall": {
+          "hit": 1,
+          "total": 40,
+          "rate": 0.025
+        },
+        "mutations_with_a_failing_file_suggested": {
+          "hit": 1,
+          "total": 25,
+          "rate": 0.04
+        },
+        "mutations_with_a_failing_file_in_top_5": {
+          "hit": 1,
+          "total": 25,
+          "rate": 0.04
+        },
+        "mutations_with_no_suggestion": 29
+      },
+      "projects": {
+        "starlette": {
+          "mutations": 10,
+          "suggested_files": 0,
+          "coverage_recall": {
+            "hit": 0,
+            "total": 37,
+            "rate": 0.0
+          },
+          "coverage_precision": {
+            "hit": 0,
+            "total": 0,
+            "rate": null
+          },
+          "failure_recall": {
+            "hit": 0,
+            "total": 20,
+            "rate": 0.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 0,
+            "total": 9,
+            "rate": 0.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 0,
+            "total": 9,
+            "rate": 0.0
+          },
+          "mutations_with_no_suggestion": 10
+        },
+        "python-multipart": {
+          "mutations": 10,
+          "suggested_files": 0,
+          "coverage_recall": {
+            "hit": 0,
+            "total": 10,
+            "rate": 0.0
+          },
+          "coverage_precision": {
+            "hit": 0,
+            "total": 0,
+            "rate": null
+          },
+          "failure_recall": {
+            "hit": 0,
+            "total": 9,
+            "rate": 0.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 0,
+            "total": 7,
+            "rate": 0.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 0,
+            "total": 7,
+            "rate": 0.0
+          },
+          "mutations_with_no_suggestion": 10
+        },
+        "pydantic-extra-types": {
+          "mutations": 10,
+          "suggested_files": 1,
+          "coverage_recall": {
+            "hit": 1,
+            "total": 11,
+            "rate": 0.091
+          },
+          "coverage_precision": {
+            "hit": 1,
+            "total": 1,
+            "rate": 1.0
+          },
+          "failure_recall": {
+            "hit": 1,
+            "total": 11,
+            "rate": 0.091
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 1,
+            "total": 9,
+            "rate": 0.111
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 1,
+            "total": 9,
+            "rate": 0.111
+          },
+          "mutations_with_no_suggestion": 9
+        }
+      }
+    },
+    "all": {
+      "overall": {
+        "mutations": 30,
+        "suggested_files": 314,
+        "coverage_recall": {
+          "hit": 58,
+          "total": 58,
+          "rate": 1.0
+        },
+        "coverage_precision": {
+          "hit": 58,
+          "total": 314,
+          "rate": 0.185
+        },
+        "failure_recall": {
+          "hit": 40,
+          "total": 40,
+          "rate": 1.0
+        },
+        "mutations_with_a_failing_file_suggested": {
+          "hit": 25,
+          "total": 25,
+          "rate": 1.0
+        },
+        "mutations_with_a_failing_file_in_top_5": {
+          "hit": 23,
+          "total": 25,
+          "rate": 0.92
+        },
+        "mutations_with_no_suggestion": 0
+      },
+      "projects": {
+        "starlette": {
+          "mutations": 10,
+          "suggested_files": 224,
+          "coverage_recall": {
+            "hit": 37,
+            "total": 37,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 37,
+            "total": 224,
+            "rate": 0.165
+          },
+          "failure_recall": {
+            "hit": 20,
+            "total": 20,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 9,
+            "rate": 0.778
+          },
+          "mutations_with_no_suggestion": 0
+        },
+        "python-multipart": {
+          "mutations": 10,
+          "suggested_files": 30,
+          "coverage_recall": {
+            "hit": 10,
+            "total": 10,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 10,
+            "total": 30,
+            "rate": 0.333
+          },
+          "failure_recall": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_no_suggestion": 0
+        },
+        "pydantic-extra-types": {
+          "mutations": 10,
+          "suggested_files": 60,
+          "coverage_recall": {
+            "hit": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 11,
+            "total": 60,
+            "rate": 0.183
+          },
+          "failure_recall": {
+            "hit": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_no_suggestion": 0
+        }
+      }
+    }
+  },
+  "mutations": [
+    {
+      "id": "starlette-01",
+      "suggested": [
+        {
+          "path": "tests/test_config.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_datastructures.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_formparsers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_requests.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_responses.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_base.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_body_limit.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_cors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_errors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_gzip.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_https_redirect.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_middleware.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_opentelemetry.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_session.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_trusted_host.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_authentication.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_background.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_convertors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_endpoints.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_exceptions.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_routing.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_schemas.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_staticfiles.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_templates.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_testclient.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test__utils.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_wsgi.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 2,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-02",
+      "suggested": [
+        {
+          "path": "tests/test_formparsers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_base.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_body_limit.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_cors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_errors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_gzip.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_https_redirect.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_middleware.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_opentelemetry.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_session.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_trusted_host.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_authentication.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_convertors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_endpoints.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_exceptions.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_requests.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_responses.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_routing.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_schemas.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_staticfiles.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_templates.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_testclient.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test__utils.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_background.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_wsgi.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_config.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_datastructures.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-03",
+      "suggested": [
+        {
+          "path": "tests/test_config.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_datastructures.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_formparsers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_requests.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_responses.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_base.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_body_limit.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_cors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_errors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_gzip.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_https_redirect.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_middleware.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_opentelemetry.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_session.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_trusted_host.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_authentication.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_background.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_convertors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_endpoints.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_exceptions.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_routing.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_schemas.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_staticfiles.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_templates.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_testclient.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test__utils.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_wsgi.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 2,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-04",
+      "suggested": [
+        {
+          "path": "tests/middleware/test_base.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_opentelemetry.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_authentication.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_endpoints.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_routing.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_schemas.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_staticfiles.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_testclient.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_body_limit.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_cors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_errors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_gzip.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_https_redirect.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_middleware.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_session.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_trusted_host.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test__utils.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_background.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_convertors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_exceptions.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_formparsers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_requests.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_responses.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_templates.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_wsgi.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_config.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_datastructures.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": null,
+      "suite_broken": true
+    },
+    {
+      "id": "starlette-05",
+      "suggested": [
+        {
+          "path": "tests/middleware/test_trusted_host.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-06",
+      "suggested": [
+        {
+          "path": "tests/middleware/test_base.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_opentelemetry.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_authentication.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_endpoints.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_routing.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_schemas.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_staticfiles.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_testclient.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_body_limit.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_cors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_errors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_gzip.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_https_redirect.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_middleware.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_session.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_trusted_host.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test__utils.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_background.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_convertors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_exceptions.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_formparsers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_requests.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_responses.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_templates.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_wsgi.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_config.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_datastructures.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 10,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-07",
+      "suggested": [
+        {
+          "path": "tests/middleware/test_cors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_gzip.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_middleware.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-08",
+      "suggested": [
+        {
+          "path": "tests/middleware/test_base.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_body_limit.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_cors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_errors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_gzip.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_https_redirect.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_middleware.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_opentelemetry.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_session.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_trusted_host.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_authentication.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_convertors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_endpoints.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_exceptions.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_formparsers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_requests.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_responses.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_routing.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_schemas.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_staticfiles.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_templates.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_testclient.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test__utils.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_background.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_wsgi.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_config.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_datastructures.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 2,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-09",
+      "suggested": [
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_staticfiles.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-10",
+      "suggested": [
+        {
+          "path": "tests/test_exceptions.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_base.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_body_limit.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_cors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_errors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_gzip.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_https_redirect.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_opentelemetry.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_session.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_trusted_host.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_applications.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_authentication.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_concurrency.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_formparsers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_requests.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_routing.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_schemas.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_staticfiles.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_templates.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_testclient.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_middleware.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_convertors.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_endpoints.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_responses.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test__utils.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_background.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/middleware/test_wsgi.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_config.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_datastructures.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 11,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-01",
+      "suggested": [
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-02",
+      "suggested": [
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 3,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-03",
+      "suggested": [
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 2,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-04",
+      "suggested": [
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 3,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-05",
+      "suggested": [
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": null,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-06",
+      "suggested": [
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 2,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-07",
+      "suggested": [
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-08",
+      "suggested": [
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 3,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-09",
+      "suggested": [
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": null,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-10",
+      "suggested": [
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": null,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-01",
+      "suggested": [
+        {
+          "path": "tests/test_country_code.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-02",
+      "suggested": [
+        {
+          "path": "tests/test_coordinate.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_coordinate_comma_string_bounds.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-03",
+      "suggested": [
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_types_color.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_coordinate.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_coordinate_comma_string_bounds.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_country_code.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_cron.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_currency_code.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_domain.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_domain_punycode_hyphens.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_dsn.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_epoch.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_iban.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_isbn.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_isin.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_json_schema_type.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_language_codes.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_mac_address.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_mime_types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_mongo_object_id.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_pandas.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_path.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_payment_jcb_lengths.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_pendulum_dt.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_phone_numbers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_phone_numbers_validator.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_routing_number.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_s3.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_s3_newlines.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_s3_slash_keys.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_scripts.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_semantic_version.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_semantic_version_schema_end.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_semver.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_sha256.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_timezone_names.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_types_payment.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_ulid.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_uuid_types.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_verve_overlap.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-04",
+      "suggested": [
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_phone_numbers.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_phone_numbers_validator.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 2,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-05",
+      "suggested": [
+        {
+          "path": "tests/test_country_code.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-06",
+      "suggested": [
+        {
+          "path": "tests/test_isin.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-07",
+      "suggested": [
+        {
+          "path": "tests/test_country_code.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-08",
+      "suggested": [
+        {
+          "path": "tests/test_mime_types.py",
+          "reason": "call"
+        },
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-09",
+      "suggested": [
+        {
+          "path": "tests/test_coordinate.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_coordinate_comma_string_bounds.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-10",
+      "suggested": [
+        {
+          "path": "tests/test_json_schema.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_pendulum_dt.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": null,
+      "suite_broken": false
+    }
+  ]
+}

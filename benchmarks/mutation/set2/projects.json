@@ -1,0 +1,36 @@
+{
+  "seed": 20261213,
+  "mutations_per_project": 10,
+  "kinds": ["raise_at_entry", "return_at_entry", "negate_first_if"],
+  "projects": [
+    {
+      "id": "starlette",
+      "url": "https://github.com/encode/starlette",
+      "commit": "3b1f01ec1e1900837158b08651377a41d25e9817",
+      "source": "starlette",
+      "tests": ["tests"],
+      "pytest_args": [
+        "--deselect=tests/test_staticfiles.py::test_staticfiles_with_invalid_dir_permissions_returns_401"
+      ],
+      "requirements": ["-e .[full]", "--group dev", "pytest-cov"]
+    },
+    {
+      "id": "python-multipart",
+      "url": "https://github.com/Kludex/python-multipart",
+      "commit": "55054bfaf7395a144e6afe84348a1794eb3d11f2",
+      "source": "python_multipart",
+      "tests": ["tests"],
+      "pytest_args": [],
+      "requirements": ["-e .", "--group dev", "pytest-cov"]
+    },
+    {
+      "id": "pydantic-extra-types",
+      "url": "https://github.com/pydantic/pydantic-extra-types",
+      "commit": "c701dff44a999e64e881f3e3d65389372caa0aed",
+      "source": "pydantic_extra_types",
+      "tests": ["tests"],
+      "pytest_args": ["-p", "no:pretty", "--ignore=tests/test_semantic_version.py"],
+      "requirements": ["-e .[all]", "--group dev", "pytest-cov"]
+    }
+  ]
+}

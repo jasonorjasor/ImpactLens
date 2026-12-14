@@ -1,0 +1,450 @@
+{
+  "projects": {
+    "starlette": {
+      "test_files": [
+        "tests/middleware/test_base.py",
+        "tests/middleware/test_body_limit.py",
+        "tests/middleware/test_cors.py",
+        "tests/middleware/test_errors.py",
+        "tests/middleware/test_gzip.py",
+        "tests/middleware/test_https_redirect.py",
+        "tests/middleware/test_middleware.py",
+        "tests/middleware/test_opentelemetry.py",
+        "tests/middleware/test_session.py",
+        "tests/middleware/test_trusted_host.py",
+        "tests/middleware/test_wsgi.py",
+        "tests/test__utils.py",
+        "tests/test_applications.py",
+        "tests/test_authentication.py",
+        "tests/test_background.py",
+        "tests/test_concurrency.py",
+        "tests/test_config.py",
+        "tests/test_convertors.py",
+        "tests/test_datastructures.py",
+        "tests/test_endpoints.py",
+        "tests/test_exceptions.py",
+        "tests/test_formparsers.py",
+        "tests/test_requests.py",
+        "tests/test_responses.py",
+        "tests/test_routing.py",
+        "tests/test_schemas.py",
+        "tests/test_staticfiles.py",
+        "tests/test_status.py",
+        "tests/test_templates.py",
+        "tests/test_testclient.py",
+        "tests/test_websockets.py"
+      ]
+    },
+    "python-multipart": {
+      "test_files": [
+        "tests/test_benchmarks.py",
+        "tests/test_file.py",
+        "tests/test_multipart.py"
+      ]
+    },
+    "pydantic-extra-types": {
+      "test_files": [
+        "tests/test_coordinate.py",
+        "tests/test_coordinate_comma_string_bounds.py",
+        "tests/test_country_code.py",
+        "tests/test_cron.py",
+        "tests/test_currency_code.py",
+        "tests/test_domain.py",
+        "tests/test_domain_punycode_hyphens.py",
+        "tests/test_dsn.py",
+        "tests/test_epoch.py",
+        "tests/test_iban.py",
+        "tests/test_isbn.py",
+        "tests/test_isin.py",
+        "tests/test_json_schema.py",
+        "tests/test_json_schema_type.py",
+        "tests/test_language_codes.py",
+        "tests/test_mac_address.py",
+        "tests/test_mime_types.py",
+        "tests/test_mongo_object_id.py",
+        "tests/test_pandas.py",
+        "tests/test_path.py",
+        "tests/test_payment_jcb_lengths.py",
+        "tests/test_pendulum_dt.py",
+        "tests/test_phone_numbers.py",
+        "tests/test_phone_numbers_validator.py",
+        "tests/test_routing_number.py",
+        "tests/test_s3.py",
+        "tests/test_s3_newlines.py",
+        "tests/test_s3_slash_keys.py",
+        "tests/test_scripts.py",
+        "tests/test_semantic_version_schema_end.py",
+        "tests/test_semver.py",
+        "tests/test_sha256.py",
+        "tests/test_timezone_names.py",
+        "tests/test_types_color.py",
+        "tests/test_types_payment.py",
+        "tests/test_ulid.py",
+        "tests/test_uuid_types.py",
+        "tests/test_verve_overlap.py"
+      ]
+    }
+  },
+  "mutations": [
+    {
+      "id": "starlette-01",
+      "covering_files": [
+        "tests/middleware/test_base.py",
+        "tests/middleware/test_cors.py",
+        "tests/middleware/test_gzip.py",
+        "tests/middleware/test_https_redirect.py",
+        "tests/middleware/test_middleware.py",
+        "tests/middleware/test_session.py",
+        "tests/middleware/test_trusted_host.py",
+        "tests/test_authentication.py",
+        "tests/test_datastructures.py",
+        "tests/test_responses.py",
+        "tests/test_routing.py",
+        "tests/test_staticfiles.py",
+        "tests/test_testclient.py"
+      ],
+      "failing_files": [
+        "tests/middleware/test_base.py",
+        "tests/middleware/test_cors.py",
+        "tests/middleware/test_gzip.py",
+        "tests/middleware/test_middleware.py",
+        "tests/test_datastructures.py",
+        "tests/test_responses.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-02",
+      "covering_files": [
+        "tests/test_formparsers.py",
+        "tests/test_requests.py"
+      ],
+      "failing_files": [
+        "tests/test_formparsers.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-03",
+      "covering_files": [
+        "tests/middleware/test_gzip.py",
+        "tests/test_datastructures.py"
+      ],
+      "failing_files": [
+        "tests/middleware/test_gzip.py",
+        "tests/test_datastructures.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-04",
+      "covering_files": [
+        "tests/middleware/test_base.py",
+        "tests/middleware/test_opentelemetry.py",
+        "tests/test_applications.py",
+        "tests/test_authentication.py",
+        "tests/test_endpoints.py",
+        "tests/test_routing.py",
+        "tests/test_testclient.py",
+        "tests/test_websockets.py"
+      ],
+      "failing_files": [],
+      "pytest_exit": "timeout",
+      "suite_broken": true
+    },
+    {
+      "id": "starlette-05",
+      "covering_files": [
+        "tests/middleware/test_trusted_host.py",
+        "tests/test_applications.py"
+      ],
+      "failing_files": [
+        "tests/middleware/test_trusted_host.py",
+        "tests/test_applications.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-06",
+      "covering_files": [
+        "tests/test_websockets.py"
+      ],
+      "failing_files": [
+        "tests/test_websockets.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-07",
+      "covering_files": [
+        "tests/middleware/test_cors.py",
+        "tests/middleware/test_gzip.py",
+        "tests/middleware/test_middleware.py"
+      ],
+      "failing_files": [
+        "tests/middleware/test_cors.py",
+        "tests/middleware/test_gzip.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-08",
+      "covering_files": [
+        "tests/middleware/test_body_limit.py",
+        "tests/test_formparsers.py",
+        "tests/test_requests.py"
+      ],
+      "failing_files": [
+        "tests/middleware/test_body_limit.py",
+        "tests/test_formparsers.py",
+        "tests/test_requests.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-09",
+      "covering_files": [
+        "tests/test_applications.py",
+        "tests/test_staticfiles.py"
+      ],
+      "failing_files": [
+        "tests/test_applications.py",
+        "tests/test_staticfiles.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "starlette-10",
+      "covering_files": [
+        "tests/test_applications.py"
+      ],
+      "failing_files": [
+        "tests/test_applications.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-01",
+      "covering_files": [
+        "tests/test_multipart.py"
+      ],
+      "failing_files": [
+        "tests/test_multipart.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-02",
+      "covering_files": [
+        "tests/test_multipart.py"
+      ],
+      "failing_files": [
+        "tests/test_multipart.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-03",
+      "covering_files": [
+        "tests/test_file.py",
+        "tests/test_multipart.py"
+      ],
+      "failing_files": [
+        "tests/test_file.py",
+        "tests/test_multipart.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-04",
+      "covering_files": [
+        "tests/test_multipart.py"
+      ],
+      "failing_files": [
+        "tests/test_multipart.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-05",
+      "covering_files": [],
+      "failing_files": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-06",
+      "covering_files": [
+        "tests/test_file.py",
+        "tests/test_multipart.py"
+      ],
+      "failing_files": [
+        "tests/test_file.py",
+        "tests/test_multipart.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-07",
+      "covering_files": [
+        "tests/test_multipart.py"
+      ],
+      "failing_files": [
+        "tests/test_multipart.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-08",
+      "covering_files": [
+        "tests/test_multipart.py"
+      ],
+      "failing_files": [
+        "tests/test_multipart.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-09",
+      "covering_files": [],
+      "failing_files": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-10",
+      "covering_files": [
+        "tests/test_multipart.py"
+      ],
+      "failing_files": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-01",
+      "covering_files": [
+        "tests/test_country_code.py"
+      ],
+      "failing_files": [
+        "tests/test_country_code.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-02",
+      "covering_files": [
+        "tests/test_coordinate.py",
+        "tests/test_coordinate_comma_string_bounds.py"
+      ],
+      "failing_files": [
+        "tests/test_coordinate.py",
+        "tests/test_coordinate_comma_string_bounds.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-03",
+      "covering_files": [
+        "tests/test_json_schema.py"
+      ],
+      "failing_files": [
+        "tests/test_json_schema.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-04",
+      "covering_files": [
+        "tests/test_phone_numbers.py"
+      ],
+      "failing_files": [
+        "tests/test_phone_numbers.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-05",
+      "covering_files": [
+        "tests/test_country_code.py"
+      ],
+      "failing_files": [
+        "tests/test_country_code.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-06",
+      "covering_files": [
+        "tests/test_isin.py"
+      ],
+      "failing_files": [
+        "tests/test_isin.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-07",
+      "covering_files": [
+        "tests/test_country_code.py"
+      ],
+      "failing_files": [
+        "tests/test_country_code.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-08",
+      "covering_files": [
+        "tests/test_mime_types.py"
+      ],
+      "failing_files": [
+        "tests/test_mime_types.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-09",
+      "covering_files": [
+        "tests/test_coordinate.py",
+        "tests/test_coordinate_comma_string_bounds.py"
+      ],
+      "failing_files": [
+        "tests/test_coordinate.py",
+        "tests/test_coordinate_comma_string_bounds.py"
+      ],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "pydantic-extra-types-10",
+      "covering_files": [],
+      "failing_files": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    }
+  ]
+}

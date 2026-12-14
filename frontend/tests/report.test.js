@@ -194,3 +194,17 @@ test('says when impact paths stopped at the tracing limit', async () => {
   const complete = await render(makeReport({ changed_symbols: [{ id: 'service.py::work', changed_lines: [2] }] }))
   assert.doesNotMatch(complete, /stopped listing impact paths/)
 })
+
+test('lists ranked test files with the reason for each', async () => {
+  const html = await render(makeReport({
+    changed_symbols: [{ id: 'service.py::work', changed_lines: [2] }],
+    test_suggestions: [
+      { path: 'tests/test_direct.py', reason: 'call', distance: 1, tests: ['test_work'], source: 'target' },
+      { path: 'tests/test_module.py', reason: 'import', distance: 2, via: ['service.py', 'helpers.py', 'tests/test_module.py'], source: 'target' },
+    ],
+  }))
+  assert.match(html, /Test files to run/)
+  assert.match(html, /reaches the change in 1 call step/)
+  assert.match(html, /imports the changed code through/)
+  assert.ok(html.indexOf('tests/test_direct.py') < html.indexOf('tests/test_module.py'))
+})

@@ -54,6 +54,36 @@ def format_impact_sections(report, historical=False, changed_ids=()):
     return lines
 
 
+def describe_suggestion(item, code=str):
+    """One line saying why a test file is suggested."""
+    if item["reason"] == "edited":
+        text = "edited in this change"
+    elif item["reason"] == "call":
+        steps = "1 call step" if item["distance"] == 1 else f"{item['distance']} call steps"
+        names = item.get("tests") or []
+        text = f"reaches the change in {steps}: " + ", ".join(code(name) for name in names[:3])
+        if len(names) > 3:
+            text += f" and {len(names) - 3} more"
+    else:
+        between = item.get("via", [])[1:-1]
+        text = "imports the changed code " + (
+            "directly" if not between else "through " + " → ".join(code(path) for path in between))
+    return text + (" (before this change)" if item.get("source") == "base" else "")
+
+
+def format_suggestions(report, limit=None):
+    suggestions = report.get("test_suggestions", [])
+    lines = ["", f"Suggested test files ({len(suggestions)})",
+             "Ranked: edited tests, then tests reached through calls, then files that only import the changed code."]
+    shown = suggestions if limit is None else suggestions[:limit]
+    lines.extend(f"- {item['path']}: {describe_suggestion(item)}" for item in shown)
+    if not suggestions:
+        lines.append("- none")
+    elif len(shown) < len(suggestions):
+        lines.append(f"- {len(suggestions) - len(shown)} more (use --all-paths)")
+    return lines
+
+
 def format_report(report, max_paths=20):
     lines = [
         "ImpactLens",
@@ -99,6 +129,7 @@ def format_report(report, max_paths=20):
         lines.extend(format_impact_sections(
             report["historical_impact"], historical=True, changed_ids=base_changed_ids
         ))
+    lines.extend(format_suggestions(report, max_paths))
     lines.extend(["", f"Impact paths ({len(paths)})"])
     if report.get("evidence_limit"):
         limit = report["evidence_limit"]

@@ -76,6 +76,17 @@ Two httpx-oauth constructors run while a test module is imported. Coverage
 attributes that work to no test, yet the module fails, so failing files can
 exceed covering files.
 
+## Results with ranked suggestions — December 13, 2026 (milestone 2)
+
+Ranked suggestions add test files that load the changed file through imports.
+They find 142 of 142 failing files and catch all 23 mutations with a failing
+file; 17 of 23 have one in the first five suggestions (httpx-oauth 8 of 8,
+pydantic-settings 9 of 10, SQLModel 0 of 5, where about 127 tutorial test files
+tie at the same import distance). 471 of 1,453 suggested files cover the
+changed code. This set exposed the gaps that milestone 2 addresses, so these
+numbers are weaker evidence than [the second set](set2/README.md), which was
+frozen before the new code ran on it.
+
 ## Limitations
 
 - Thirty mutations in three projects; results describe these projects, not
