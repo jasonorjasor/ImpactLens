@@ -1,35 +1,42 @@
 # ImpactLens
 
-ImpactLens analyzes Python code changes and shows what may be affected.
+ImpactLens reads a Python change and tells you which tests to run and what else the
+change can affect, with the lines of code that connect them.
+
+**Measured on changes it had never seen.** On 30 mutations in three outside projects,
+frozen before scoring, its ranked suggestions included every test file that failed:
+40 of 40 failing results, across 22 distinct test files (some failed under more than
+one change). For 23 of the 25 changes that broke a test, a failing file was among the first five
+suggestions (16 of 18 without a project whose suite has only three test files). About
+one in five suggested files runs the changed code, so read the list as ranked, not
+minimal. [Benchmark details](benchmarks/mutation/set2/README.md)
 
 [![Watch the ImpactLens visual map demo on YouTube](docs/demo/impact-map-demo.jpg)](https://www.youtube.com/watch?v=Vh1nYdAHHyE)
 
-Watch the [74-second visual map demo on YouTube](https://www.youtube.com/watch?v=Vh1nYdAHHyE) without downloading: explore changed code, highlight a test connection, inspect former callers after deletion, and compare a documentation-only change.
+Watch the [74-second visual map demo on YouTube](https://www.youtube.com/watch?v=Vh1nYdAHHyE): explore changed code, highlight a test connection, inspect former callers after deletion, and compare a documentation-only change. [Download the MP4](docs/demo/ImpactLens-Map-Demo.mp4) · [Caption file](docs/demo/ImpactLens-Map-Demo.srt)
 
-[Download the MP4](docs/demo/ImpactLens-Map-Demo.mp4) · [Caption file](docs/demo/ImpactLens-Map-Demo.srt)
+## What it does
 
-The walkthrough uses actual local-app captures, with loading pauses shortened.
-
-For a repeatable walkthrough, see [DEMO.md](DEMO.md).
-For small hand-reviewed examples and a known missed dependency, see [benchmarks/ACCURACY.md](benchmarks/ACCURACY.md).
-For findings and limitations on nine frozen real pull requests, see [the real-PR casebook](benchmarks/PR_REVIEW.md).
-For measured test-suggestion accuracy on 30 held-out mutations in three outside projects, see [the mutation benchmark](benchmarks/mutation/README.md).
-For the local first-review exercise and observation guide, see [the usability checkpoint](docs/usability/README.md).
-For the proposed Docker deployment and host checks, see [DEPLOYMENT.md](DEPLOYMENT.md).
-
-It currently:
-
-- finds Python functions and classes
-- tracks function calls across files
-- resolves many local and imported calls
-- maps changed lines to Python functions and methods between two Git commits
-- identifies affected FastAPI routes and pytest tests
-- shows dependency paths from changed code to callers
+- Ranks test files to run: edited tests first, then tests reached through calls, then
+  test files that load the changed code through imports or `conftest.py` fixtures.
+- Lists unchanged callers and affected FastAPI routes, with the call paths and source
+  lines behind each connection.
+- Runs as a command (`impactlens`), a web app with a visual map, and a read-only GitHub
+  Action that writes a summary on each pull request.
 
 Web results start with route and test-file review suggestions. Inspect a suggestion
 to open its map connection and source evidence, or copy a file-level pytest command
 in PowerShell or Bash/zsh format. Older-version connections stay separate; the
 command uses only newer-version tests. Suggestions do not establish complete coverage.
+
+## Learn more
+
+- [Second held-out benchmark](benchmarks/mutation/set2/README.md) and [first held-out benchmark](benchmarks/mutation/README.md)
+- [Real-PR casebook](benchmarks/PR_REVIEW.md): findings and limitations on nine frozen pull requests
+- [Hand-reviewed examples](benchmarks/ACCURACY.md), including a known missed dependency
+- [Repeatable demo walkthrough](DEMO.md) and [usability checkpoint](docs/usability/README.md)
+- [Docker deployment notes](DEPLOYMENT.md) and [report schema](docs/REPORT_SCHEMA.md)
+- [Decision log](docs/decisions.md): why the project works the way it does
 
 ## Limitations
 
