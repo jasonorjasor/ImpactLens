@@ -135,9 +135,17 @@ Milestones, each with its check:
 - Limitation. Under the limit, affected symbols still come from listed paths, so normal reports stay byte-identical; only reports that reach the limit change. Which paths are listed before the limit depends on traversal order, not importance.
 - Evidence. Regression tests for the analyzer, API, CLI, PR summary, and web app. Snapshot comparison on six repositories and nine pinned pull requests is identical; the mutation benchmark is unchanged.
 
+### 2026-12-13 — Ranked test suggestions with an import-graph safety net (milestone 2)
+
+- Choice. Each report has `test_suggestions`, ranked in three groups: edited test files, tests reached through resolved calls (fewest steps first), and test files that load the changed file only through imports (fewest imports first). Import edges include packages loaded on the way, wildcard imports, and a `conftest.py` whose fixtures a test file requests by parameter name or that has an autouse fixture. The CLI, PR summary, and web app report view show the ranked list with the reason for each file.
+- Reason. Call tracing alone found 1 of 40 failing test files on the second held-out set; calls on objects, constructors, and framework dispatch break the trail. An import is a weaker but much more reliable signal.
+- Alternative. Link every test file under a `conftest.py` that imports the change. Not chosen: in projects whose root conftest imports the app, that flags the whole suite; pytest only gives a test a conftest fixture it requests or one that is autouse.
+- Result (second held-out set, frozen in `e128da4` before this code ran on it). Failing test files found: 40 of 40 (before: 1 of 40). Mutations with a failing file in the first five suggestions: 23 of 25, or 16 of 18 without python-multipart, whose suite has only three test files (before: 1 of 25). Precision is low: 58 of 314 suggested files run the changed code, and in Starlette the list averages 22 of 31 files. See `benchmarks/mutation/set2/README.md`.
+- First set, for reference (it guided earlier design, so this is weaker evidence): 142 of 142 failing files and 17 of 23 caught in the top five; SQLModel's tutorial tests tie at the same import distance, so none of its five land in the top five.
+- Limitation. Ranking within the import group uses only import distance, so large groups tie. Existing report fields are unchanged (snapshot on six repositories and nine pinned pull requests).
+
 ## Next steps
 
-1. Merge pull request #1 once its job summary shows the complete report.
-2. Milestone 2: the import-graph ring and ranking. Freeze a second held-out set (new seed and projects) before scoring it.
-3. Link constructor calls (`Cls(...)`) to `Cls.__init__` and resolve methods on simple local instances, as resolvers in `resolution.py`, ranked inside the import-graph ring.
-4. Milestone 3: PR-link input and the two-ring map in the web app.
+1. Milestone 3: paste a GitHub PR link and see the map with two rings, traced paths with code evidence inside and import-only test files outside.
+2. Improve ranking inside the import group, where ties are common (Starlette, SQLModel). Constructor calls (`Cls(...)` to `Cls.__init__`) and methods on simple local instances would move more tests into the traced group. Design on development data; score on a newly frozen set.
+3. Detect functions that moved between files (same body, new path) so refactors do not show as deletions plus additions.
