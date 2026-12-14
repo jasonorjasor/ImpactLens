@@ -1,6 +1,9 @@
 """Static FastAPI declarations; analyzed applications are never imported."""
 
 import ast
+from collections import Counter
+
+from scopes import scope_bindings
 
 from request_budget import check_deadline
 
@@ -27,56 +30,14 @@ def _literal(node, default=""):
     return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
 
 
-class ModuleWrites(ast.NodeVisitor):
-    def __init__(self):
-        self.names = []
-
-    def visit_Name(self, node):
-        if isinstance(node.ctx, (ast.Store, ast.Del)):
-            self.names.append(node.id)
-
-    def visit_FunctionDef(self, node):
-        self.names.append(node.name)
-
-    visit_AsyncFunctionDef = visit_FunctionDef
-    visit_ClassDef = visit_FunctionDef
-
-    def visit_Lambda(self, node):
-        pass
-
-    def visit_Import(self, node):
-        self.names.extend(alias.asname or alias.name.split(".")[0] for alias in node.names)
-
-    def visit_ImportFrom(self, node):
-        self.names.extend(alias.asname or alias.name for alias in node.names)
-
-    def visit_ExceptHandler(self, node):
-        if node.name:
-            self.names.append(node.name)
-        self.generic_visit(node)
-
-
 def _bindings(tree, module):
-    bindings = {}
-    for statement in tree.body:
-        if isinstance(statement, ast.Import):
-            for alias in statement.names:
-                local = alias.asname or alias.name.split(".")[0]
-                bindings.setdefault(local, []).append(alias.name if alias.asname else local)
-        elif isinstance(statement, ast.ImportFrom):
-            imported = statement.module or ""
-            if statement.level:
-                package = module.split(".")[:-statement.level]
-                imported = ".".join(package + ([imported] if imported else []))
-            for alias in statement.names:
-                bindings.setdefault(alias.asname or alias.name, []).append(f"{imported}.{alias.name}")
-        else:
-            # A reassigned import is not evidence of framework identity.
-            writes = ModuleWrites()
-            writes.visit(statement)
-            for name in writes.names:
-                bindings.setdefault(name, []).append(None)
-    return {name: values[0] for name, values in bindings.items() if len(values) == 1}
+    """Names bound exactly once at module level, mapped to the dotted name they import (None if not an import).
+
+    A name bound more than once is left out: a reassigned import is not evidence of framework identity.
+    """
+    events = list(scope_bindings(tree.body, module))
+    counts = Counter(name for name, _ in events)
+    return {name: target for name, target in events if counts[name] == 1}
 
 
 def _qualified(node, bindings):

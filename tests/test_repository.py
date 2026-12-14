@@ -365,3 +365,17 @@ def test_nested_relative_import_does_not_hide_module_fixture_binding(tmp_path):
     tests = next(file for file in analyze_repository(tmp_path)["files"] if file["path"] == "tests/test_app.py")["tests"]
 
     assert [test["qualname"] for test in tests] == ["test_app"]
+
+
+def test_attribute_assignment_does_not_hide_a_parameter_annotation(tmp_path):
+    _write_package(tmp_path, {
+        "service.py": "class Service:\n    def run(self):\n        return 1\n",
+        "caller.py": (
+            "from service import Service\n\n"
+            "def use(service: Service):\n    service.ready = True\n    return service.run()\n"
+        ),
+    })
+
+    file = next(file for file in analyze_repository(tmp_path)["files"] if file["path"] == "caller.py")
+
+    assert [call["callee_id"] for call in file["calls"]] == ["service.py::Service.run"]

@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 
 from fastapi_analysis import apply_fastapi, declarations
+from scopes import binding_counts, binding_targets, function_locals, resolve_import_module
 from request_budget import TraversalBudget, check_deadline
 
 
@@ -188,12 +189,6 @@ FIXTURE_MODULES = {"pytest", "pytest_asyncio"}
 FIXTURE_DECORATORS = {f"{module}.fixture" for module in FIXTURE_MODULES}
 
 
-def _local_names(function):
-    args = function.args
-    parameters = [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]
-    return set(_scope_writes(function.body)) | {arg.arg for arg in parameters if arg is not None}
-
-
 def pytest_fixture_qualnames(tree):
     """Qualified names of functions whose decorator resolves to pytest's or pytest_asyncio's fixture.
 
@@ -201,7 +196,7 @@ def pytest_fixture_qualnames(tree):
     module-level binding of it imports the fixture (or its module); any binding in an enclosing
     function or class body hides it.
     """
-    bindings = module_level_bindings(tree)
+    bindings = binding_targets(tree.body)
 
     def imports_only(name, targets):
         bound = bindings.get(name)
@@ -224,10 +219,10 @@ def pytest_fixture_qualnames(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 if any(is_fixture(decorator, hidden) for decorator in node.decorator_list):
                     fixtures.add(".".join([*scope, node.name]))
-                inner = function_hidden | _local_names(node)
+                inner = function_hidden | function_locals(node)
                 visit(node.body, [*scope, node.name], inner, inner)
             elif isinstance(node, ast.ClassDef):
-                visit(node.body, [*scope, node.name], hidden | set(_scope_writes(node.body)), function_hidden)
+                visit(node.body, [*scope, node.name], hidden | set(binding_counts(node.body)), function_hidden)
 
     visit(tree.body, [], set(), set())
     return fixtures
@@ -344,56 +339,6 @@ def _module_names(source_by_path, import_root):
     return names
 
 
-def resolve_import_module(imported_module, current_module, is_package=False):
-    if not imported_module.startswith("."):
-        return imported_module
-
-    level = len(imported_module) - len(imported_module.lstrip("."))
-    remainder = imported_module[level:]
-    current_parts = current_module.split(".") if current_module else []
-    package_parts = current_parts if is_package else current_parts[:-1]
-    if level > 1:
-        package_parts = package_parts[: -(level - 1)]
-
-    parts = package_parts + ([remainder] if remainder else [])
-    return ".".join(part for part in parts if part)
-
-
-def module_level_bindings(tree, current_module=None, is_package=False):
-    """Map each module-level name to what it is bound to: an imported module path or None.
-
-    Without a module context, record relative imports as unresolved bindings.
-    The key "*" records a wildcard import, which may bind any name.
-    """
-    bindings = {}
-    to_visit = list(tree.body)
-    while to_visit:
-        node = to_visit.pop()
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            bindings.setdefault(node.name, set()).add(None)
-            continue
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                name = alias.asname or alias.name.split(".")[0]
-                bindings.setdefault(name, set()).add(alias.name if alias.asname else name)
-            continue
-        if isinstance(node, ast.ImportFrom):
-            resolved = None
-            if current_module is not None or not node.level:
-                module = "." * node.level + (node.module or "")
-                resolved = resolve_import_module(module, current_module, is_package)
-            for alias in node.names:
-                target = resolved
-                if resolved is not None and alias.name != "*":
-                    target = f"{resolved}.{alias.name}" if resolved else alias.name
-                bindings.setdefault(alias.asname or alias.name, set()).add(target)
-            continue
-        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
-            bindings.setdefault(node.id, set()).add(None)
-        to_visit.extend(ast.iter_child_nodes(node))
-    return bindings
-
-
 def _imported_submodule(binding, files_by_module):
     module = ".".join(part for part in (binding["resolved_module"], binding["name"]) if part)
     package = files_by_module.get(binding["resolved_module"])
@@ -410,29 +355,6 @@ def _imported_submodule(binding, files_by_module):
     return None
 
 
-def _scope_writes(statements):
-    writes = Counter()
-    nodes = list(statements)
-    while nodes:
-        node = nodes.pop()
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            writes[node.name] += 1
-            continue
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            writes.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
-            writes[node.id] += 1
-        elif (isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del))
-                and isinstance(node.value, ast.Name)):
-            writes[node.value.id] += 1
-        elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
-            writes[node.name] += 1
-        elif isinstance(node, ast.MatchMapping) and node.rest:
-            writes[node.rest] += 1
-        nodes.extend(ast.iter_child_nodes(node))
-    return writes
-
-
 def _typed_parameters(function):
     if getattr(function, "type_params", ()):
         return {}
@@ -444,20 +366,20 @@ def _typed_parameters(function):
     }
     if not names:
         return {}
-    writes = _scope_writes(function.body)
+    writes = binding_counts(function.body)
     return {name: None if writes[name] else annotation for name, annotation in names.items()}
 
 
 def _typed_class_facts(tree, module, is_package):
     annotations = {}
     methods = {}
-    writes = _scope_writes(tree.body)
+    writes = binding_counts(tree.body)
     if writes["*"]:
         return annotations, methods
     for statement in tree.body:
         if isinstance(statement, ast.ClassDef) and not statement.decorator_list and writes[statement.name] == 1:
             annotations[statement.name] = (module, statement.name)
-            class_writes = _scope_writes(statement.body)
+            class_writes = binding_counts(statement.body)
             methods[statement.name] = {
                 member.name for member in statement.body
                 if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)) and class_writes[member.name] == 1
@@ -626,7 +548,7 @@ def analyze_sources(source_by_path, *, import_root=None):
                 "path": relative_path,
                 "module": module,
                 "is_package": is_package,
-                "module_bindings": module_level_bindings(tree, module, is_package),
+                "module_bindings": binding_targets(tree.body, module, is_package),
                 "type_names": type_names,
                 "class_methods": class_methods,
                 "symbols": symbols,
