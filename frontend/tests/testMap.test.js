@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  changeTargets, connectionLabel, defaultSelection, rankedTests, ringLayout,
+} from '../src/testMap.js'
+import { fileCountCheck, pullRequestLinkError, pullRequestLinks } from '../src/pullRequest.js'
+import { renderComponent } from './renderComponent.js'
+
+const call = (changed, chain, source = 'target') => ({ kind: 'call', changed, distance: chain.length - 1, source, chain })
+const imported = (changed, chain) => ({ kind: 'import', changed, distance: chain.length - 1, source: 'target', chain })
+
+function makeReport(overrides = {}) {
+  return {
+    schema_version: 3,
+    repository_url: 'https://github.com/owner/repo',
+    resolved_commits: { base: 'a'.repeat(40), target: 'b'.repeat(40) },
+    base_commit: 'a'.repeat(40), target_commit: 'b'.repeat(40),
+    changed_python_files: ['app/auth.py', 'tests/test_auth.py'],
+    changed_symbols: [
+      { id: 'app/auth.py::verify', path: 'app/auth.py', qualname: 'verify', changed_lines: [2] },
+      { id: 'app/auth.py::old', path: 'app/auth.py', qualname: 'old', change_type: 'deleted', removed_lines: [9] },
+      { id: 'tests/test_auth.py::test_verify', path: 'tests/test_auth.py', qualname: 'test_verify', changed_lines: [4] },
+    ],
+    test_suggestions: [
+      { path: 'tests/test_auth.py', reason: 'edited', distance: 0, source: 'target', links: [
+        { kind: 'edited', changed: 'tests/test_auth.py', distance: 0, source: 'target', chain: ['tests/test_auth.py'] },
+        imported('app/auth.py', ['app/auth.py', 'tests/test_auth.py'])] },
+      { path: 'tests/test_login.py', reason: 'call', distance: 2, source: 'target', links: [
+        call('app/auth.py::verify', ['app/auth.py::verify', 'app/views.py::login', 'tests/test_login.py::test_login']),
+        imported('app/auth.py', ['app/auth.py', 'app/views.py', 'tests/test_login.py'])] },
+      { path: 'tests/test_old.py', reason: 'call', distance: 1, source: 'base', links: [
+        call('app/auth.py::old', ['app/auth.py::old', 'tests/test_old.py::test_old'], 'base')] },
+      ...['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((name) => ({
+        path: `tests/test_${name}.py`, reason: 'import', distance: 2, source: 'target',
+        links: [imported('app/auth.py', ['app/auth.py', 'app/__init__.py', `tests/test_${name}.py`])],
+      })),
+    ],
+    call_sites: [
+      { source: 'target', caller_id: 'app/views.py::login', callee_id: 'app/auth.py::verify', path: 'app/views.py', line: 7, line_end: 7, column: 4, expression: 'verify(user)', resolution: 'import', code: 'return verify(user)', code_truncated: false, relationship: 'call' },
+      { source: 'target', caller_id: 'tests/test_login.py::test_login', callee_id: 'app/views.py::login', path: 'tests/test_login.py', line: 5, line_end: 5, column: 4, expression: 'login(user)', resolution: 'import', code: 'assert login(user)', code_truncated: false, relationship: 'call' },
+    ],
+    symbol_locations: [], evidence_paths: [], affected_symbols: [], affected_routes: [], related_tests: [],
+    historical_impact: { affected_symbols: [], affected_routes: [], related_tests: [] },
+    analysis_errors: [], analysis_warnings: [],
+    ...overrides,
+  }
+}
+
+test('lists changed files with their functions, including deleted ones from the older version', () => {
+  const [auth, testFile] = changeTargets(makeReport())
+  assert.equal(auth.key, 'file:app/auth.py')
+  assert.deepEqual(auth.functions.map((item) => [item.key, item.changeType]), [
+    ['function:target:app/auth.py::verify', 'changed'], ['function:base:app/auth.py::old', 'deleted']])
+  assert.equal(testFile.isTest, true)
+})
+
+test('ranks a selection like milestone 2: edited, then traced by steps, then import-only', () => {
+  const report = makeReport()
+  const file = changeTargets(report)[0]
+  const items = rankedTests(report, file)
+  assert.deepEqual(items.slice(0, 4).map((item) => [item.rank, item.path, item.connection, item.globalRank]), [
+    [1, 'tests/test_auth.py', 'import', 1],
+    [2, 'tests/test_old.py', 'call', 3],
+    [3, 'tests/test_login.py', 'call', 2],
+    [4, 'tests/test_a.py', 'import', 4],
+  ])
+  assert.equal(items[1].former, true)
+  assert.equal(connectionLabel(items[1]), 'Former call · 1 call step')
+  assert.equal(connectionLabel(items[2]), 'Traced call · 2 call steps')
+  assert.equal(connectionLabel(items[3]), 'Imports only · 2 imports')
+})
+
+test('a function selection keeps only its own call links plus its file imports', () => {
+  const report = makeReport()
+  const verify = changeTargets(report)[0].functions[0]
+  const items = rankedTests(report, verify)
+  assert.equal(items.find((item) => item.path === 'tests/test_old.py'), undefined)
+  assert.equal(items.find((item) => item.path === 'tests/test_login.py').connection, 'call')
+})
+
+test('starts on the non-test change with the most edited or traced tests, preferring a function on a tie', () => {
+  const report = makeReport()
+  assert.equal(defaultSelection(report).key, 'file:app/auth.py')
+  const single = makeReport({ test_suggestions: makeReport().test_suggestions.slice(1, 2) })
+  assert.equal(defaultSelection(single).key, 'function:target:app/auth.py::verify')
+})
+
+test('crowded rings show the top items and count the rest', () => {
+  const layout = ringLayout(rankedTests(makeReport(), changeTargets(makeReport())[0]), { innerLimit: 2, outerLimit: 8 })
+  assert.deepEqual([layout.inner.length, layout.innerHidden, layout.outer.length, layout.outerHidden], [2, 1, 8, 1])
+})
+
+test('validates pull request links before sending them', () => {
+  assert.equal(pullRequestLinkError('https://github.com/owner/repo/pull/12/files'), '')
+  assert.match(pullRequestLinkError(''), /Enter a pull request link/)
+  assert.match(pullRequestLinkError('https://github.com/owner/repo'), /not a pull request link/)
+  assert.match(pullRequestLinkError('https://gitlab.com/owner/repo/pull/1'), /public GitHub pull request/)
+  assert.match(pullRequestLinkError('github.com/owner/repo/pull/1'), /starts with https/)
+})
+
+test('compares the file count with GitHub and builds verification links', () => {
+  const pull = { repository: 'owner/repo', number: 7, merge_base: 'c'.repeat(40), head_sha: 'd'.repeat(40), github_changed_files: 3, compared_files: 3 }
+  assert.equal(fileCountCheck(pull).matches, true)
+  assert.match(fileCountCheck({ ...pull, compared_files: 4 }).text, /but this comparison has 4/)
+  assert.equal(pullRequestLinks(pull).files, 'https://github.com/owner/repo/pull/7/files')
+  assert.equal(pullRequestLinks(pull).compare, `https://github.com/owner/repo/compare/${'c'.repeat(40)}...${'d'.repeat(40)}`)
+  assert.equal(pullRequestLinks({ ...pull, repository: 'bad/repo/x' }), null)
+})
+
+test('the map answers which test to run first and shows the call site behind it', async () => {
+  const suggestions = makeReport().test_suggestions
+  const report = makeReport({ test_suggestions: [suggestions[1], ...suggestions.slice(3)] })
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report })
+  assert.match(html, /Run first for/)
+  assert.match(html, /<code>tests\/test_login.py<\/code> · traced call · 2 call steps/)
+  assert.match(html, /ring-node is-inner is-call/)
+  assert.match(html, /ring-node is-outer is-import/)
+  assert.match(html, /\+1 more import-only/)
+  assert.match(html, /Across the whole comparison|Run first for verify\(\)/)
+  assert.match(html, /not drawn on the map/)
+  assert.match(html, /tests\/test_login.py:5/)
+  assert.match(html, /assert login\(user\)/)
+  assert.match(html, /app\/views.py:7/)
+  assert.match(html, /pull request head|newer version/)
+  assert.match(html, /Inner ring: traced call \(solid\)/)
+  assert.match(html, /Outer ring: imports only \(dashed\)/)
+})
+
+test('the report shows the compared pull request commits and an import root hint', async () => {
+  const html = await renderComponent('/src/App.jsx', 'Report', {
+    report: makeReport({
+      import_root_hint: { folder: 'backend', imports: 40, example: 'app.crud' },
+      pull_request: {
+        number: 7, title: 'Fix login', html_url: 'https://github.com/owner/repo/pull/7', state: 'closed', merged: true,
+        draft: false, repository: 'owner/repo', repository_url: 'https://github.com/owner/repo', base_ref: 'main',
+        base_sha: 'e'.repeat(40), head_ref: 'fix', head_sha: 'b'.repeat(40), head_repository: null, is_fork: true,
+        github_changed_files: 2, merge_base: 'a'.repeat(40), compared_files: 2,
+      },
+    }),
+    initialView: 'tests', onUseImportRoot: () => {},
+  })
+  assert.match(html, /pull request #7 · Merged/)
+  assert.match(html, /merge base <a[^>]*commit\/a{40}[^>]*><code[^>]*>aaaaaaa<\/code><\/a> → head/)
+  assert.match(html, /from a fork that was deleted/)
+  assert.match(html, /The base branch moved after the head branched off/)
+  assert.match(html, /GitHub lists 2 changed files; this comparison has the same 2/)
+  assert.match(html, /Analyze again with import root backend/)
+  assert.match(html, /such as <code>app.crud<\/code>/)
+  assert.match(html, /aria-label="Test map"/)
+})

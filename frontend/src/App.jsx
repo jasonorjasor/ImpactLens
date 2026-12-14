@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { requestAnalysis } from './api.js'
 import ImpactMap from './ImpactMap.jsx'
+import PullRequestSummary from './PullRequestSummary.jsx'
 import ReviewBrief from './ReviewBrief.jsx'
+import TestMap from './TestMap.jsx'
 import { symbolLabel } from './impactGraph.js'
+import { PULL_REQUEST_EXAMPLE, pullRequestLinkError } from './pullRequest.js'
 
 const initialForm = {
+  pull_request_url: '',
   repository: '',
   base_commit: '',
   target_commit: '',
+  import_root: '',
 }
 
 function isTestIdentifier(identifier) {
@@ -223,7 +228,7 @@ function CallerPaths({ paths, hasDeletedCode }) {
   )
 }
 
-export function Report({ report, initialView = 'report' }) {
+export function Report({ report, initialView = 'report', onUseImportRoot }) {
   const [view, setView] = useState(initialView)
   const [mapFocus, setMapFocus] = useState(null)
   const detail = useRef(null)
@@ -249,16 +254,19 @@ export function Report({ report, initialView = 'report' }) {
   )
   return (
     <div className="report">
-      <div className="report-heading">
-        <div>
-          <p className="eyebrow">Analysis result</p>
-          <h2>Potential impact</h2>
+      {report.pull_request ? <PullRequestSummary pull={report.pull_request} importRoot={report.import_root} /> : (
+        <div className="report-heading">
+          <div>
+            <p className="eyebrow">Analysis result</p>
+            <h2>Potential impact</h2>
+          </div>
+          <p className="commit-pair">
+            <span><span className="commit-label">Older</span> <code>{report.base_commit}</code></span>
+            <span><span className="commit-label">Newer</span> <code>{report.target_commit}</code></span>
+            {report.import_root && <span><span className="commit-label">Root</span> <code>{report.import_root}</code></span>}
+          </p>
         </div>
-        <p className="commit-pair">
-          <span><span className="commit-label">Older</span> <code>{report.base_commit}</code></span>
-          <span><span className="commit-label">Newer</span> <code>{report.target_commit}</code></span>
-        </p>
-      </div>
+      )}
       <div className="report-explainer">
         <p>
           <strong>{hasChanges
@@ -272,6 +280,13 @@ export function Report({ report, initialView = 'report' }) {
           ? 'ImpactLens reads source code. A link suggests a dependency; it does not mean anything failed.'
           : 'Class attributes, module-level code, documentation, and non-Python files can change without appearing here.'}</p>
       </div>
+      {report.import_root_hint && !report.import_root && (
+        <div className="import-hint" role="note">
+          <p><strong>Try the Python import root <code>{report.import_root_hint.folder}</code>.</strong>{' '}
+            {report.import_root_hint.imports} imports in this project, such as <code>{report.import_root_hint.example}</code>, only resolve from inside <code>{report.import_root_hint.folder}/</code>. ImpactLens could not follow them from the repository root, so test files may be missing.</p>
+          {onUseImportRoot && <button type="button" onClick={() => onUseImportRoot(report.import_root_hint.folder)}>Analyze again with import root {report.import_root_hint.folder}</button>}
+        </div>
+      )}
       {report.analysis_errors?.length > 0 && (
         <div className="analysis-notice">
           <p className="caution">Some files could not be analyzed. Results may be incomplete.</p>
@@ -285,25 +300,27 @@ export function Report({ report, initialView = 'report' }) {
         </div>
       )}
       {report.analysis_warnings?.length > 0 && (
-        <div className="analysis-notice">
-          <p className="caution">Some FastAPI declarations could not be fully traced. Routes or dependencies may be missing.</p>
+        <details className="analysis-notice analysis-warnings">
+          <summary className="caution">Some FastAPI declarations could not be fully traced ({report.analysis_warnings.length}). Routes or dependencies may be missing. Show details</summary>
           <Section title="Analysis limitations" items={report.analysis_warnings} collapseAfter={3} moreLabel="limitations"
             renderItem={(item) => <><code>{item.path}:{item.line}</code> ({item.source === 'base' ? 'older version' : 'newer version'})<p>{item.message}</p></>} />
-        </div>
+        </details>
       )}
       {report.evidence_limit && (
         <div className="analysis-notice">
           <p className="caution">ImpactLens stopped listing impact paths after reaching its limit of {report.evidence_limit.limit} {report.evidence_limit.resource}, so some paths are missing from the map. Changed code, callers, routes, and tests are complete.</p>
         </div>
       )}
-      {hasChanges && <ReviewBrief report={report} onExplore={explore} />}
-      {hasChanges && <div ref={detail} className="view-switch analysis-detail" tabIndex={-1} role="group" aria-label="Result view">
-        <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>Map</button>
+      {(hasChanges || report.changed_python_files?.length > 0) && <div ref={detail} className="view-switch analysis-detail" tabIndex={-1} role="group" aria-label="Result view">
+        <button type="button" aria-pressed={view === 'tests'} onClick={() => setView('tests')}>Test map</button>
+        {hasChanges && <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>Call paths</button>}
         <button type="button" aria-pressed={view === 'report'} onClick={() => setView('report')}>Report</button>
       </div>}
+      {view === 'tests' && (hasChanges || report.changed_python_files?.length > 0) && <TestMap report={report} />}
       {hasChanges && view === 'map' && <ImpactMap key={mapFocus?.requestId || 0} report={report} initialFocus={mapFocus} />}
       {hasChanges && view === 'report' && (
         <>
+          <ReviewBrief report={report} onExplore={explore} />
           <div className="changes-grid">
             <Section
               className="changes-section"
@@ -369,27 +386,40 @@ export function Report({ report, initialView = 'report' }) {
 
 export default function App() {
   const [form, setForm] = useState(initialForm)
+  const [mode, setMode] = useState('pull_request')
   const [report, setReport] = useState(null)
   const [error, setError] = useState('')
+  const [linkError, setLinkError] = useState('')
   const [loading, setLoading] = useState(false)
 
   function updateField(event) {
     setForm({ ...form, [event.target.name]: event.target.value })
+    if (event.target.name === 'pull_request_url') setLinkError('')
   }
 
-  async function submit(event) {
-    event.preventDefault()
+  async function submit(event, override = {}) {
+    event?.preventDefault()
     setError('')
-    setReport(null)
-    setLoading(true)
-
-    try {
-      const data = await requestAnalysis({
+    const importRoot = (override.import_root ?? form.import_root).trim()
+    let path = '/analyze'
+    let payload
+    if (mode === 'pull_request') {
+      const problem = pullRequestLinkError(form.pull_request_url)
+      if (problem) { setLinkError(problem); return }
+      path = '/analyze-pull-request'
+      payload = { pull_request_url: form.pull_request_url.trim() }
+    } else {
+      payload = {
         repository: form.repository.trim(),
         base_commit: form.base_commit.trim(),
         target_commit: form.target_commit.trim(),
-      })
-      setReport(data)
+      }
+    }
+    if (importRoot) payload.import_root = importRoot
+    setReport(null)
+    setLoading(true)
+    try {
+      setReport(await requestAnalysis(payload, fetch, path))
     } catch (caught) {
       setError(caught.message || 'Could not reach the API')
     } finally {
@@ -405,55 +435,93 @@ export default function App() {
       </header>
 
       <div className="intro">
-        <h1>Compare Python changes</h1>
+        <h1>Which tests does this pull request need?</h1>
         <p>
-          Compare two commits in a public GitHub repository to find changed Python code
-          and the routes, tests, and functions that may use it.
+          Paste a public GitHub pull request. ImpactLens reads the Python code it changes and
+          shows the test files to run first, with the source evidence behind each one.
         </p>
       </div>
 
-      <form className="analysis-form" onSubmit={submit}>
-        <label htmlFor="repository">GitHub repository</label>
-        <input
-          id="repository"
-          name="repository"
-          type="url"
-          placeholder="https://github.com/owner/repository"
-          value={form.repository}
-          onChange={updateField}
-          required
-        />
-        <div className="commit-fields">
+      <form className="analysis-form" onSubmit={submit} noValidate>
+        <div className="mode-switch" role="group" aria-label="What to compare">
+          <button type="button" aria-pressed={mode === 'pull_request'} onClick={() => setMode('pull_request')}>Pull request link</button>
+          <button type="button" aria-pressed={mode === 'commits'} onClick={() => setMode('commits')}>Two commits</button>
+        </div>
+        {mode === 'pull_request' ? (
           <div>
-            <label htmlFor="base_commit">Older commit (base)</label>
+            <label htmlFor="pull_request_url">GitHub pull request</label>
             <input
-              id="base_commit"
-              name="base_commit"
-              placeholder="Older commit SHA"
-              value={form.base_commit}
+              id="pull_request_url"
+              name="pull_request_url"
+              type="url"
+              placeholder={PULL_REQUEST_EXAMPLE}
+              value={form.pull_request_url}
+              onChange={updateField}
+              aria-invalid={Boolean(linkError)}
+              aria-describedby={linkError ? 'pull-request-error' : 'pull-request-help'}
+            />
+            {linkError
+              ? <p className="field-error" id="pull-request-error">{linkError}</p>
+              : <p className="field-help" id="pull-request-help">ImpactLens compares the pull request head with its merge base, like GitHub's Files changed tab. Public repositories only.</p>}
+          </div>
+        ) : (
+          <>
+            <label htmlFor="repository">GitHub repository</label>
+            <input
+              id="repository"
+              name="repository"
+              type="url"
+              placeholder="https://github.com/owner/repository"
+              value={form.repository}
               onChange={updateField}
               required
             />
-          </div>
-          <div>
-            <label htmlFor="target_commit">Newer commit (target)</label>
-            <input
-              id="target_commit"
-              name="target_commit"
-              placeholder="Newer commit SHA"
-              value={form.target_commit}
-              onChange={updateField}
-              required
-            />
-          </div>
+            <div className="commit-fields">
+              <div>
+                <label htmlFor="base_commit">Older commit (base)</label>
+                <input
+                  id="base_commit"
+                  name="base_commit"
+                  placeholder="Older commit SHA"
+                  value={form.base_commit}
+                  onChange={updateField}
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="target_commit">Newer commit (target)</label>
+                <input
+                  id="target_commit"
+                  name="target_commit"
+                  placeholder="Newer commit SHA"
+                  value={form.target_commit}
+                  onChange={updateField}
+                  required
+                />
+              </div>
+            </div>
+          </>
+        )}
+        <div className="import-root-field">
+          <label htmlFor="import_root">Python import root <span className="optional">(optional)</span></label>
+          <input
+            id="import_root"
+            name="import_root"
+            value={form.import_root}
+            onChange={updateField}
+            aria-describedby="import-root-help"
+          />
+          <p className="field-help" id="import-root-help">Use this when the Python code lives in a subfolder and its imports start there. For example, enter <code>backend</code> when <code>backend/app/main.py</code> is imported as <code>app.main</code>. Leave it empty if imports start at the repository root.</p>
         </div>
         <button type="submit" disabled={loading}>
-          {loading ? 'Analyzing…' : 'Analyze changes'}
+          {loading ? 'Analyzing…' : (mode === 'pull_request' ? 'Map this pull request' : 'Analyze changes')}
         </button>
+        {loading && <p className="field-help" role="status">Downloading the repository and reading its Python files. This usually takes 10 to 40 seconds.</p>}
         {error && <p className="error" role="alert">{error}</p>}
       </form>
 
-      {report && <Report report={report} initialView="map" />}
+      {report && <Report key={JSON.stringify([report.resolved_commits, report.import_root])} report={report} initialView="tests"
+        onUseImportRoot={(folder) => { setForm({ ...form, import_root: folder }); submit(null, { import_root: folder }) }} />}
     </main>
   )
 }

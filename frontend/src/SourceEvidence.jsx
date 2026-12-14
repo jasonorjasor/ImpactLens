@@ -1,13 +1,13 @@
 import { connectionEvidence, sourceLink, symbolLabel } from './impactGraph.js'
 
-function SourceLocation({ report, source, path, start, end = start, children }) {
+export function SourceLocation({ report, source, path, start, end = start, children }) {
   const href = sourceLink(report, source, path, start, end)
   return href
     ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
     : <span>{children}</span>
 }
 
-function CallStep({ report, source, step }) {
+export function CallStep({ report, source, step }) {
   function siteRow(site) {
     return (
       <li key={`${site.path}:${site.line}:${site.column}`}>

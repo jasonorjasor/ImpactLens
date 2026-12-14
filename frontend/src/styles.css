@@ -218,3 +218,113 @@ select:focus-visible { outline: 2px solid #245fc7; outline-offset: 3px; }
   .map-details { padding: 16px; }
   .map-summary h3 code { font-size: 16px; }
 }
+
+.mode-switch { display: inline-flex; margin-bottom: 18px; border: 1px solid #a9a9a9; border-radius: 4px; overflow: hidden; }
+.mode-switch button { margin: 0; border: 0; border-radius: 0; background: #fff; color: #242424; font-weight: 500; }
+.mode-switch button + button { border-left: 1px solid #a9a9a9; }
+.mode-switch button[aria-pressed="true"] { background: #242424; color: #fff; }
+.mode-switch button:hover:not([aria-pressed="true"]) { background: #eee; }
+.field-help { margin: 6px 0 0; color: #555; font-size: 13px; }
+.field-help code { font-size: 12px; }
+.field-error { margin: 6px 0 0; color: #a51b1b; font-size: 13px; }
+input[aria-invalid="true"] { border-color: #a51b1b; }
+.import-root-field { margin-top: 18px; max-width: 560px; }
+.import-root-field input { max-width: 260px; }
+.optional { color: #666; font-weight: 400; }
+.pull-summary { margin-bottom: 8px; }
+.pull-title { margin: 0 0 14px; font-size: 24px; font-weight: 650; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.pull-commits { display: grid; gap: 6px; margin: 0; font-size: 14px; }
+.pull-commits > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+.pull-commits dt { color: #606060; }
+.pull-commits dd { margin: 0; overflow-wrap: anywhere; }
+.pull-commits code { font-size: 13px; }
+.pull-check { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid #2d7a4f; background: #f3f8f5; font-size: 14px; }
+.pull-check.is-mismatch { border-left-color: #b26a00; background: #fff8ec; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tag { display: inline-block; padding: 1px 7px; border: 1px solid #ccc; border-radius: 3px; color: #444; font-size: 12px; font-weight: 500; }
+.test-map { margin-top: 18px; }
+.target-picker { margin-bottom: 16px; }
+.target-picker label .count { margin-left: 6px; }
+.target-controls { display: flex; flex-wrap: wrap; gap: 10px; }
+.target-controls select { flex: 1 1 420px; min-width: 0; max-width: 100%; padding: 9px 10px; border: 1px solid #a9a9a9; border-radius: 4px; background: #fff; font-size: 14px; }
+.target-controls input { flex: 0 1 260px; padding: 9px 10px; font-size: 14px; }
+.analysis-warnings summary { cursor: pointer; }
+.run-first { padding: 12px 16px; border: 1px solid #2d7a4f; border-radius: 4px; background: #f3f8f5; }
+.run-first p { margin: 0; overflow-wrap: anywhere; }
+.run-first-label { display: block; color: #1f5c3a; font-size: 13px; font-weight: 650; }
+.run-first code { font-weight: 650; }
+.run-first-overall { margin-top: 6px !important; color: #555; font-size: 13px; }
+.ring-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 4px; color: #555; font-size: 12px; }
+.ring-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-line { display: inline-block; width: 22px; border-top: 2px solid #1d7a5f; }
+.legend-line.is-import { border-top: 2px dashed #8a8a8a; }
+.legend-box { display: inline-block; width: 14px; height: 10px; border: 2px solid #b26a00; border-radius: 2px; }
+.legend-rank { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #242424; }
+.ring-map { position: relative; width: 100%; }
+.ring-lines { position: absolute; inset: 0; overflow: visible; }
+.ring { fill: none; stroke: #d6d6d6; }
+.ring-outer { stroke-dasharray: 5 5; }
+.ring-edge { stroke-width: 2; }
+.ring-edge.is-call { stroke: #1d7a5f; }
+.ring-edge.is-call.is-former { stroke: #7b8a84; stroke-dasharray: 2 3; }
+.ring-edge.is-import { stroke: #9a9a9a; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.ring-edge.is-selected { stroke-width: 3.5; }
+.ring-edge.is-import.is-selected { stroke: #555; }
+.ring-label { position: absolute; left: 50%; transform: translateX(-50%); padding: 0 6px; background: #fff; color: #666; font-size: 12px; white-space: nowrap; }
+.ring-center { position: absolute; transform: translate(-50%, -50%); padding: 8px 10px; border: 2px solid #c2410c; border-radius: 6px; background: #fff4ee; text-align: center; }
+.ring-center span { display: block; color: #9a3412; font-size: 12px; }
+.ring-center code { display: block; font-weight: 650; font-size: 13px; overflow-wrap: anywhere; }
+.ring-node { position: absolute; transform: translate(-50%, -50%); margin: 0; padding: 6px 8px 6px 30px; border: 1.5px solid #1d7a5f; border-radius: 6px; background: #fff; color: #242424; text-align: left; font-weight: 400; cursor: pointer; }
+.ring-node.is-import { border: 1.5px dashed #8a8a8a; }
+.ring-node.is-edited { border: 2px solid #b26a00; background: #fffaf0; }
+.ring-node[aria-pressed="true"] { box-shadow: 0 0 0 3px #242424; }
+.ring-node code { display: block; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; line-height: 1.3; }
+.ring-kind { display: block; margin-top: 2px; color: #555; font-size: 11px; line-height: 1.3; }
+.ring-rank { position: absolute; left: 6px; top: 7px; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #e6e6e6; color: #242424; font-size: 11px; font-weight: 650; }
+.ring-node.is-first .ring-rank, .ranked-tests li:first-child .ring-rank { background: #242424; color: #fff; }
+.ring-empty { position: absolute; left: 50%; width: min(420px, 90%); transform: translateX(-50%); margin: 0; color: #555; font-size: 13px; text-align: center; }
+.ring-hidden { margin: 4px 0 0; color: #555; font-size: 13px; }
+.test-map-detail { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 28px; margin-top: 20px; }
+.test-evidence { min-width: 0; padding: 16px 18px; border: 1px solid #ccc; border-radius: 4px; }
+.test-evidence:focus { outline: 2px solid #245fc7; outline-offset: 2px; }
+.test-evidence h3 { margin: 0 0 8px; font-size: 15px; overflow-wrap: anywhere; }
+.test-evidence p { font-size: 14px; }
+.evidence-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.tag-edited { border-color: #b26a00; color: #7a4800; background: #fffaf0; }
+.tag-call { border-color: #1d7a5f; color: #155c47; }
+.tag-import { border-style: dashed; }
+.evidence-commit { color: #555; }
+.former-note { padding: 8px 10px; border-left: 3px solid #7b8a84; background: #f5f6f5; }
+.import-chain { margin: 8px 0; padding-left: 22px; font-size: 13px; }
+.import-chain li { margin: 4px 0; overflow-wrap: anywhere; }
+.import-chain span { display: block; color: #666; font-size: 12px; }
+.evidence-command code { font-size: 12px; overflow-wrap: anywhere; }
+.evidence-note { color: #666; font-size: 13px !important; }
+.plain-list { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+.ranked-tests h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.ranked-tests ol { margin: 8px 0 0; padding: 0; list-style: none; }
+.ranked-tests button { position: relative; display: block; width: 100%; margin: 0; padding: 7px 8px 7px 32px; border: 1px solid transparent; border-bottom-color: #e5e5e5; border-radius: 0; background: transparent; color: #242424; text-align: left; font-weight: 400; cursor: pointer; }
+.ranked-tests button[aria-pressed="true"] { border: 1px solid #242424; border-radius: 3px; background: #f4f4f4; }
+.ranked-tests .ring-rank { top: 8px; }
+.ranked-tests code { font-size: 13px; overflow-wrap: anywhere; }
+.ranked-kind { display: block; color: #555; font-size: 12px; }
+@media (max-width: 860px) {
+  .test-map-detail { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .ring-map, .ring-legend, .ring-hidden { display: none; }
+}
+.ring-center .ring-center-file { margin-top: 2px; color: #7c2d12; font-size: 11px; overflow-wrap: anywhere; }
+.ring-more { position: absolute; transform: translate(-50%, -50%); margin: 0; padding: 3px 10px; border: 1px solid #1d7a5f; border-radius: 12px; background: #fff; color: #155c47; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.ring-more.is-outer { border: 1px dashed #8a8a8a; color: #444; }
+.ring-more:hover { background: #f3f3f3 !important; }
+.test-evidence code { overflow-wrap: anywhere; }
+.import-hint { margin: 0 0 24px; padding: 12px 16px; border: 1px solid #b26a00; border-radius: 4px; background: #fff8ec; font-size: 14px; }
+.import-hint p { margin: 0; }
+.import-hint button { margin-top: 10px; }
+.ring-node:hover:not(:disabled) { background: #f4f8f6; }
+.ring-node.is-import:hover:not(:disabled) { background: #f6f6f6; }
+.ring-node.is-edited:hover:not(:disabled) { background: #fff3dc; }
+.ranked-tests button:hover:not(:disabled) { background: #f4f4f4; }
+.run-first.is-empty { border-color: #ccc; background: #f7f7f7; }
