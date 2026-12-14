@@ -3,9 +3,9 @@
 import ast
 from collections import Counter
 
-from scopes import scope_bindings
+from .scopes import scope_bindings
 
-from request_budget import check_deadline
+from .request_budget import check_deadline
 
 
 METHODS = {"delete", "get", "head", "options", "patch", "post", "put", "websocket"}

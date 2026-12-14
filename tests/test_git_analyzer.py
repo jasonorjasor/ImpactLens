@@ -4,9 +4,9 @@ import subprocess
 
 import pytest
 
-import git_analyzer
-from request_budget import RequestDeadlineExceeded, request_deadline
-from git_analyzer import (
+from impactlens import git_analyzer
+from impactlens.request_budget import RequestDeadlineExceeded, request_deadline
+from impactlens.git_analyzer import (
     analyze_working_tree,
     changed_python_lines,
     changed_symbols,

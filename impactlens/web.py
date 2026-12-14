@@ -1,14 +1,17 @@
 """Serve the built frontend and API from one application."""
 
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from api import app as api_app
+from .api import app as api_app
 
 
-FRONTEND_DIST = Path(__file__).resolve().parent / "frontend" / "dist"
+# The built frontend lives beside the package in a source checkout or the Docker image.
+FRONTEND_DIST = Path(os.environ.get(
+    "IMPACTLENS_FRONTEND_DIST", Path(__file__).resolve().parents[1] / "frontend" / "dist"))
 
 
 def create_app(frontend_directory=FRONTEND_DIST):

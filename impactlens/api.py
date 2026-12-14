@@ -5,15 +5,15 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
-from repository_loader import (
+from .git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
+from .repository_loader import (
     RepositoryLoadError,
     RepositoryTimeoutError,
     is_github_url,
     normalize_github_url,
     open_repository,
 )
-from request_budget import AnalysisLimitExceeded, RequestDeadlineExceeded, check_deadline, request_deadline
+from .request_budget import AnalysisLimitExceeded, RequestDeadlineExceeded, check_deadline, request_deadline
 
 
 app = FastAPI(title="ImpactLens API")

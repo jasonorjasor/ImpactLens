@@ -1,6 +1,6 @@
-import git_analyzer
-from analyzer import analyze_sources
-from graph import build_import_graph, caller_distances, import_dependents
+from impactlens import git_analyzer
+from impactlens.analyzer import analyze_sources
+from impactlens.graph import build_import_graph, caller_distances, import_dependents
 
 SOURCES = {
     "pkg/__init__.py": "",

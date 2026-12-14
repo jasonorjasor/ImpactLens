@@ -5,8 +5,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlparse
 
-from git_process import GitDiskLimitExceeded, guard_repository, run_git_command
-from request_budget import check_deadline, command_timeout
+from .git_process import GitDiskLimitExceeded, guard_repository, run_git_command
+from .request_budget import check_deadline, command_timeout
 
 
 MAX_REPOSITORY_BYTES = 100 * 1024 * 1024

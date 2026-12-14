@@ -2,9 +2,9 @@ import subprocess
 
 import pytest
 
-import repository_loader
-from request_budget import RequestDeadlineExceeded, request_deadline
-from repository_loader import (
+from impactlens import repository_loader
+from impactlens.request_budget import RequestDeadlineExceeded, request_deadline
+from impactlens.repository_loader import (
     RepositoryLoadError,
     RepositoryTimeoutError,
     is_github_url,

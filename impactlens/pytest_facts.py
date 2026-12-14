@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-from scopes import binding_counts, binding_targets, function_locals
+from .scopes import binding_counts, binding_targets, function_locals
 
 
 def is_test_symbol(relative_path, symbol):

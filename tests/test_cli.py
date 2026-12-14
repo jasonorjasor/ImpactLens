@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-import cli
+from impactlens import cli
 
 
 def sample_report():

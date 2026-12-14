@@ -2,8 +2,8 @@
 
 import pytest
 
-from analyzer import analyze_sources, extract_calls, extract_symbols
-from request_budget import RequestDeadlineExceeded, request_deadline
+from impactlens.analyzer import analyze_sources, extract_calls, extract_symbols
+from impactlens.request_budget import RequestDeadlineExceeded, request_deadline
 
 
 def test_analysis_stops_at_a_file_boundary_when_request_time_expires():

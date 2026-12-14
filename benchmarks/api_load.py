@@ -103,7 +103,7 @@ def measure_api_load(repository, base_commit, target_commit, requests=1):
     url = f"http://127.0.0.1:{port}"
     flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
     server = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "api:app", "--host", "127.0.0.1",
+        [sys.executable, "-m", "uvicorn", "impactlens.api:app", "--host", "127.0.0.1",
          "--port", str(port), "--log-level", "error", "--no-access-log"],
         cwd=PROJECT_ROOT,
         stdout=subprocess.DEVNULL,

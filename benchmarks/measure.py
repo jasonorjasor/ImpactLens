@@ -3,8 +3,8 @@ import hashlib
 import json
 import time
 
-from git_analyzer import analyze_change
-from repository_loader import open_repository, repository_size_bytes
+from impactlens.git_analyzer import analyze_change
+from impactlens.repository_loader import open_repository, repository_size_bytes
 
 
 def measure(repository, base_commit, target_commit, analysis_barrier=None):

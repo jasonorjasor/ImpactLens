@@ -1,6 +1,6 @@
 """Tests for repository-level analysis."""
 
-from analyzer import analyze_repository, analyze_sources
+from impactlens.analyzer import analyze_repository, analyze_sources
 
 
 def test_reports_invalid_source_encoding_without_guessing(tmp_path):

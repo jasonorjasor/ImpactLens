@@ -5,10 +5,10 @@ from contextlib import contextmanager
 import pytest
 from fastapi.testclient import TestClient
 
-import api
-from analyzer import analyze_sources
-from cli import format_report
-from git_analyzer import analyze_change
+from impactlens import api
+from impactlens.analyzer import analyze_sources
+from impactlens.cli import format_report
+from impactlens.git_analyzer import analyze_change
 
 
 @pytest.mark.parametrize("parameter", [

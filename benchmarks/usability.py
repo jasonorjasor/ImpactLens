@@ -13,9 +13,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from api import AnalyzeRequest, AnalyzeResponse
-from git_analyzer import analyze_change
-from web import FRONTEND_DIST
+from impactlens.api import AnalyzeRequest, AnalyzeResponse
+from impactlens.git_analyzer import analyze_change
+from impactlens.web import FRONTEND_DIST
 
 
 EXERCISE_URL = "https://github.com/impactlens-local/review-exercise"

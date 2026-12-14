@@ -1,14 +1,14 @@
 """Write an ImpactLens report as Markdown for a GitHub Actions job summary.
 
-python -m github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT [--import-root FOLDER]
+python -m impactlens.github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT [--import-root FOLDER]
 """
 import argparse
 import sys
 
-from analyzer import ImportRootError
-from cli import describe_suggestion, is_test_identifier
-from git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
-from request_budget import AnalysisLimitExceeded
+from .analyzer import ImportRootError
+from .cli import describe_suggestion, is_test_identifier
+from .git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
+from .request_budget import AnalysisLimitExceeded
 
 NOTE = (
     "> ImpactLens reads source code; it does not run tests. Suggestions come from calls it "

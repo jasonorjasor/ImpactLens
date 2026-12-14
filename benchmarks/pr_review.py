@@ -5,10 +5,10 @@ import json
 import time
 from pathlib import Path
 
-from api import AnalyzeResponse
-from git_analyzer import analyze_change
-from repository_loader import open_repository
-from request_budget import request_deadline
+from impactlens.api import AnalyzeResponse
+from impactlens.git_analyzer import analyze_change
+from impactlens.repository_loader import open_repository
+from impactlens.request_budget import request_deadline
 
 
 CASE_FILE = Path(__file__).with_name("pr_cases.json")
