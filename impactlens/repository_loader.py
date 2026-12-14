@@ -206,16 +206,6 @@ def open_repository(location, base_commit=None, target_commit=None, max_bytes=MA
                     ) from error
                 raise
             enforce_repository_size(repository, max_bytes)
-            _run_command(
-                [
-                    "git",
-                    "-C",
-                    str(repository),
-                    "config",
-                    "http.sslBackend",
-                    "openssl",
-                ]
-            )
             for ref in fetch_refs:
                 _fetch_ref(repository, ref)
             enforce_repository_size(repository, max_bytes)

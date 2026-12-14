@@ -302,3 +302,23 @@ def test_commit_comparison_accepts_an_import_root(monkeypatch, tmp_path):
     })
     assert response.status_code == 400
     assert seen == {"import_root": "backend"}
+
+
+def test_loader_does_not_pin_an_ssl_backend_that_breaks_later_fetches(monkeypatch):
+    """Debian's Git (used by the Docker image) supports only GnuTLS, so a saved
+    http.sslBackend=openssl made every fetch after the clone fail, including fork pull request heads."""
+    from impactlens import repository_loader
+    commands = []
+
+    def fake_run(arguments):
+        commands.append(arguments)
+        if "clone" in arguments:
+            (__import__("pathlib").Path(arguments[-1])).mkdir()
+        return ""
+
+    monkeypatch.setattr(repository_loader, "_run_command", fake_run)
+    with repository_loader.open_repository("https://github.com/owner/repo", BASE_SHA, HEAD_SHA,
+                                           fetch_refs=["refs/pull/7/head"]):
+        pass
+    assert not any("config" in command for command in commands)
+    assert ["fetch", "--no-tags", "origin", "+refs/pull/7/head:refs/pull/7/head"] == commands[1][3:]
