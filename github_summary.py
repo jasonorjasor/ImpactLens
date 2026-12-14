@@ -6,7 +6,7 @@ import argparse
 import sys
 
 from analyzer import ImportRootError
-from cli import is_test_identifier
+from cli import describe_suggestion, is_test_identifier
 from git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
 from request_budget import AnalysisLimitExceeded
 
@@ -29,8 +29,8 @@ def _count(number, noun):
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
-def _section(title, items, limit):
-    lines = ["", f"### {title} ({len(items)})"]
+def _section(title, items, limit, intro=None):
+    lines = ["", f"### {title} ({len(items)})"] + ([intro] if intro and items else [])
     lines.extend(f"- {item}" for item in items[:limit])
     if len(items) > limit:
         lines.append(f"- … and {len(items) - limit} more")
@@ -42,10 +42,8 @@ def _section(title, items, limit):
 def format_markdown(report, limit=10):
     changed = report["changed_symbols"]
     changed_ids = {symbol["id"] for symbol in changed}
-    tests = [test for test in report["related_tests"] if test not in changed_ids]
-    test_files = {}
-    for test in tests:
-        test_files.setdefault(test.split("::", 1)[0], []).append(test.split("::", 1)[-1])
+    suggestions = report.get("test_suggestions", [])
+    traced = sum(1 for item in suggestions if item["reason"] != "import")
     callers = [
         symbol for symbol in report["affected_symbols"]
         if symbol not in changed_ids and symbol not in report["related_tests"] and not is_test_identifier(symbol)
@@ -60,7 +58,7 @@ def format_markdown(report, limit=10):
         + (f" Python import root: {_code(report['import_root'])}." if report.get("import_root") else ""),
         "",
         f"**{_count(len(changed), 'changed function')} · {_count(len(callers), 'unchanged caller')} · "
-        f"{_count(len(test_files), 'related test file')}**",
+        f"{_count(len(suggestions), 'suggested test file')} ({traced} edited or reached through calls)**",
         "",
         NOTE,
     ]
@@ -73,11 +71,10 @@ def format_markdown(report, limit=10):
         _code(symbol["id"]) + (f" ({symbol['change_type']})" if symbol.get("change_type") else "")
         for symbol in changed
     ], limit)
-    lines += _section("Related test files", [
-        f"{_code(path)}: {', '.join(_code(name) for name in names[:3])}"
-        + (f" and {len(names) - 3} more" if len(names) > 3 else "")
-        for path, names in sorted(test_files.items())
-    ], limit)
+    lines += _section("Suggested test files", [
+        f"{_code(item['path'])}: {describe_suggestion(item, _code)}" for item in suggestions
+    ], limit, intro="Ranked: edited tests first, then tests reached through calls (fewest steps first), "
+                    "then files that only import the changed code (fewest imports first).")
     lines += _section("Unchanged callers", [_code(symbol) for symbol in callers], limit)
     lines += _section("Impact paths", [
         " ← ".join(_code(symbol.split("::", 1)[-1]) for symbol in path["symbols"]) for path in paths

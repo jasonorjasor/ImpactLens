@@ -262,3 +262,20 @@ def test_import_root_handles_removed_directory_and_invalid_root(comparison, caps
         output = capsys.readouterr()
         assert error.value.code == 2 and not output.out
         assert message in output.err
+
+
+def test_cli_lists_ranked_test_suggestions(comparison, capsys):
+    repository, commit = comparison
+    base = commit({
+        "service.py": "def calculate():\n    return 1\n",
+        "tests/test_direct.py": "from service import calculate\n\ndef test_calculate():\n    assert calculate()\n",
+        "tests/test_import_only.py": "import service\n\ndef test_module():\n    assert service\n",
+    })
+    head = commit({"service.py": "def calculate():\n    return 2\n"})
+
+    cli.main([str(repository), base, head])
+    output = capsys.readouterr().out
+
+    assert "Suggested test files (2)" in output
+    assert output.index("- tests/test_direct.py: reaches the change in 1 call step: test_calculate") < output.index(
+        "- tests/test_import_only.py: imports the changed code directly")

@@ -19,9 +19,10 @@ def test_summary_lists_changed_function_callers_and_test_files(comparison, capsy
     summary = capsys.readouterr().out
 
     assert f"Compared `{base[:7]}` (merge base) to `{head[:7]}` (pull request head)." in summary
-    assert "**1 changed function · 1 unchanged caller · 1 related test file**" in summary
+    assert "**1 changed function · 1 unchanged caller · 1 suggested test file (1 edited or reached through calls)**" in summary
     assert "- `service.py::calculate`" in summary
-    assert "- `tests/test_run.py`: `test_run`" in summary
+    assert "Ranked: edited tests first" in summary
+    assert "- `tests/test_run.py`: reaches the change in 2 call steps: `test_run`" in summary
     assert "- `calculate` ← `run` ← `test_run`" in summary
     assert "does not run tests" in summary and "<details>" not in summary
 
@@ -61,7 +62,7 @@ def test_summary_shows_tests_that_depended_on_deleted_code(comparison, capsys):
     assert main([str(repository), base, head]) == 0
     summary = capsys.readouterr().out
 
-    assert "### Related test files (0)" in summary
+    assert "- `tests/test_service.py`: imports the changed code directly" in summary
     assert "### Before this change" in summary
     assert "### Former related test files (1)\n- `tests/test_service.py`" in summary
     assert "- `calculate` ← `test_calculate`" in summary
