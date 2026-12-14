@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi_analysis import apply_fastapi, declarations
 from graph import build_reverse_graph, find_impact_paths
 from parsing import decode_python_source, extract_calls, extract_imports, extract_symbols
-from pytest_facts import is_test_symbol, pytest_fixture_qualnames
+from pytest_facts import is_test_symbol, pytest_fixture_qualnames, pytest_fixtures, requested_fixture_names
 from request_budget import check_deadline
 from resolution import (
     ImportRootError, _module_names, _resolve_files, _typed_class_facts, module_name, normalize_import_root,
@@ -85,7 +85,8 @@ def analyze_sources(source_by_path, *, import_root=None):
             item["resolved_module"] = resolve_import_module(
                 item["module"], module, is_package
             )
-        fixtures = pytest_fixture_qualnames(tree)
+        fixture_facts = pytest_fixtures(tree)
+        fixtures = set(fixture_facts)
         tests = [
             {
                 "id": f"{relative_path}::{symbol['qualname']}",
@@ -110,6 +111,8 @@ def analyze_sources(source_by_path, *, import_root=None):
                 "imports": imports,
                 "routes": [],
                 "tests": tests,
+                "fixtures": {name: autouse for name, autouse in fixture_facts.values()},
+                "requested_fixtures": sorted(requested_fixture_names(tree)),
             }
         )
 

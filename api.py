@@ -107,6 +107,15 @@ class CallSite(APIModel):
     receiver_annotation: str | None = None
 
 
+class TestSuggestion(APIModel):
+    path: str
+    reason: Literal["edited", "call", "import"]
+    distance: int
+    source: Literal["base", "target"]
+    tests: list[str] | None = None
+    via: list[str] | None = None
+
+
 class EvidenceLimit(APIModel):
     resource: str
     limit: int
@@ -124,6 +133,7 @@ class AnalyzeResponse(ImpactSummary):
     changed_symbols: list[ChangedSymbol]
     evidence_paths: list[ImpactPath]
     evidence_limit: EvidenceLimit | None = None
+    test_suggestions: list[TestSuggestion] = []
     historical_impact: ImpactSummary
     analysis_errors: list[AnalysisError]
     analysis_warnings: list[AnalysisWarning]
