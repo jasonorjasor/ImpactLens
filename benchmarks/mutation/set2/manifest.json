@@ -1,0 +1,274 @@
+{
+  "mutations": [
+    {
+      "id": "starlette-01",
+      "project": "starlette",
+      "path": "starlette/datastructures.py",
+      "qualname": "MutableHeaders.__setitem__",
+      "line": 602,
+      "kind": "negate_first_if",
+      "patch": "--- a/starlette/datastructures.py\n+++ b/starlette/datastructures.py\n@@ -609,7 +609,7 @@\n \n         found_indexes: list[int] = []\n         for idx, (item_key, item_value) in enumerate(self._list):\n-            if item_key == set_key:\n+            if not (item_key == set_key):\n                 found_indexes.append(idx)\n \n         for idx in reversed(found_indexes[1:]):\n"
+    },
+    {
+      "id": "starlette-02",
+      "project": "starlette",
+      "path": "starlette/formparsers.py",
+      "qualname": "FormParser.on_field_start",
+      "line": 93,
+      "kind": "return_at_entry",
+      "patch": "--- a/starlette/formparsers.py\n+++ b/starlette/formparsers.py\n@@ -91,6 +91,7 @@\n         self._items: list[tuple[str, str | UploadFile]] = []\n \n     def on_field_start(self) -> None:\n+        return\n         self._current_field_size = 0\n         self._field_name = bytearray()\n         self._field_value = bytearray()\n"
+    },
+    {
+      "id": "starlette-03",
+      "project": "starlette",
+      "path": "starlette/datastructures.py",
+      "qualname": "MutableHeaders.__delitem__",
+      "line": 624,
+      "kind": "raise_at_entry",
+      "patch": "--- a/starlette/datastructures.py\n+++ b/starlette/datastructures.py\n@@ -625,6 +625,7 @@\n         \"\"\"\n         Remove the header `key`.\n         \"\"\"\n+        raise RuntimeError(\"ImpactLens mutation\")\n         del_key = key.lower().encode(\"latin-1\")\n \n         pop_indexes: list[int] = []\n"
+    },
+    {
+      "id": "starlette-04",
+      "project": "starlette",
+      "path": "starlette/websockets.py",
+      "qualname": "WebSocket.accept",
+      "line": 106,
+      "kind": "return_at_entry",
+      "patch": "--- a/starlette/websockets.py\n+++ b/starlette/websockets.py\n@@ -108,6 +108,7 @@\n         subprotocol: str | None = None,\n         headers: Iterable[tuple[bytes, bytes]] | None = None,\n     ) -> None:\n+        return\n         headers = headers or []\n \n         if self.client_state == WebSocketState.CONNECTING:  # pragma: no branch\n"
+    },
+    {
+      "id": "starlette-05",
+      "project": "starlette",
+      "path": "starlette/middleware/trustedhost.py",
+      "qualname": "TrustedHostMiddleware.__call__",
+      "line": 32,
+      "kind": "raise_at_entry",
+      "patch": "--- a/starlette/middleware/trustedhost.py\n+++ b/starlette/middleware/trustedhost.py\n@@ -30,6 +30,7 @@\n         self.www_redirect = www_redirect\n \n     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         if self.allow_any or scope[\"type\"] not in (\n             \"http\",\n             \"websocket\",\n"
+    },
+    {
+      "id": "starlette-06",
+      "project": "starlette",
+      "path": "starlette/websockets.py",
+      "qualname": "WebSocket.receive_text",
+      "line": 122,
+      "kind": "negate_first_if",
+      "patch": "--- a/starlette/websockets.py\n+++ b/starlette/websockets.py\n@@ -120,7 +120,7 @@\n             raise WebSocketDisconnect(message[\"code\"], message.get(\"reason\"))\n \n     async def receive_text(self) -> str:\n-        if self.application_state != WebSocketState.CONNECTED:\n+        if not (self.application_state != WebSocketState.CONNECTED):\n             raise WebSocketDisconnected('WebSocket is not connected. Need to call \"accept\" first.')\n         message = await self.receive()\n         self._raise_on_disconnect(message)\n"
+    },
+    {
+      "id": "starlette-07",
+      "project": "starlette",
+      "path": "starlette/middleware/gzip.py",
+      "qualname": "GZipMiddleware.__call__",
+      "line": 61,
+      "kind": "negate_first_if",
+      "patch": "--- a/starlette/middleware/gzip.py\n+++ b/starlette/middleware/gzip.py\n@@ -59,7 +59,7 @@\n         self.exclude_content_types = _normalize_content_types(exclude_content_types)\n \n     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:\n-        if scope[\"type\"] != \"http\":  # pragma: no cover\n+        if not (scope[\"type\"] != \"http\"):  # pragma: no cover\n             await self.app(scope, receive, send)\n             return\n \n"
+    },
+    {
+      "id": "starlette-08",
+      "project": "starlette",
+      "path": "starlette/requests.py",
+      "qualname": "Request._get_form",
+      "line": 270,
+      "kind": "raise_at_entry",
+      "patch": "--- a/starlette/requests.py\n+++ b/starlette/requests.py\n@@ -274,6 +274,7 @@\n         max_fields: int | float = 1000,\n         max_part_size: int = 1024 * 1024,\n     ) -> FormData:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         if self._form is None:  # pragma: no branch\n             assert parse_options_header is not None, (\n                 \"The `python-multipart` library must be installed to use form parsing.\"\n"
+    },
+    {
+      "id": "starlette-09",
+      "project": "starlette",
+      "path": "starlette/staticfiles.py",
+      "qualname": "StaticFiles.get_response",
+      "line": 115,
+      "kind": "return_at_entry",
+      "patch": "--- a/starlette/staticfiles.py\n+++ b/starlette/staticfiles.py\n@@ -116,6 +116,7 @@\n         \"\"\"\n         Returns an HTTP response, given the incoming path, method and request headers.\n         \"\"\"\n+        return\n         if scope[\"method\"] not in (\"GET\", \"HEAD\"):\n             raise HTTPException(status_code=405, headers={\"Allow\": \"GET, HEAD\"})\n \n"
+    },
+    {
+      "id": "starlette-10",
+      "project": "starlette",
+      "path": "starlette/middleware/exceptions.py",
+      "qualname": "ExceptionMiddleware.websocket_exception",
+      "line": 71,
+      "kind": "raise_at_entry",
+      "patch": "--- a/starlette/middleware/exceptions.py\n+++ b/starlette/middleware/exceptions.py\n@@ -69,5 +69,6 @@\n         return PlainTextResponse(exc.detail, status_code=exc.status_code, headers=exc.headers)\n \n     async def websocket_exception(self, websocket: WebSocket, exc: Exception) -> None:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         assert isinstance(exc, WebSocketException)\n         await websocket.close(code=exc.code, reason=exc.reason)  # pragma: no cover\n"
+    },
+    {
+      "id": "python-multipart-01",
+      "project": "python-multipart",
+      "path": "python_multipart/decoders.py",
+      "qualname": "QuotedPrintableDecoder.close",
+      "line": 159,
+      "kind": "negate_first_if",
+      "patch": "--- a/python_multipart/decoders.py\n+++ b/python_multipart/decoders.py\n@@ -160,7 +160,7 @@\n         \"\"\"Close this decoder.  If the underlying object has a `close()`\n         method, this function will call it.\n         \"\"\"\n-        if hasattr(self.underlying, \"close\"):\n+        if not (hasattr(self.underlying, \"close\")):\n             self.underlying.close()  # ty: ignore[not-callable]\n \n     def finalize(self) -> None:\n"
+    },
+    {
+      "id": "python-multipart-02",
+      "project": "python-multipart",
+      "path": "python_multipart/multipart.py",
+      "qualname": "Field.__init__",
+      "line": 275,
+      "kind": "return_at_entry",
+      "patch": "--- a/python_multipart/multipart.py\n+++ b/python_multipart/multipart.py\n@@ -273,6 +273,7 @@\n     \"\"\"\n \n     def __init__(self, name: bytes | None, *, content_type: str | None = None) -> None:\n+        return\n         self._name = name\n         self._value: list[bytes] = []\n         self._content_type = content_type\n"
+    },
+    {
+      "id": "python-multipart-03",
+      "project": "python-multipart",
+      "path": "python_multipart/multipart.py",
+      "qualname": "File.__init__",
+      "line": 416,
+      "kind": "raise_at_entry",
+      "patch": "--- a/python_multipart/multipart.py\n+++ b/python_multipart/multipart.py\n@@ -422,6 +422,7 @@\n         content_type: str | None = None,\n     ) -> None:\n         # Save configuration, set other variables default.\n+        raise RuntimeError(\"ImpactLens mutation\")\n         self.logger = logging.getLogger(__name__)\n         self._config = config\n         self._in_memory = True\n"
+    },
+    {
+      "id": "python-multipart-04",
+      "project": "python-multipart",
+      "path": "python_multipart/multipart.py",
+      "qualname": "Field.value",
+      "line": 362,
+      "kind": "return_at_entry",
+      "patch": "--- a/python_multipart/multipart.py\n+++ b/python_multipart/multipart.py\n@@ -361,6 +361,7 @@\n     @property\n     def value(self) -> bytes | None:\n         \"\"\"This property returns the value of the form field.\"\"\"\n+        return\n         if self._cache is _missing:\n             self._cache = b\"\".join(self._value)\n \n"
+    },
+    {
+      "id": "python-multipart-05",
+      "project": "python-multipart",
+      "path": "python_multipart/multipart.py",
+      "qualname": "MultipartParser.__repr__",
+      "line": 1632,
+      "kind": "raise_at_entry",
+      "patch": "--- a/python_multipart/multipart.py\n+++ b/python_multipart/multipart.py\n@@ -1630,6 +1630,7 @@\n         pass\n \n     def __repr__(self) -> str:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         return f\"{self.__class__.__name__}(boundary={self.boundary!r})\"\n \n \n"
+    },
+    {
+      "id": "python-multipart-06",
+      "project": "python-multipart",
+      "path": "python_multipart/multipart.py",
+      "qualname": "File.in_memory",
+      "line": 485,
+      "kind": "raise_at_entry",
+      "patch": "--- a/python_multipart/multipart.py\n+++ b/python_multipart/multipart.py\n@@ -486,6 +486,7 @@\n         \"\"\"A boolean representing whether or not this file object is currently\n         stored in-memory or on-disk.\n         \"\"\"\n+        raise RuntimeError(\"ImpactLens mutation\")\n         return self._in_memory\n \n     @property\n"
+    },
+    {
+      "id": "python-multipart-07",
+      "project": "python-multipart",
+      "path": "python_multipart/decoders.py",
+      "qualname": "Base64Decoder.close",
+      "line": 90,
+      "kind": "return_at_entry",
+      "patch": "--- a/python_multipart/decoders.py\n+++ b/python_multipart/decoders.py\n@@ -91,6 +91,7 @@\n         \"\"\"Close this decoder.  If the underlying object has a `close()`\n         method, this function will call it.\n         \"\"\"\n+        return\n         if hasattr(self.underlying, \"close\"):\n             self.underlying.close()  # ty: ignore[not-callable]\n \n"
+    },
+    {
+      "id": "python-multipart-08",
+      "project": "python-multipart",
+      "path": "python_multipart/multipart.py",
+      "qualname": "Field.on_end",
+      "line": 330,
+      "kind": "raise_at_entry",
+      "patch": "--- a/python_multipart/multipart.py\n+++ b/python_multipart/multipart.py\n@@ -329,6 +329,7 @@\n \n     def on_end(self) -> None:\n         \"\"\"This method is called whenever the Field is finalized.\"\"\"\n+        raise RuntimeError(\"ImpactLens mutation\")\n         if self._cache is _missing:\n             self._cache = b\"\".join(self._value)\n \n"
+    },
+    {
+      "id": "python-multipart-09",
+      "project": "python-multipart",
+      "path": "python_multipart/multipart.py",
+      "qualname": "OctetStreamParser.__repr__",
+      "line": 787,
+      "kind": "return_at_entry",
+      "patch": "--- a/python_multipart/multipart.py\n+++ b/python_multipart/multipart.py\n@@ -785,6 +785,7 @@\n         self.callback(\"end\")\n \n     def __repr__(self) -> str:\n+        return\n         return \"%s()\" % self.__class__.__name__\n \n \n"
+    },
+    {
+      "id": "python-multipart-10",
+      "project": "python-multipart",
+      "path": "python_multipart/multipart.py",
+      "qualname": "File.finalize",
+      "line": 630,
+      "kind": "return_at_entry",
+      "patch": "--- a/python_multipart/multipart.py\n+++ b/python_multipart/multipart.py\n@@ -631,6 +631,7 @@\n         \"\"\"Finalize the form file.  This will not close the underlying file,\n         but simply signal that we are finished writing to the File.\n         \"\"\"\n+        return\n         self.on_end()\n \n     def close(self) -> None:\n"
+    },
+    {
+      "id": "pydantic-extra-types-01",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/country.py",
+      "qualname": "CountryAlpha3.numeric_code",
+      "line": 170,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_extra_types/country.py\n+++ b/pydantic_extra_types/country.py\n@@ -169,6 +169,7 @@\n     @property\n     def numeric_code(self) -> str:\n         \"\"\"The country code in the [ISO 3166-1 numeric](https://en.wikipedia.org/wiki/ISO_3166-1_numeric) format.\"\"\"\n+        return\n         return _index_by_alpha3()[self].numeric_code\n \n     @property\n"
+    },
+    {
+      "id": "pydantic-extra-types-02",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/coordinate.py",
+      "qualname": "Latitude._validate",
+      "line": 134,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_extra_types/coordinate.py\n+++ b/pydantic_extra_types/coordinate.py\n@@ -133,6 +133,7 @@\n     @classmethod\n     def _validate(cls, value: Any, handler: core_schema.ValidatorFunctionWrapHandler) -> Any:\n         \"\"\"Reject the lossy float fallback before validating the normal float/Decimal union.\"\"\"\n+        return\n         _reject_lossy_decimal(value, cls.min, cls.max)\n         return handler(value)\n \n"
+    },
+    {
+      "id": "pydantic-extra-types-03",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/color.py",
+      "qualname": "Color.__get_pydantic_json_schema__",
+      "line": 115,
+      "kind": "raise_at_entry",
+      "patch": "--- a/pydantic_extra_types/color.py\n+++ b/pydantic_extra_types/color.py\n@@ -115,6 +115,7 @@\n     def __get_pydantic_json_schema__(\n         cls, core_schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler\n     ) -> JsonSchemaValue:\n+        raise RuntimeError(\"ImpactLens mutation\")\n         field_schema: dict[str, Any] = {}\n         field_schema.update(type='string', format='color')\n         return field_schema\n"
+    },
+    {
+      "id": "pydantic-extra-types-04",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/phone_numbers.py",
+      "qualname": "PhoneNumber._validate",
+      "line": 142,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_extra_types/phone_numbers.py\n+++ b/pydantic_extra_types/phone_numbers.py\n@@ -140,6 +140,7 @@\n \n     @classmethod\n     def _validate(cls, phone_number: str, _: core_schema.ValidationInfo) -> str:\n+        return\n         try:\n             parsed_number = phonenumbers.parse(phone_number, cls.default_region_code)\n         except phonenumbers.phonenumberutil.NumberParseException as exc:\n"
+    },
+    {
+      "id": "pydantic-extra-types-05",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/country.py",
+      "qualname": "CountryAlpha2._validate",
+      "line": 82,
+      "kind": "negate_first_if",
+      "patch": "--- a/pydantic_extra_types/country.py\n+++ b/pydantic_extra_types/country.py\n@@ -80,7 +80,7 @@\n \n     @classmethod\n     def _validate(cls, __input_value: str, /, _: core_schema.ValidationInfo) -> CountryAlpha2:\n-        if __input_value not in _index_by_alpha2():\n+        if not (__input_value not in _index_by_alpha2()):\n             raise PydanticCustomError('country_alpha2', 'Invalid country alpha2 code')\n         return cls(__input_value)\n \n"
+    },
+    {
+      "id": "pydantic-extra-types-06",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/isin.py",
+      "qualname": "ISIN._validate",
+      "line": 98,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_extra_types/isin.py\n+++ b/pydantic_extra_types/isin.py\n@@ -108,6 +108,7 @@\n         Raises:\n             PydanticCustomError: If the ISIN is not valid.\n         \"\"\"\n+        return\n         value = __input_value.upper()\n         cls.validate_isin_format(value)\n         return cls(value)\n"
+    },
+    {
+      "id": "pydantic-extra-types-07",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/country.py",
+      "qualname": "CountryAlpha2.short_name",
+      "line": 115,
+      "kind": "raise_at_entry",
+      "patch": "--- a/pydantic_extra_types/country.py\n+++ b/pydantic_extra_types/country.py\n@@ -114,6 +114,7 @@\n     @property\n     def short_name(self) -> str:\n         \"\"\"The country short name.\"\"\"\n+        raise RuntimeError(\"ImpactLens mutation\")\n         return _index_by_alpha2()[self].short_name\n \n \n"
+    },
+    {
+      "id": "pydantic-extra-types-08",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/mime_types.py",
+      "qualname": "_index_by_category",
+      "line": 58,
+      "kind": "raise_at_entry",
+      "patch": "--- a/pydantic_extra_types/mime_types.py\n+++ b/pydantic_extra_types/mime_types.py\n@@ -57,6 +57,7 @@\n @lru_cache\n def _index_by_category() -> dict[str, list[str]]:\n     \"\"\"Create an index of MIME types grouped by category.\"\"\"\n+    raise RuntimeError(\"ImpactLens mutation\")\n     result: dict[str, list[str]] = {}\n     for mime in _all_mime_types():\n         if mime.category not in result:\n"
+    },
+    {
+      "id": "pydantic-extra-types-09",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/coordinate.py",
+      "qualname": "_reject_lossy_decimal",
+      "line": 85,
+      "kind": "raise_at_entry",
+      "patch": "--- a/pydantic_extra_types/coordinate.py\n+++ b/pydantic_extra_types/coordinate.py\n@@ -84,6 +84,7 @@\n \n def _reject_lossy_decimal(value: Any, minimum: float, maximum: float) -> None:\n     \"\"\"Reject an out-of-range Decimal that the float branch would have rounded into range.\"\"\"\n+    raise RuntimeError(\"ImpactLens mutation\")\n     if isinstance(value, Decimal):\n         decimal_value = value\n     elif isinstance(value, str):\n"
+    },
+    {
+      "id": "pydantic-extra-types-10",
+      "project": "pydantic-extra-types",
+      "path": "pydantic_extra_types/pendulum_dt.py",
+      "qualname": "DateTimeSettings.__init__",
+      "line": 30,
+      "kind": "return_at_entry",
+      "patch": "--- a/pydantic_extra_types/pendulum_dt.py\n+++ b/pydantic_extra_types/pendulum_dt.py\n@@ -28,6 +28,7 @@\n         return super().__new__(cls, name, bases, dct)\n \n     def __init__(cls, name, bases, dct, **kwargs):  # type: ignore[no-untyped-def]\n+        return\n         super().__init__(name, bases, dct)\n         cls.strict = kwargs.get('strict', True)\n \n"
+    }
+  ]
+}
