@@ -222,7 +222,11 @@ To preview the built app with one server, build the frontend with `npm run build
 
 ## Main files
 
-- `analyzer.py` contains the Python parsing and dependency analysis.
+- `analyzer.py` runs the analysis for a repository or a set of source files.
+- `parsing.py` reads source into symbols, calls, and imports; `scopes.py` decides which names a scope binds.
+- `resolution.py` turns imports and calls into the functions they refer to; `graph.py` follows callers to impact paths.
+- `pytest_facts.py` decides which symbols are tests and which functions are fixtures.
+- `fastapi_analysis.py` adds FastAPI routes and `Depends()` dependencies.
 - `git_analyzer.py` connects the analysis to Git commits.
 - `cli.py` formats an impact report for the terminal or as JSON.
 - `github_summary.py` formats a report as Markdown for pull request job summaries; `action.yml` runs it in GitHub Actions.
