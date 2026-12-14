@@ -8,13 +8,28 @@
 - Run relevant Python and frontend tests after changes. For performance work, compare pinned cases in `benchmarks/README.md` and verify report contents as well as time.
 - Tell the project owner when a coherent commit is appropriate. Do not assume that project organization or a new chat transfers permission to publish changes.
 
+## Goal
+
+A reviewer understands what a Python pull request can break, and which tests to run, by looking at one map they can trust.
+
+Milestones, each with its check:
+
+1. Clean base: dead code removed, one scope module, `analyzer.py` split, line endings normalized. Check: tests pass and the snapshot comparison is identical.
+2. Safety net and ranking: an import-graph ring so the map is never empty, with traced call paths ranked first. Check: on a newly frozen held-out set, a failing test file appears in the top five suggestions for most mutations.
+3. A map from a pull request link: paste a GitHub PR URL and see the change, traced paths with code evidence, and the import-only ring. Check: someone new to the project explains a real PR's impact from the map alone.
+4. Live: a deployed web app and the PR action posting a small diagram and a link. Check: three to five people use it on their own pull requests.
+
 ## Change workflow
+
+0. Name the number or user check the change should move (a milestone check, the held-out benchmark, or the PR casebook). Review findings that do not affect it are recorded under Next steps instead of blocking the change.
 
 1. Reproduce the gap with a small failing test before changing analyzer behavior. Add a guard test for the nearest case that must stay unresolved.
 2. Make the smallest change that passes it.
 3. Run `python -m pytest -q`, and `npm test` in `frontend/` when the frontend or report shape changes.
 4. For analyzer changes, run every case in `benchmarks/pr_cases.json` before and after the change and compare changed symbols, paths, related tests, and call sites. Local checkouts need pull-request refs: `git fetch origin '+refs/pull/*/head:refs/remotes/pr/*'`.
-5. Add a Decision log entry, then tell the project owner the change is ready to commit.
+5. For refactors, save `python -m benchmarks.snapshot` output before and after on pinned repositories and cases. It must be identical, or the commit message explains each difference.
+6. Work on a branch per milestone and open a pull request, so CI and the ImpactLens summary run on it.
+7. Add a Decision log entry, then tell the project owner the change is ready to commit.
 
 ## Known environment notes
 
@@ -99,9 +114,30 @@
 - Limitation. Analysis problems are reported in the summary rather than failing the check, but setup failures (for example, a failed install) can still fail the job. The summary says empty sections do not mean a change is safe. When this repository runs the action with `uses: ./`, it installs the pull request's own version of ImpactLens, which is intended for testing the action itself. The action has been tested only by simulating its steps locally.
 - Review. An independent review found that `python -m` inside the checkout loaded the pull request's own modules, and that the summary dropped base-version paths for deletions. Both are fixed; a simulation with planted `github_summary.py` and `analyzer.py` files ran none of them.
 
+### 2026-12-13 — A file-level import graph as the baseline to beat
+
+- Finding. Flagging every test file that imports the changed file, directly or transitively, found a failing test file for 23 of 23 held-out mutations and 118 of 142 failing files, against 0 for call tracing. It over-suggests: 35% of its suggestions cover the changed code, and in pydantic-settings it flags every test file.
+- Choice. Milestone 2 combines both: the import graph as a safety net, with traced call paths ranked first and explained.
+- Caveat. This compares a standard technique (import-based dependency inference, as in Pants) on the held-out set; nothing was tuned on it. Results for the combined version still need a newly frozen set.
+
+### 2026-12-13 — Clean base (milestone 1)
+
+- Choice. Remove unused code (`RouteVisitor`, `extract_routes`, `find_affected_functions`, `extract_functions`); add `.gitattributes` (`* text=auto`); replace four separate scope-binding implementations with `scopes.py`; split `analyzer.py` into `parsing.py`, `resolution.py`, `graph.py`, and `pytest_facts.py`, keeping `analyzer.py` as the entry point and re-exporting its names.
+- Reason. Several review rounds fixed one copy of the scope rules at a time, and `analyzer.py` mixed four jobs in 745 lines. CRLF line endings had entered commits from Windows working trees.
+- Rule difference. An attribute assignment (`x.a = 1`) no longer counts as rebinding `x`. On the snapshot this changes only a kept parameter annotation on seven calls in pydantic-settings tests, which still resolve to nothing.
+- Evidence. Snapshot comparison of full analyzer output on six real repositories and nine pinned pull requests (with and without `--import-root` for the template) is identical apart from that difference. The mutation benchmark is unchanged.
+
+### 2026-12-13 — Partial evidence instead of no report when tracing limits are reached
+
+- Choice. Affected symbols, routes, and tests come from a breadth-first reachability search (`graph.reachable_callers`) whenever the path budget runs out. Path listing stops at the limit, keeps what it found, and the report adds `evidence_limit`. The CLI, the API, the PR summary, and the web app say that paths are partial and the rest is complete.
+- Reason. On its first real pull request (#1, the clean-base refactor), the PR summary reported only "exceeded its connection paths limit (2000)". Listing every path grows with the number of routes through the call graph; reachability grows with its size. The same PR now reports 102 changed functions, 15 unchanged callers, and 13 related test files.
+- Alternative. Raise the limit. Not chosen; path counts grow exponentially, so any fixed limit fails on a large enough change.
+- Limitation. Under the limit, affected symbols still come from listed paths, so normal reports stay byte-identical; only reports that reach the limit change. Which paths are listed before the limit depends on traversal order, not importance.
+- Evidence. Regression tests for the analyzer, API, CLI, PR summary, and web app. Snapshot comparison on six repositories and nine pinned pull requests is identical; the mutation benchmark is unchanged.
+
 ## Next steps
 
-1. Add `.github/workflows/impact.yml` (the README example with `uses: ./`), then open a small pull request to verify the first real job summary.
-2. Link constructor calls (`Cls(...)`) to `Cls.__init__` and resolve methods on simple local instances (`x = Cls(); x.method()`, `with Cls() as x`). Instance calls were already a known gap; constructor linking was first noticed while inspecting held-out misses, so a held-out gain from it is weaker evidence. Design both from development data (the real-PR casebook and FastAPI Users), score on this set, and freeze a second held-out set before quoting an improvement.
-3. Evaluate public PR-link input separately from the PR workflow.
-4. Dotted module calls, inherited method lookups, and `Optional[X]` annotations, prioritized by measured misses.
+1. Merge pull request #1 once its job summary shows the complete report.
+2. Milestone 2: the import-graph ring and ranking. Freeze a second held-out set (new seed and projects) before scoring it.
+3. Link constructor calls (`Cls(...)`) to `Cls.__init__` and resolve methods on simple local instances, as resolvers in `resolution.py`, ranked inside the import-graph ring.
+4. Milestone 3: PR-link input and the two-ring map in the web app.

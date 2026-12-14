@@ -1,0 +1,190 @@
+"""Turn module names, imports, and calls into the functions they refer to."""
+
+import ast
+from pathlib import PurePosixPath
+
+from parsing import extract_imports
+from request_budget import check_deadline
+from scopes import binding_counts, resolve_import_module
+
+
+def module_name(relative_path):
+    name = relative_path[:-3].replace("/", ".")
+    if name == "__init__":
+        return ""
+    return name[:-9] if name.endswith(".__init__") else name
+
+
+
+class ImportRootError(ValueError):
+    pass
+
+
+
+def normalize_import_root(import_root):
+    if import_root is None:
+        return None
+    path = PurePosixPath(import_root.replace("\\", "/"))
+    if (not import_root.strip() or path.is_absolute() or ".." in path.parts
+            or ":" in import_root or not import_root.isprintable()):
+        raise ImportRootError("The import root must be a repository-relative folder such as backend or src.")
+    return path.as_posix() if path.parts else None
+
+
+
+def _module_names(source_by_path, import_root):
+    names = {}
+    if import_root is None:
+        return names
+
+    prefix = import_root + "/"
+    by_module = {}
+    by_package = {}
+    for path in source_by_path:
+        check_deadline()
+        inside_root = path.startswith(prefix)
+        name = module_name(path[len(prefix):] if inside_root else path)
+        names[path] = name
+        previous = by_module.get(name)
+        if name and previous is not None and (inside_root or previous.startswith(prefix)):
+            raise ImportRootError(f"Import root {import_root!r} makes {name!r} ambiguous: {previous} and {path}.")
+        by_module[name] = path
+
+        # Two roots cannot safely share a top-level package without modeling Python's search order.
+        package = name.partition(".")[0]
+        previous = by_package.setdefault(package, path)
+        if package and inside_root != previous.startswith(prefix):
+            raise ImportRootError(f"Import root {import_root!r} makes {package!r} ambiguous: {previous} and {path}.")
+    return names
+
+
+
+def _imported_submodule(binding, files_by_module):
+    module = ".".join(part for part in (binding["resolved_module"], binding["name"]) if part)
+    package = files_by_module.get(binding["resolved_module"])
+    if package is None:
+        return module
+    if not package["is_package"]:
+        return None
+    if "*" in package["module_bindings"]:
+        return None
+    package_binding = package["module_bindings"].get(binding["name"])
+    # A package-level binding wins unless every binding re-exports this same submodule.
+    if package_binding is None or package_binding == {module}:
+        return module
+    return None
+
+
+
+def _typed_class_facts(tree, module, is_package):
+    annotations = {}
+    methods = {}
+    writes = binding_counts(tree.body)
+    if writes["*"]:
+        return annotations, methods
+    for statement in tree.body:
+        if isinstance(statement, ast.ClassDef) and not statement.decorator_list and writes[statement.name] == 1:
+            annotations[statement.name] = (module, statement.name)
+            class_writes = binding_counts(statement.body)
+            methods[statement.name] = {
+                member.name for member in statement.body
+                if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)) and class_writes[member.name] == 1
+                and all(isinstance(decorator, ast.Name) and decorator.id in {"staticmethod", "classmethod"}
+                        and not writes[decorator.id] and not class_writes[decorator.id]
+                        for decorator in member.decorator_list)
+            }
+        elif isinstance(statement, ast.ImportFrom):
+            for binding in extract_imports(statement):
+                if writes[binding["local_name"]] == 1:
+                    target_module = resolve_import_module(binding["module"], module, is_package)
+                    annotations[binding["local_name"]] = (target_module, binding["name"])
+    return annotations, methods
+
+
+
+def _resolve_typed_call(call, file, modules):
+    call["callee_id"] = None
+    call["resolution"] = "unresolved"
+    binding = file["type_names"].get(call["receiver_annotation"])
+    if binding is None:
+        return
+    module, class_name = binding
+    target = modules.get(module)
+    if target and target["is_package"] and class_name not in target["class_methods"]:
+        reexport = target["type_names"].get(class_name)
+        if reexport is not None:
+            module, class_name = reexport
+            target = modules.get(module)
+    method = call["callee"].split(".")[-1]
+    if target and method in target["class_methods"].get(class_name, ()):
+        call["callee_id"] = f"{target['path']}::{class_name}.{method}"
+        call["resolution"] = "local" if target is file else "import"
+
+
+
+def _resolve_files(files, module_counts):
+    files_by_module = {file["module"]: file for file in files}
+    typed_modules = {module: file for module, file in files_by_module.items() if module_counts[module] == 1}
+    functions_by_file_and_qualname = {}
+    for file in files:
+        check_deadline()
+        for function in file["functions"]:
+            key = (function["path"], function["qualname"])
+            functions_by_file_and_qualname.setdefault(key, []).append(function["id"])
+
+    functions_by_module_and_name = {}
+    for file in files:
+        check_deadline()
+        for function in file["functions"]:
+            if function["name"] != function["qualname"]:
+                continue
+            key = (file["module"], function["name"])
+            functions_by_module_and_name.setdefault(key, []).append(function["id"])
+
+    for file in files:
+        check_deadline()
+        imports_by_local_name = {
+            item["local_name"]: item for item in file["imports"]
+        }
+
+        for call in file["calls"]:
+            if "receiver_annotation" in call:
+                _resolve_typed_call(call, file, typed_modules)
+                continue
+            local_ids = functions_by_file_and_qualname.get(
+                (call["path"], call["callee"])
+            )
+
+            if local_ids and len(local_ids) == 1:
+                call["callee_id"] = local_ids[0]
+                call["resolution"] = "local"
+            elif local_ids:
+                call["callee_id"] = None
+                call["resolution"] = "ambiguous"
+            else:
+                parts = call["callee"].split(".")
+                binding = imports_by_local_name.get(parts[0])
+                target_module = None
+                target_name = None
+
+                if len(parts) == 1 and binding and binding["name"]:
+                    target_module = binding["resolved_module"]
+                    target_name = binding["name"]
+                elif len(parts) == 2 and binding and binding["name"] is None:
+                    target_module = binding["resolved_module"]
+                    target_name = parts[1]
+                elif len(parts) == 2 and binding:
+                    target_module = _imported_submodule(binding, files_by_module)
+                    target_name = parts[1]
+
+                candidates = functions_by_module_and_name.get(
+                    (target_module, target_name), []
+                )
+                if len(candidates) == 1:
+                    call["callee_id"] = candidates[0]
+                    call["resolution"] = "import"
+                else:
+                    call["callee_id"] = None
+                    call["resolution"] = "ambiguous" if candidates else "unresolved"
+
+    return files

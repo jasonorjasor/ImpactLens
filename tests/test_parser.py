@@ -2,7 +2,7 @@
 
 import pytest
 
-from analyzer import analyze_sources, extract_calls, extract_functions, extract_symbols
+from analyzer import analyze_sources, extract_calls, extract_symbols
 from request_budget import RequestDeadlineExceeded, request_deadline
 
 
@@ -21,7 +21,7 @@ def add(a, b):
     return a + b
 """
 
-    result = extract_functions(source)
+    result = extract_symbols(source)
 
     assert result == [
         {"kind": "function", "name": "greet", "qualname": "greet", "line_start": 2, "line_end": 3},

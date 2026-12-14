@@ -100,6 +100,12 @@ def format_report(report, max_paths=20):
             report["historical_impact"], historical=True, changed_ids=base_changed_ids
         ))
     lines.extend(["", f"Impact paths ({len(paths)})"])
+    if report.get("evidence_limit"):
+        limit = report["evidence_limit"]
+        lines.append(
+            f"Some impact paths are missing: ImpactLens stopped listing paths after reaching its limit of "
+            f"{limit['limit']} {limit['resource']}. Affected symbols, routes, and tests above are complete."
+        )
     visible_paths = paths if max_paths is None else paths[:max_paths]
     if visible_paths:
         for path in visible_paths:

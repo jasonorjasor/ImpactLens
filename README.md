@@ -67,9 +67,10 @@ Connection tracing is bounded across all changed functions and both snapshots:
 50,000 tracing steps, 2,000 paths, 512 symbols per path, and 100,000 stored path
 symbols. These are initial resource limits, not a measured hosting capacity.
 Repeated calls retain their source locations but share one graph connection.
-If a limit is exceeded, the API returns a readable 422 error and the CLI exits
-with an error; neither returns a partial report. `--all-paths` changes display
-length, not these tracing limits.
+If a limit is reached, ImpactLens stops listing impact paths and says so in the
+report (`evidence_limit`). Affected symbols, routes, and tests are still complete,
+because they come from a reachability search that does not list every path.
+`--all-paths` changes display length, not these tracing limits.
 
 ## Install locally
 
@@ -222,7 +223,11 @@ To preview the built app with one server, build the frontend with `npm run build
 
 ## Main files
 
-- `analyzer.py` contains the Python parsing and dependency analysis.
+- `analyzer.py` runs the analysis for a repository or a set of source files.
+- `parsing.py` reads source into symbols, calls, and imports; `scopes.py` decides which names a scope binds.
+- `resolution.py` turns imports and calls into the functions they refer to; `graph.py` follows callers to impact paths.
+- `pytest_facts.py` decides which symbols are tests and which functions are fixtures.
+- `fastapi_analysis.py` adds FastAPI routes and `Depends()` dependencies.
 - `git_analyzer.py` connects the analysis to Git commits.
 - `cli.py` formats an impact report for the terminal or as JSON.
 - `github_summary.py` formats a report as Markdown for pull request job summaries; `action.yml` runs it in GitHub Actions.

@@ -276,6 +276,11 @@ export function Report({ report, initialView = 'report' }) {
             renderItem={(item) => <><code>{item.path}:{item.line}</code> ({item.source === 'base' ? 'older version' : 'newer version'})<p>{item.message}</p></>} />
         </div>
       )}
+      {report.evidence_limit && (
+        <div className="analysis-notice">
+          <p className="caution">ImpactLens stopped listing impact paths after reaching its limit of {report.evidence_limit.limit} {report.evidence_limit.resource}, so some paths are missing from the map. Changed code, callers, routes, and tests are complete.</p>
+        </div>
+      )}
       {hasChanges && <ReviewBrief report={report} onExplore={explore} />}
       {hasChanges && <div ref={detail} className="view-switch analysis-detail" tabIndex={-1} role="group" aria-label="Result view">
         <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>Map</button>

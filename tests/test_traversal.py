@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from analyzer import build_reverse_graph, find_affected_functions, find_impact_paths
+from analyzer import build_reverse_graph, find_impact_paths
 from request_budget import AnalysisLimitExceeded, RequestDeadlineExceeded, TraversalBudget, request_deadline
 
 
@@ -13,9 +13,9 @@ def test_finds_direct_caller():
         "verify_user": ["login"],
     }
 
-    result = find_affected_functions("verify_user", graph)
+    result = find_impact_paths("verify_user", graph)
 
-    assert result == ["login"]
+    assert result == [["verify_user", "login"]]
 
 
 def test_finds_recursive_callers():
@@ -35,9 +35,9 @@ def test_ignores_unrelated_functions():
         "unrelated_function": ["unrelated_route"],
     }
 
-    result = find_affected_functions("verify_user", graph)
+    result = find_impact_paths("verify_user", graph)
 
-    assert result == ["login"]
+    assert result == [["verify_user", "login"]]
 
 
 def test_handles_circular_dependencies():
@@ -165,3 +165,11 @@ def test_wide_neighbor_iterator_is_not_materialized_before_the_limit():
     with pytest.raises(AnalysisLimitExceeded, match="connection paths"):
         find_impact_paths("root", {"root": neighbors()}, TraversalBudget(max_paths=2))
     assert inspected == [0, 1, 2]
+
+
+def test_reachable_callers_lists_each_caller_once_including_cycles():
+    from graph import reachable_callers
+
+    graph = {"work": ["first", "second"], "first": ["top"], "second": ["top"], "top": ["first"]}
+
+    assert reachable_callers("work", graph) == ["first", "second", "top"]
