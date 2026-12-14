@@ -38,7 +38,7 @@ def coverage_by_line(python, checkout, project, wanted):
         data_file = Path(directory) / ".coverage"
         env = {**os.environ, "COVERAGE_FILE": str(data_file)}
         result = _pytest(python, checkout, project, f"--cov={project['source']}", "--cov-context=test",
-                         "--cov-report=", env=env)
+                         "--cov-report=", "--cov-fail-under=0", env=env)
         if result.returncode != 0:
             raise SystemExit(f"{project['id']} baseline suite failed:\n{result.stdout[-2000:]}")
         wanted_file = Path(directory) / "wanted.json"
