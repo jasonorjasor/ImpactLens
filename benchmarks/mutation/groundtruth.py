@@ -11,16 +11,17 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).parent
 RESULT = re.compile(r"^(?:FAILED|ERROR) ([^\s:]+\.py)")
 
 
-def _pytest(python, checkout, project, *extra, env=None):
+def _pytest(python, checkout, project, *extra, env=None, timeout=900):
     command = [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "-o", "addopts=",
                *project["tests"], *project["pytest_args"], *extra]
-    return subprocess.run(command, cwd=checkout, capture_output=True, text=True, timeout=900, env=env)
+    return subprocess.run(command, cwd=checkout, capture_output=True, text=True, timeout=timeout, env=env)
 
 
 def _function_lines(checkout, path, line):
@@ -94,7 +95,10 @@ def main():
         if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=checkout,
                           capture_output=True, text=True, check=True).stdout:
             raise SystemExit(f"{checkout} has uncommitted changes")
+        started = time.monotonic()
         lines = coverage_by_line(python, checkout, project)
+        # A mutation can make a test wait forever; such a run counts as a broken suite.
+        limit = max(120, 5 * (time.monotonic() - started))
         files = test_files(python, checkout, project)
         modules = {path.removesuffix(".py").replace("/", "."): path for path in files}
         results["projects"][project["id"]] = {"test_files": files}
@@ -106,15 +110,18 @@ def main():
                                for context in contexts if context and (path := context_file(context, modules))})
             subprocess.run(["git", "apply", "-"], cwd=checkout, input=mutation["patch"], text=True, check=True)
             try:
-                run = _pytest(python, checkout, project, "-rfE", "--tb=no")
+                run = _pytest(python, checkout, project, "-rfE", "--tb=no", timeout=limit)
+                exit_code, output = run.returncode, run.stdout
+            except subprocess.TimeoutExpired:
+                exit_code, output = "timeout", ""
             finally:
                 subprocess.run(["git", "checkout", "--", "."], cwd=checkout, check=True)
-            failing = sorted({match.group(1) for line in run.stdout.splitlines() if (match := RESULT.match(line))})
+            failing = sorted({match.group(1) for line in output.splitlines() if (match := RESULT.match(line))})
             results["mutations"].append({
                 "id": mutation["id"], "covering_files": covering, "failing_files": failing,
-                "pytest_exit": run.returncode, "suite_broken": run.returncode not in (0, 1),
+                "pytest_exit": exit_code, "suite_broken": exit_code not in (0, 1),
             })
-            print(f"{mutation['id']}: {len(covering)} covering, {len(failing)} failing, exit {run.returncode}")
+            print(f"{mutation['id']}: {len(covering)} covering, {len(failing)} failing, exit {exit_code}", flush=True)
 
     args.output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
