@@ -4,8 +4,9 @@ ImpactLens reads a Python change and tells you which tests to run and what else 
 change can affect, with the lines of code that connect them.
 
 **Measured on changes it had never seen.** On 30 mutations in three outside projects,
-frozen before scoring, its ranked suggestions included all 40 test files that failed.
-For 23 of the 25 changes that broke a test, a failing file was among the first five
+frozen before scoring, its ranked suggestions included every test file that failed:
+40 of 40 failing results, across 22 distinct test files (some failed under more than
+one change). For 23 of the 25 changes that broke a test, a failing file was among the first five
 suggestions (16 of 18 without a project whose suite has only three test files). About
 one in five suggested files runs the changed code, so read the list as ranked, not
 minimal. [Benchmark details](benchmarks/mutation/set2/README.md)

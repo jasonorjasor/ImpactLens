@@ -28,7 +28,7 @@ other mutations broke no test.
 Counts are (mutation, test file) pairs. "Caught" means at least one suggested
 file actually fails; "top 5" means one of the first five suggestions fails.
 
-| Version | Failing files found | Mutations caught | Caught in top 5 | Suggestions that cover the changed code |
+| Version | Failing (mutation, test file) results found | Mutations caught | Caught in top 5 | Suggestions that cover the changed code |
 | --- | ---: | ---: | ---: | ---: |
 | Before milestone 2 (`a0e3e3a`, call tracing only) | 1 / 40 | 1 / 25 | 1 / 25 | 1 / 1 |
 | Milestone 2 (ranked calls and imports) | 40 / 40 | 25 / 25 | 23 / 25 | 58 / 314 |
