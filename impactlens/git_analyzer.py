@@ -17,11 +17,12 @@ from .analyzer import (
     find_impact_paths,
     normalize_import_root,
 )
-from .graph import build_import_graph, caller_distances, import_dependents, reachable_callers
+from .graph import build_import_graph, caller_chains, caller_distances, import_dependents, reachable_callers
 from .request_budget import AnalysisLimitExceeded, TraversalBudget, check_deadline, command_timeout
 
 
 GIT_TIMEOUT_SECONDS = 60
+MAX_TEST_LINKS = 5000
 
 
 class AnalysisTimeoutError(RuntimeError):
@@ -399,13 +400,13 @@ def resolve_commit(repository, revision):
     return commit
 
 
-def source_evidence(reports, paths, changed):
+def source_evidence(reports, paths, changed, extra_paths=()):
     edges = set()
     identifiers = {
         ("base" if symbol.get("change_type") == "deleted" else "target", symbol["id"])
         for symbol in changed
     }
-    for path in paths:
+    for path in [*paths, *extra_paths]:
         symbols = [identifier.removesuffix(" (cycle)") for identifier in path["symbols"]]
         identifiers.update((path["source"], identifier) for identifier in symbols)
         edges.update((path["source"], caller, callee) for callee, caller in zip(symbols, symbols[1:]))
@@ -482,6 +483,88 @@ def suggest_test_files(report, call_graph, changed_ids, changed_paths, source):
     return list(suggestions.values())
 
 
+def test_links(report, call_graph, changed_ids, changed_paths, source, *,
+               import_paths=None, include_edited=True):
+    """Every connection from a changed function or file to a test file, for the map's evidence.
+
+    A call link names the nearest test function in that file and the call chain from the changed
+    function to it. An import link gives the shortest import chain from one changed file. Returns
+    {test file: [link]}; ranking stays with suggest_test_files.
+    """
+    tests_by_id = {test["id"]: test for file in report["files"] for test in file["tests"]}
+    test_files = {file["path"] for file in report["files"] if file["tests"]}
+    links = {}
+
+    if include_edited:
+        for path in sorted(changed_paths & test_files):
+            links.setdefault(path, []).append(
+                {"kind": "edited", "changed": path, "distance": 0, "source": source, "chain": [path]})
+
+    for changed_id in changed_ids:
+        nearest = {}
+        for symbol, chain in caller_chains(changed_id, call_graph, lambda symbol: symbol in tests_by_id):
+            if tests_by_id[symbol]["path"] not in nearest:
+                nearest[tests_by_id[symbol]["path"]] = chain
+        for path, chain in nearest.items():
+            links.setdefault(path, []).append({"kind": "call", "changed": changed_id,
+                                               "distance": len(chain) - 1, "source": source, "chain": chain})
+
+    known_paths = {file["path"] for file in report["files"]}
+    import_graph = build_import_graph(report["files"])
+    for changed_path in sorted((changed_paths if import_paths is None else import_paths) & known_paths):
+        for path, chain in sorted(import_dependents({changed_path}, import_graph).items()):
+            if path in test_files:
+                links.setdefault(path, []).append({"kind": "import", "changed": changed_path,
+                                                   "distance": len(chain) - 1, "source": source, "chain": chain})
+    return links
+
+
+def import_root_hint(files):
+    """Suggest a folder to use as the import root when more of the project's imports resolve from
+    inside it than from the repository root, for example `from app.crud import x` in a repository
+    that keeps the code in backend/app/."""
+    modules = {file["module"] for file in files}
+    packages = {module.rsplit(".", 1)[0] for module in modules if "." in module}
+    known = modules | packages
+    folders = {file["path"].split("/", 1)[0] for file in files if "/" in file["path"]}
+    counts = {}
+    examples = {}
+    resolved = 0
+    for file in files:
+        for item in file["imports"]:
+            module = item.get("resolved_module")
+            if not module:
+                continue
+            if module in known or module.split(".", 1)[0] in known:
+                resolved += 1
+                continue
+            for folder in folders:
+                if f"{folder}.{module}" in known:
+                    counts[folder] = counts.get(folder, 0) + 1
+                    examples.setdefault(folder, module)
+    if not counts:
+        return None
+    folder, imports = max(sorted(counts.items()), key=lambda item: item[1])
+    # Only when most of the project's own imports would resolve from that folder instead.
+    if imports < 3 or imports <= resolved:
+        return None
+    return {"folder": folder, "imports": imports, "example": examples[folder]}
+
+
+def _attach_links(suggestions, links_by_source):
+    """Attach links to suggestions, keeping at most MAX_TEST_LINKS; edited and call links are kept first.
+    Returns the total number of links when some were left out."""
+    order = {"edited": 0, "call": 1, "import": 2}
+    entries = [(path, link) for links in links_by_source for path, items in links.items() for link in items]
+    entries.sort(key=lambda entry: (order[entry[1]["kind"]], entry[1]["distance"]))
+    by_path = {}
+    for path, link in entries[:MAX_TEST_LINKS]:
+        by_path.setdefault(path, []).append(link)
+    for item in suggestions:
+        item["links"] = by_path.get(item["path"], [])
+    return len(entries) if len(entries) > MAX_TEST_LINKS else None
+
+
 def analyze_change(repository, base_commit, target_commit=None, *, import_root=None):
     import_root = normalize_import_root(import_root)
     resolved_base = resolve_commit(repository, base_commit)
@@ -548,7 +631,17 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
             if item["path"] not in listed and item["path"] in present
         ]
 
-    locations, sites = source_evidence(reports, evidence_paths, changed)
+    links = [test_links(reports["target"], graphs["target"], changed_ids["target"], changed_paths, "target")]
+    if "base" in reports:
+        # Former connections to deleted functions. Import links only for files that no longer exist.
+        present = {file["path"] for file in reports["target"]["files"]}
+        links.append(test_links(reports["base"], graphs["base"], changed_ids["base"], changed_paths, "base",
+                                import_paths=changed_paths - present, include_edited=False))
+    links_limit = _attach_links(test_suggestions, links)
+    chains = [{"source": link["source"], "symbols": link["chain"]}
+              for item in test_suggestions for link in item["links"] if link["kind"] == "call"]
+
+    locations, sites = source_evidence(reports, evidence_paths, changed, chains)
     return {
         "schema_version": 3,
         **({"import_root": import_root} if import_root else {}),
@@ -561,6 +654,9 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
         "evidence_paths": evidence_paths,
         **({"evidence_limit": evidence_limit} if evidence_limit else {}),
         "test_suggestions": test_suggestions,
+        **({"test_links_limit": links_limit} if links_limit else {}),
+        "changed_python_files": sorted(changed_paths),
+        **({} if import_root else {"import_root_hint": hint} if (hint := import_root_hint(reports["target"]["files"])) else {}),
         **summarize_impact(reports["target"], changed_ids["target"], affected["target"]),
         "historical_impact": summarize_impact(
             reports.get("base", {"files": []}), changed_ids["base"], affected["base"]

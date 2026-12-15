@@ -35,6 +35,10 @@ Windows success does not prove that child processes are cleaned up on the deploy
 
 After approving the hosting cost and publishing the configuration to GitHub, create a Render Blueprint from this repository. Review `render.yaml` before applying it: one Docker web service, `1c-2g`, one instance, `/health`, and manual deployments. No persistent disk is configured because cloned repositories are temporary.
 
+## GitHub API access
+
+Pull request links are looked up with GitHub's REST API. Without a token, GitHub allows 60 lookups per hour for the server's address, which a shared host can exhaust; the app then asks people to try again later or compare two commits. To raise the limit, set a `GITHUB_TOKEN` secret on the service: a fine-grained token with "Public repositories (read-only)" access is enough. ImpactLens never accepts a token from the browser and refuses private repositories even when a token could read them.
+
 ## Check host capacity
 
 From the service's shell, run the pinned commands from `benchmarks/README.md`, including the near-limit AutoGen comparison with `--requests 1`, `2`, and `3`. The benchmark starts a separate temporary API process; run it when the deployed app is idle and account for both processes in host memory metrics.

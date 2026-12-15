@@ -22,8 +22,15 @@ class RepositoryTimeoutError(RepositoryLoadError):
     pass
 
 
+def _parse(value):
+    try:
+        return urlparse(str(value))
+    except ValueError as error:
+        raise RepositoryLoadError("Only public HTTPS GitHub URLs are supported") from error
+
+
 def normalize_github_url(value):
-    parsed = urlparse(str(value))
+    parsed = _parse(value)
     if parsed.scheme.lower() != "https" or parsed.netloc.lower() != "github.com":
         raise RepositoryLoadError("Only public HTTPS GitHub URLs are supported")
     if parsed.query or parsed.fragment or parsed.username or parsed.password:
@@ -45,7 +52,10 @@ def normalize_github_url(value):
 
 
 def is_github_url(value):
-    parsed = urlparse(str(value))
+    try:
+        parsed = urlparse(str(value))
+    except ValueError:
+        return False
     return bool(parsed.scheme and parsed.netloc) and parsed.scheme.lower() == "https" and parsed.netloc.lower() == "github.com"
 
 
@@ -135,6 +145,22 @@ def _ensure_commit(repository, commit):
         raise RepositoryLoadError(f"Commit not found: {commit}")
 
 
+PULL_REF = re.compile(r"^refs/pull/[1-9][0-9]{0,9}/head$")
+
+
+def _fetch_ref(repository, ref):
+    if not PULL_REF.fullmatch(ref):
+        raise RepositoryLoadError(f"Invalid reference: {ref}")
+    try:
+        _run_command(["git", "-C", str(repository), "fetch", "--no-tags", "origin", f"+{ref}:{ref}"])
+    except RepositoryLoadError as error:
+        if isinstance(error.__cause__, subprocess.CalledProcessError):
+            raise RepositoryLoadError(
+                "GitHub listed this pull request, but its commits could not be downloaded. Try again shortly."
+            ) from error
+        raise
+
+
 def repository_size_bytes(repository):
     total = 0
     for path in Path(repository).rglob("*"):
@@ -156,7 +182,7 @@ def enforce_repository_size(repository, max_bytes):
 
 
 @contextmanager
-def open_repository(location, base_commit=None, target_commit=None, max_bytes=MAX_REPOSITORY_BYTES):
+def open_repository(location, base_commit=None, target_commit=None, max_bytes=MAX_REPOSITORY_BYTES, fetch_refs=()):
     location = str(location)
     parsed = urlparse(location)
     is_url = bool(parsed.scheme and parsed.netloc)
@@ -190,16 +216,9 @@ def open_repository(location, base_commit=None, target_commit=None, max_bytes=MA
                     ) from error
                 raise
             enforce_repository_size(repository, max_bytes)
-            _run_command(
-                [
-                    "git",
-                    "-C",
-                    str(repository),
-                    "config",
-                    "http.sslBackend",
-                    "openssl",
-                ]
-            )
+            for ref in fetch_refs:
+                _fetch_ref(repository, ref)
+            enforce_repository_size(repository, max_bytes)
             _ensure_commit(repository, base_commit)
             enforce_repository_size(repository, max_bytes)
             _ensure_commit(repository, target_commit)

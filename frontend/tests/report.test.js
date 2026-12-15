@@ -170,7 +170,7 @@ test('keeps incomplete-analysis evidence visible before the map and provides the
   assert.match(html, /Results may be incomplete/)
   assert.match(html, /broken.py/)
   assert.ok(html.indexOf('Results may be incomplete') < html.indexOf('aria-label="Impact map"'))
-  assert.ok(html.indexOf('Results may be incomplete') < html.indexOf('aria-label="Review starting points"'))
+  assert.ok(html.indexOf('Results may be incomplete') < html.indexOf('aria-label="Result view"'))
   assert.match(html, /aria-pressed="false">Report<\/button>/)
   assert.match(html, /Showing 2 of 2 resolved code items/)
 })

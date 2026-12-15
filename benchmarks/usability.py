@@ -151,7 +151,7 @@ def create_exercise_app(exercise, frontend_directory=FRONTEND_DIST):
 
     @app.post("/analyze", response_model=AnalyzeResponse, response_model_exclude_none=True)
     def analyze(request: AnalyzeRequest):
-        if request.model_dump() != exercise.request:
+        if request.model_dump(exclude_none=True) != exercise.request:
             raise HTTPException(400, "This local exercise accepts only the comparison on the exercise sheet. No GitHub fetch was attempted.")
         return analyze_change(exercise.repository, exercise.base, exercise.target)
 

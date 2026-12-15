@@ -1,7 +1,7 @@
-export async function requestAnalysis(payload, send = fetch) {
+export async function requestAnalysis(payload, send = fetch, path = '/analyze') {
   let response
   try {
-    response = await send('/analyze', {
+    response = await send(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

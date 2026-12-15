@@ -37,7 +37,27 @@ They indicate possible dependencies, not runtime failures or tests that were run
   parameter name or that has an autouse fixture. `call` entries come before
   `import` entries; within each, smaller distances come first. `import` entries
   are possible effects: the file loads the changed code but may not run it.
-- `call_sites`: resolved source relationships that support edges in reported paths. Each
+  Each entry also has `links`, every connection from a changed function or file to
+  that test file: `kind` (`edited`, `call`, or `import`), `changed` (a changed
+  function ID for `call`, a changed file path otherwise), `distance`, `source`, and
+  `chain`. A `call` chain lists symbol IDs from the changed function to the nearest
+  test function in the file; an `import` chain lists file paths from the changed
+  file. `base` call links are former connections to deleted code. Ranking does not
+  use `links`. At most 5,000 links are kept (edited, then call, then import); when
+  more exist, `test_links_limit` gives the total.
+- `changed_python_files`: every changed Python file, including files whose
+  changes are outside functions.
+- `import_root_hint` (optional, only without `import_root`): `folder`, `imports`,
+  and an `example` module, when more of the project's imports resolve from inside
+  that folder than from the repository root.
+- `pull_request` (pull request analyses only): `number`, `title`, `html_url`,
+  `state`, `merged`, `draft`, `repository` (the base repository GitHub reports,
+  after any rename), `repository_url`, `base_ref`, `base_sha` (the base branch tip
+  GitHub recorded), `head_ref`, `head_sha`, `head_repository` (`null` when the fork
+  was deleted), `is_fork`, `github_changed_files`, `merge_base` (the commit
+  compared against `head_sha`), and `compared_files`.
+- `call_sites`: resolved source relationships that support edges in reported paths
+  and in `call` link chains. Each
   entry has `source`, `caller_id`, `callee_id`, `path`, inclusive `line` /
   `line_end`, `column`, `expression`, `resolution`, `code`, `code_truncated`, and
   `relationship` (`call` or `fastapi_dependency`). A method matched by an explicit

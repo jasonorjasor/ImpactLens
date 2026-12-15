@@ -24,10 +24,15 @@ Watch the [74-second visual map demo on YouTube](https://www.youtube.com/watch?v
 - Runs as a command (`impactlens`), a web app with a visual map, and a read-only GitHub
   Action that writes a summary on each pull request.
 
-Web results start with route and test-file review suggestions. Inspect a suggestion
-to open its map connection and source evidence, or copy a file-level pytest command
-in PowerShell or Bash/zsh format. Older-version connections stay separate; the
-command uses only newer-version tests. Suggestions do not establish complete coverage.
+In the web app, paste a public GitHub pull request link (or compare two commits).
+ImpactLens compares the pull request head with its merge base, as GitHub's Files changed
+tab does, and shows both commits so you can check. The test map starts on one changed
+function or file: edited and traced test files sit on the inner ring with solid lines,
+files that only import the change sit on a dashed outer ring, and rank 1 is the file to
+run first. Select a test file to see the call sites and commit behind the connection, or
+the import chain for an import-only file. If the Python code lives in a subfolder such
+as `backend/`, set the import root; the report suggests one when most imports need it.
+Suggestions do not establish complete coverage.
 
 ## Learn more
 
