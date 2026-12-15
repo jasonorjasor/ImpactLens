@@ -1,3 +1,5 @@
+import subprocess
+
 from impactlens import git_analyzer
 from impactlens.analyzer import analyze_sources
 from impactlens.graph import build_import_graph, caller_distances, import_dependents
@@ -229,3 +231,20 @@ def test_import_root_hint_names_the_folder_imports_start_in():
 
 def test_no_import_root_hint_when_imports_already_resolve():
     assert git_analyzer.import_root_hint(files()) is None
+
+
+def test_import_links_to_a_deleted_file_come_from_the_older_version(comparison):
+    repository, commit = comparison
+    base = commit({
+        "pkg/__init__.py": "",
+        "pkg/legacy.py": "def helper():\n    return 1\n",
+        "tests/test_legacy.py": "import pkg.legacy\n\ndef test_it():\n    assert pkg\n",
+    })
+    subprocess.run(["git", "-C", str(repository), "rm", "-q", "pkg/legacy.py"], check=True)
+    head = commit({})
+
+    report = git_analyzer.analyze_change(repository, base, head)
+    links = {item["path"]: item["links"] for item in report["test_suggestions"]}
+
+    assert links["tests/test_legacy.py"] == [{"kind": "import", "changed": "pkg/legacy.py", "distance": 1,
+                                             "source": "base", "chain": ["pkg/legacy.py", "tests/test_legacy.py"]}]

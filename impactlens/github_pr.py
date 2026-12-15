@@ -35,7 +35,10 @@ class GitHubUnavailable(PullRequestError):
 def parse_pull_request_url(value):
     """Return (owner, repository, number) for a github.com pull request link, or raise."""
     text = str(value).strip()
-    parsed = urlparse(text)
+    try:
+        parsed = urlparse(text)
+    except ValueError as error:
+        raise PullRequestError(f"Enter a public GitHub pull request link, such as {EXAMPLE}.") from error
     if parsed.scheme.lower() != "https" or parsed.netloc.lower() not in {"github.com", "www.github.com"}:
         raise PullRequestError(f"Enter a public GitHub pull request link, such as {EXAMPLE}.")
     if parsed.username or parsed.password or "@" in parsed.netloc:

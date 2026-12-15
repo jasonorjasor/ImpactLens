@@ -322,3 +322,13 @@ def test_loader_does_not_pin_an_ssl_backend_that_breaks_later_fetches(monkeypatc
         pass
     assert not any("config" in command for command in commands)
     assert ["fetch", "--no-tags", "origin", "+refs/pull/7/head:refs/pull/7/head"] == commands[1][3:]
+
+
+@pytest.mark.parametrize("path, body", [
+    ("/analyze-pull-request", {"pull_request_url": "https://[github.com/owner/repo/pull/7"}),
+    ("/analyze", {"repository": "https://[github.com/owner/repo", "base_commit": "a", "target_commit": "b"}),
+])
+def test_malformed_urls_get_a_readable_400(path, body):
+    response = TestClient(api.app, raise_server_exceptions=False).post(path, json=body)
+    assert response.status_code == 400
+    assert "GitHub" in response.json()["detail"]

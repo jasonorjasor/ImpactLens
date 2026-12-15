@@ -22,8 +22,15 @@ class RepositoryTimeoutError(RepositoryLoadError):
     pass
 
 
+def _parse(value):
+    try:
+        return urlparse(str(value))
+    except ValueError as error:
+        raise RepositoryLoadError("Only public HTTPS GitHub URLs are supported") from error
+
+
 def normalize_github_url(value):
-    parsed = urlparse(str(value))
+    parsed = _parse(value)
     if parsed.scheme.lower() != "https" or parsed.netloc.lower() != "github.com":
         raise RepositoryLoadError("Only public HTTPS GitHub URLs are supported")
     if parsed.query or parsed.fragment or parsed.username or parsed.password:
@@ -45,7 +52,10 @@ def normalize_github_url(value):
 
 
 def is_github_url(value):
-    parsed = urlparse(str(value))
+    try:
+        parsed = urlparse(str(value))
+    except ValueError:
+        return False
     return bool(parsed.scheme and parsed.netloc) and parsed.scheme.lower() == "https" and parsed.netloc.lower() == "github.com"
 
 

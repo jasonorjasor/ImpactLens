@@ -299,7 +299,6 @@ input[aria-invalid="true"] { border-color: #a51b1b; }
 .import-chain { margin: 8px 0; padding-left: 22px; font-size: 13px; }
 .import-chain li { margin: 4px 0; overflow-wrap: anywhere; }
 .import-chain span { display: block; color: #666; font-size: 12px; }
-.evidence-command code { font-size: 12px; overflow-wrap: anywhere; }
 .evidence-note { color: #666; font-size: 13px !important; }
 .plain-list { margin: 6px 0; padding-left: 18px; font-size: 13px; }
 .ranked-tests h3 { margin: 0; font-size: 16px; font-weight: 650; }
@@ -328,3 +327,4 @@ input[aria-invalid="true"] { border-color: #a51b1b; }
 .ring-node.is-edited:hover:not(:disabled) { background: #fff3dc; }
 .ranked-tests button:hover:not(:disabled) { background: #f4f4f4; }
 .run-first.is-empty { border-color: #ccc; background: #f7f7f7; }
+.ring-edge.is-import.is-former { stroke: #7b8a84; stroke-dasharray: 2 4; }

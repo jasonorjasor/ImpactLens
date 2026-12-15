@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { TestCommand } from './ReviewBrief.jsx'
 import { CallStep, SourceLocation } from './SourceEvidence.jsx'
 import { connectionEvidence, symbolLabel } from './impactGraph.js'
 import { shortCommit } from './pullRequest.js'
@@ -153,7 +154,6 @@ function ImportChain({ report, chain, source }) {
 
 function TestEvidence({ report, item, selection }) {
   const changedFunctions = report.changed_symbols.filter((symbol) => symbol.path === item.path)
-  const command = `python -m pytest ${item.path}`
   return (
     <section className="test-evidence" aria-label="Evidence for the selected test file" tabIndex={-1}>
       <p className="eyebrow">Rank {item.rank} for {selectionLabel(selection)} · rank {item.globalRank} across the {report.pull_request ? 'pull request' : 'comparison'}</p>
@@ -164,7 +164,8 @@ function TestEvidence({ report, item, selection }) {
       </p>
       {item.edited && item.connection !== 'self' && <p>Ranked {item.rank === 1 ? 'first' : 'with the edited files'} because this {report.pull_request ? 'pull request' : 'change'} edits it: edited tests often check the change itself.</p>}
       {item.connection === 'call' && <CallEvidence report={report} item={item} />}
-      {item.connection === 'import' && <>
+      {item.connection === 'import' && item.former && <ImportEvidenceFormer report={report} item={item} />}
+      {item.connection === 'import' && !item.former && <>
         <p><strong>{item.path}</strong> loads <code>{item.imported.changed}</code> {item.imported.chain.some((path) => path.endsWith('conftest.py')) ? 'through imports and a pytest fixture' : 'through imports'}{item.distance > 1 ? `, ${item.distance} steps away` : ' directly'}, so its tests may use the changed code. ImpactLens did not find a call from one of its tests to {selection.kind === 'function' ? <code>{selection.name}()</code> : 'the changed functions'}, so treat this as possible, not confirmed.</p>
         <ImportChain report={report} chain={item.imported.chain} source={item.imported.source} />
       </>}
@@ -173,10 +174,20 @@ function TestEvidence({ report, item, selection }) {
         <summary>Show the {changedFunctions.length} edited {changedFunctions.length === 1 ? 'function' : 'functions'} in this file</summary>
         <ul className="plain-list">{changedFunctions.map((symbol) => <li key={symbol.id}><code>{symbol.qualname}</code> · {changeTypeLabel(symbol.change_type)}</li>)}</ul>
       </details>}
-      <p className="evidence-command">Run it: <code>{command}</code></p>
+      <TestCommand key={item.path} paths={[item.path]} />
       <p className="evidence-note">ImpactLens reads source code and has not run this test. A connection is a reason to run it, not a prediction that it fails.</p>
     </section>
   )
+}
+
+function ImportEvidenceFormer({ report, item }) {
+  const { imported } = item
+  const commit = report.resolved_commits?.[imported.source]
+  return <>
+    <p className="former-note"><strong>Former import.</strong> This {report.pull_request ? 'pull request' : 'change'} deletes <code>{imported.changed}</code>. Before the change, <strong>{item.path}</strong> loaded it {imported.distance > 1 ? `through ${imported.distance} imports` : 'directly'}. If the test still imports it, the test file may now fail to load; check it.</p>
+    <p className="evidence-commit">Source: {versionName(report, imported.source)}{commit && <> · commit <CommitLink report={report} commit={commit} /></>}</p>
+    <ImportChain report={report} chain={imported.chain} source={imported.source} />
+  </>
 }
 
 function CommitLink({ report, commit }) {

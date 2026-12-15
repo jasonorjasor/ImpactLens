@@ -148,3 +148,33 @@ test('the report shows the compared pull request commits and an import root hint
   assert.match(html, /such as <code>app.crud<\/code>/)
   assert.match(html, /aria-label="Test map"/)
 })
+
+test('an import found only before a deletion is labeled as a former import with its older commit', async () => {
+  const report = makeReport({
+    changed_python_files: ['app/legacy.py'],
+    changed_symbols: [{ id: 'app/legacy.py::helper', path: 'app/legacy.py', qualname: 'helper', change_type: 'deleted', removed_lines: [1] }],
+    test_suggestions: [{ path: 'tests/test_legacy.py', reason: 'import', distance: 1, source: 'base', links: [
+      { kind: 'import', changed: 'app/legacy.py', distance: 1, source: 'base', chain: ['app/legacy.py', 'tests/test_legacy.py'] }] }],
+  })
+  const [item] = rankedTests(report, changeTargets(report)[0])
+  assert.equal(item.former, true)
+  assert.equal(connectionLabel(item), 'Former import · 1 import')
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report })
+  assert.match(html, /<strong>Former import\.<\/strong>/)
+  assert.doesNotMatch(html, /so its tests may use the changed code/)
+  assert.match(html, /Source: older version · commit <a href="https:\/\/github.com\/owner\/repo\/commit\/a{40}"/)
+  assert.match(html, /blob\/a{40}\/app\/legacy.py#L1/)
+  assert.match(html, /ring-edge is-import is-former/)
+})
+
+test('the suggested command quotes test paths that contain spaces', async () => {
+  const path = 'tests/api tests/test login.py'
+  const report = makeReport({
+    changed_python_files: ['app/auth.py'],
+    test_suggestions: [{ path, reason: 'call', distance: 1, source: 'target', links: [
+      call('app/auth.py::verify', ['app/auth.py::verify', `${path}::test_login`])] }],
+  })
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report })
+  assert.match(html, /python -m pytest -- &#x27;\.\/tests\/api tests\/test login\.py&#x27;/)
+  assert.doesNotMatch(html, /python -m pytest tests\/api tests/)
+})

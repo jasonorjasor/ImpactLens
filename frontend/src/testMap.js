@@ -66,7 +66,7 @@ export function rankedTests(report, selection) {
     const connection = call ? 'call' : imported ? 'import' : 'self'
     items.push({
       path: suggestion.path, globalRank: index + 1, edited, connection, call, imported,
-      former: connection === 'call' && call.source === 'base',
+      former: (connection === 'call' && call.source === 'base') || (connection === 'import' && imported.source === 'base'),
       distance: connection === 'call' ? call.distance : connection === 'import' ? imported.distance : 0,
       group: edited ? 0 : connection === 'call' ? 1 : 2,
     })
@@ -118,7 +118,8 @@ export function connectionLabel(item) {
     return item.former ? `Former call · ${steps}` : `Traced call · ${steps}`
   }
   if (item.connection === 'import') {
-    return `Imports only · ${item.distance === 1 ? '1 import' : `${item.distance} imports`}`
+    const imports = item.distance === 1 ? '1 import' : `${item.distance} imports`
+    return item.former ? `Former import · ${imports}` : `Imports only · ${imports}`
   }
   return 'Edited · contains the change'
 }
