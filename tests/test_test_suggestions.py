@@ -380,3 +380,28 @@ def test_a_removed_file_does_not_repeat_unrelated_parse_errors(comparison):
     report = git_analyzer.analyze_change(repository, base, target)
 
     assert [(error["source"], error["path"]) for error in report["analysis_errors"]] == [("target", "broken.py")]
+
+
+@pytest.mark.parametrize("old_name, new_name, change_type", [
+    (b"caf\xe9.py", "café.py".encode(), "added"),
+    ("café.py".encode(), b"caf\xe9.py", "deleted"),
+])
+def test_a_rename_between_utf8_and_other_names_is_an_addition_or_deletion(comparison, old_name, new_name, change_type):
+    repository, commit = comparison
+    commit({"readme.txt": "fixture"})
+
+    def git(*arguments, data=None):
+        return subprocess.run(["git", "-C", str(repository), *arguments], input=data,
+                              check=True, capture_output=True).stdout.strip()
+
+    def snapshot(name, number, *parents):
+        source = f"def work():\n    a = 1\n    b = 2\n    c = 3\n    return {number}\n".encode()
+        blob = git("hash-object", "-w", "--stdin", data=source)
+        tree = git("mktree", "-z", data=b"100644 blob " + blob + b"\t" + name + b"\0").decode()
+        return git("commit-tree", tree, *parents, "-m", "fixture").decode()
+
+    base = snapshot(old_name, 1)
+    report = git_analyzer.analyze_change(repository, base, snapshot(new_name, 2, "-p", base))
+
+    json.dumps(report, ensure_ascii=False).encode("utf-8")
+    assert [(symbol["id"], symbol["change_type"]) for symbol in report["changed_symbols"]] == [("café.py::work", change_type)]

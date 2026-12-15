@@ -46,3 +46,5 @@ Milestones, each with its check:
 5. Reproduced review findings that do not affect the map's results: "Analyze again with import root" uses the form's current link instead of the report's; an empty two-commit form says only "Analysis failed"; an expired server token or a secondary GitHub rate limit is reported as "public repositories only".
 6. Review findings not reproduced yet: later Git reads have no OpenSSL retry when Windows Schannel fails; counting changed files may download large non-Python files; the link-limit note mentions only import-only files.
 7. Deleting or moving an empty Python file is not detected, because Git lists no changed lines for it. Suggesting every importer of a deleted empty `__init__.py` would add noise, so decide what to report first.
+8. When a changed file stops parsing, the report lists it under files not analyzed but does not suggest the tests that import it. Suggest them with their own label, not as a former import.
+9. Working-tree comparisons skip a file name that is not valid UTF-8 without a message; commit comparisons list it under files not analyzed.

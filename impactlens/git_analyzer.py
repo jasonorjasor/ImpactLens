@@ -99,13 +99,17 @@ def python_file_changes(repository, base_commit, target_commit=None):
         parts = line.split("\t")
         status = parts[0]
         if status.startswith("R") and len(parts) >= 3:
-            renamed[parts[2]] = parts[1]
+            if _is_utf8(parts[1]) and _is_utf8(parts[2]):
+                renamed[parts[2]] = parts[1]
+            else:
+                deleted.add(parts[1])
+                added.add(parts[2])
         elif status == "D" and len(parts) >= 2:
             deleted.add(parts[1])
         elif status == "A" and len(parts) >= 2:
             added.add(parts[1])
 
-    return deleted, renamed, added
+    return set(filter(_is_utf8, deleted)), renamed, set(filter(_is_utf8, added))
 
 
 def detect_untracked_renames(repository, base_commit, deleted, untracked):
