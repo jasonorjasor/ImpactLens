@@ -1,4 +1,7 @@
+import json
 import subprocess
+
+import pytest
 
 from impactlens import git_analyzer
 from impactlens.analyzer import analyze_sources
@@ -281,7 +284,8 @@ def test_a_file_that_stops_parsing_is_not_treated_as_deleted(comparison):
     report = git_analyzer.analyze_change(repository, base, target)
 
     assert [error["path"] for error in report["analysis_errors"]] == ["constants.py"]
-    assert all(link["source"] != "base" for item in report["test_suggestions"] for link in item["links"])
+    # The map draws links, so a suggestion without one would appear only in the list.
+    assert report["test_suggestions"] == []
 
 
 def test_changing_a_constant_does_not_analyze_the_older_version(comparison):
@@ -324,3 +328,55 @@ def test_a_test_importing_a_moved_file_by_its_old_name_is_suggested(comparison):
     report = git_analyzer.analyze_change(repository, base, target)
 
     assert [(item["path"], item["source"]) for item in report["test_suggestions"]] == [("test_constants.py", "base")]
+
+
+@pytest.mark.parametrize("setting", [("diff.noprefix", "true"), ("diff.mnemonicPrefix", "true"), ("color.diff", "always")])
+def test_personal_git_diff_settings_do_not_hide_changes(comparison, setting):
+    repository, commit = comparison
+    base = commit({"service.py": "def work():\n    return 1\n"})
+    target = commit({"service.py": "def work():\n    return 2\n"})
+    subprocess.run(["git", "-C", str(repository), "config", *setting], check=True)
+
+    committed = git_analyzer.analyze_change(repository, base, target)
+    (repository / "service.py").write_text("def work():\n    return 3\n", encoding="utf-8")
+    working_tree = git_analyzer.analyze_working_tree(repository)
+
+    for report in (committed, working_tree):
+        assert [symbol["id"] for symbol in report["changed_symbols"]] == ["service.py::work"]
+
+
+def test_a_file_name_that_is_not_utf8_is_reported_instead_of_failing(comparison):
+    repository, commit = comparison
+    commit({"readme.txt": "fixture"})
+
+    def git(*arguments, data=None):
+        return subprocess.run(["git", "-C", str(repository), *arguments], input=data,
+                              check=True, capture_output=True).stdout.strip()
+
+    def snapshot(number, *parents):
+        source = f"def work():\n    return {number}\n".encode()
+        blob = git("hash-object", "-w", "--stdin", data=source)
+        entries = b"100644 blob " + blob + b"\tcaf\xe9.py\0" + b"100644 blob " + blob + b"\tplain.py\0"
+        tree = git("mktree", "-z", data=entries).decode()
+        return git("commit-tree", tree, *parents, "-m", "fixture").decode()
+
+    base = snapshot(1)
+    target = snapshot(2, "-p", base)
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    json.dumps(report, ensure_ascii=False).encode("utf-8")
+    assert [symbol["id"] for symbol in report["changed_symbols"]] == ["plain.py::work"]
+    assert report["analysis_errors"] == [
+        {"source": "target", "path": "caf\\xe9.py", "error": "The file name is not valid UTF-8."}]
+
+
+def test_a_removed_file_does_not_repeat_unrelated_parse_errors(comparison):
+    repository, commit = comparison
+    base = commit({"constants.py": "LIMIT = 1\n", "broken.py": "x = (\n", "test_constants.py": CONSTANTS_TEST})
+    (repository / "constants.py").unlink()
+    target = commit({})
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert [(error["source"], error["path"]) for error in report["analysis_errors"]] == [("target", "broken.py")]
