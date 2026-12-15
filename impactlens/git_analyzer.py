@@ -48,9 +48,11 @@ class AnalysisGitError(RuntimeError):
 
 def run_git(repository, *arguments, binary=False, input_data=None):
     operation = arguments[0] if arguments else "unknown"
+    # Otherwise these commands escape non-English file names in their output.
+    options = ["-c", "core.quotePath=false"] if operation in {"diff", "ls-files"} else []
     try:
         result = run_git_command(
-            ["git", "-C", str(repository), *arguments],
+            ["git", "-C", str(repository), *options, *arguments],
             input_data=input_data,
             timeout=command_timeout(GIT_TIMEOUT_SECONDS),
         )
@@ -97,13 +99,17 @@ def python_file_changes(repository, base_commit, target_commit=None):
         parts = line.split("\t")
         status = parts[0]
         if status.startswith("R") and len(parts) >= 3:
-            renamed[parts[2]] = parts[1]
+            if _is_utf8(parts[1]) and _is_utf8(parts[2]):
+                renamed[parts[2]] = parts[1]
+            else:
+                deleted.add(parts[1])
+                added.add(parts[2])
         elif status == "D" and len(parts) >= 2:
             deleted.add(parts[1])
         elif status == "A" and len(parts) >= 2:
             added.add(parts[1])
 
-    return deleted, renamed, added
+    return set(filter(_is_utf8, deleted)), renamed, set(filter(_is_utf8, added))
 
 
 def detect_untracked_renames(repository, base_commit, deleted, untracked):
@@ -139,8 +145,18 @@ def detect_untracked_renames(repository, base_commit, deleted, untracked):
     return renames
 
 
+def _is_utf8(path):
+    try:
+        path.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def changed_python_line_ranges(repository, base_commit, target_commit=None):
-    arguments = ["diff", "--unified=0", "--no-renames", base_commit]
+    # Fixed prefixes and no color, so personal Git settings cannot change the format parsed below.
+    arguments = ["diff", "--unified=0", "--no-renames", "--no-color", "--no-ext-diff",
+                 "--src-prefix=a/", "--dst-prefix=b/", base_commit]
     if target_commit is not None:
         arguments.append(target_commit)
     arguments.extend(["--", "*.py"])
@@ -153,14 +169,15 @@ def changed_python_line_ranges(repository, base_commit, target_commit=None):
 
     for line in diff.splitlines():
         check_deadline()
+        # Git ends a header path with a tab when the path contains a space.
         if line.startswith("diff --git "):
             current_path = None
             old_line = None
             new_line = None
         elif old_line is None and line.startswith("--- a/"):
-            current_path = line[6:]
+            current_path = line[6:].removesuffix("\t")
         elif old_line is None and line.startswith("+++ b/"):
-            current_path = line[6:]
+            current_path = line[6:].removesuffix("\t")
         elif line.startswith("@@"):
             match = pattern.match(line)
             if match:
@@ -194,7 +211,8 @@ def changed_python_line_ranges(repository, base_commit, target_commit=None):
                     {"added_lines": set(), "removed_lines": set()},
                 )["added_lines"].update(range(1, line_count + 1))
 
-    return {path: ranges for path, ranges in changed.items() if path}
+    # analyze_commit reports file names that are not UTF-8; they cannot appear in a JSON report.
+    return {path: ranges for path, ranges in changed.items() if path and _is_utf8(path)}
 
 
 def changed_python_lines(repository, base_commit, target_commit=None):
@@ -324,6 +342,7 @@ def analyze_commit(repository, commit=None, *, import_root=None):
 
     listing = run_git(repository, "ls-tree", "-r", "-z", commit, "--", binary=True)
     entries = []
+    name_errors = []
     for record in listing.split(b"\0"):
         check_deadline()
         if not record:
@@ -331,10 +350,16 @@ def analyze_commit(repository, commit=None, *, import_root=None):
         metadata, raw_path = record.split(b"\t", 1)
         _, kind, object_id = metadata.split(b" ")
         if kind == b"blob" and raw_path.endswith(b".py"):
-            entries.append((raw_path.decode("utf-8", errors="surrogateescape"), object_id))
+            try:
+                entries.append((raw_path.decode("utf-8"), object_id))
+            except UnicodeDecodeError:
+                name_errors.append({"path": raw_path.decode("utf-8", errors="backslashreplace"),
+                                    "error": "The file name is not valid UTF-8."})
 
     if not entries:
-        return analyze_sources({})
+        report = analyze_sources({})
+        report["errors"] = name_errors
+        return report
 
     output = run_git(
         repository,
@@ -363,7 +388,9 @@ def analyze_commit(repository, commit=None, *, import_root=None):
 
     if offset != len(output):
         raise ValueError("Git returned extra blob data")
-    return analyze_sources(sources, import_root=import_root)
+    report = analyze_sources(sources, import_root=import_root)
+    report["errors"] = name_errors + report["errors"]
+    return report
 
 
 def summarize_impact(report, changed_ids, affected_symbols):
@@ -483,8 +510,7 @@ def suggest_test_files(report, call_graph, changed_ids, changed_paths, source):
     return list(suggestions.values())
 
 
-def test_links(report, call_graph, changed_ids, changed_paths, source, *,
-               import_paths=None, include_edited=True):
+def test_links(report, call_graph, changed_ids, changed_paths, source, *, include_edited=True):
     """Every connection from a changed function or file to a test file, for the map's evidence.
 
     A call link names the nearest test function in that file and the call chain from the changed
@@ -511,7 +537,7 @@ def test_links(report, call_graph, changed_ids, changed_paths, source, *,
 
     known_paths = {file["path"] for file in report["files"]}
     import_graph = build_import_graph(report["files"])
-    for changed_path in sorted((changed_paths if import_paths is None else import_paths) & known_paths):
+    for changed_path in sorted(changed_paths & known_paths):
         for path, chain in sorted(import_dependents({changed_path}, import_graph).items()):
             if path in test_files:
                 links.setdefault(path, []).append({"kind": "import", "changed": changed_path,
@@ -575,7 +601,10 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
         raise ImportRootError(f"Import root {import_root!r} was not found in either version being compared.")
     changed = changed_symbols(repository, resolved_base, resolved_target)
     reports = {"target": analyze_commit(repository, resolved_target, import_root=import_root)}
-    if any(symbol.get("change_type") == "deleted" for symbol in changed):
+    changed_paths = set(changed_python_line_ranges(repository, resolved_base, resolved_target))
+    deleted, renamed, _ = python_file_changes(repository, resolved_base, resolved_target)
+    removed_paths = changed_paths & (deleted | set(renamed.values()))
+    if removed_paths or any(symbol.get("change_type") == "deleted" for symbol in changed):
         reports["base"] = analyze_commit(repository, resolved_base, import_root=import_root)
     graphs = {
         source: build_reverse_graph([
@@ -618,29 +647,29 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
                 if identifier not in affected[source]:
                     affected[source].append(identifier)
 
-    changed_paths = set(changed_python_line_ranges(repository, resolved_base, resolved_target))
     test_suggestions = suggest_test_files(
         reports["target"], graphs["target"], changed_ids["target"], changed_paths, "target")
     if "base" in reports:
         # Only files in the version under review can be run; deleted tests stay in historical_impact.
+        # Use the same paths as the links below, so every suggestion also appears on the map.
         listed = {item["path"] for item in test_suggestions}
         present = {file["path"] for file in reports["target"]["files"]}
         test_suggestions += [
             item for item in suggest_test_files(
-                reports["base"], graphs["base"], changed_ids["base"], changed_paths, "base")
+                reports["base"], graphs["base"], changed_ids["base"], removed_paths, "base")
             if item["path"] not in listed and item["path"] in present
         ]
 
     links = [test_links(reports["target"], graphs["target"], changed_ids["target"], changed_paths, "target")]
     if "base" in reports:
         # Former connections to deleted functions. Import links only for files that no longer exist.
-        present = {file["path"] for file in reports["target"]["files"]}
-        links.append(test_links(reports["base"], graphs["base"], changed_ids["base"], changed_paths, "base",
-                                import_paths=changed_paths - present, include_edited=False))
+        links.append(test_links(reports["base"], graphs["base"], changed_ids["base"], removed_paths, "base",
+                                include_edited=False))
     links_limit = _attach_links(test_suggestions, links)
     chains = [{"source": link["source"], "symbols": link["chain"]}
               for item in test_suggestions for link in item["links"] if link["kind"] == "call"]
 
+    target_errors = {error["path"] for error in reports["target"]["errors"]}
     locations, sites = source_evidence(reports, evidence_paths, changed, chains)
     return {
         "schema_version": 3,
@@ -665,10 +694,13 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
             {"source": source, **error}
             for source, report in reports.items()
             for error in report["errors"]
+            if source == "target" or changed_ids["base"] or error["path"] not in target_errors
         ],
         "analysis_warnings": [
             {"source": source, **warning}
             for source, report in reports.items()
+            # Older-version framework warnings matter only when deleted functions are traced there.
+            if source == "target" or changed_ids["base"]
             for warning in report.get("warnings", [])
         ],
     }

@@ -178,3 +178,18 @@ test('the suggested command quotes test paths that contain spaces', async () => 
   assert.match(html, /python -m pytest -- &#x27;\.\/tests\/api tests\/test login\.py&#x27;/)
   assert.doesNotMatch(html, /python -m pytest tests\/api tests/)
 })
+
+test('a whole-file selection shows a current call before a shorter call to deleted code', () => {
+  const current = call('app/auth.py::verify', ['app/auth.py::verify', 'app/views.py::login', 'tests/test_login.py::test_login'])
+  const former = call('app/auth.py::old', ['app/auth.py::old', 'tests/test_login.py::test_login'], 'base')
+  const report = makeReport({ test_suggestions: [
+    { path: 'tests/test_login.py', reason: 'call', distance: 2, source: 'target', links: [former, current] }] })
+  const [file] = changeTargets(report)
+
+  const [item] = rankedTests(report, file)
+  assert.equal(item.former, false)
+  assert.equal(connectionLabel(item), 'Traced call · 2 call steps')
+
+  const old = file.functions.find((item) => item.changeType === 'deleted')
+  assert.equal(connectionLabel(rankedTests(report, old)[0]), 'Former call · 1 call step')
+})

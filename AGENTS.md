@@ -43,3 +43,8 @@ Milestones, each with its check:
 2. Improve ranking inside the import group, where ties are common (Starlette, SQLModel). Constructor calls (`Cls(...)` to `Cls.__init__`) and methods on simple local instances would move more tests into the traced group. Design on development data; score on a newly frozen set.
 3. Detect functions that moved between files (same body, new path) so refactors do not show as deletions plus additions. The test map only hints at a move by name (ImpactLens #1).
 4. Accept a pull request link in the CLI, and let the GitHub Action link to the web map (milestone 4).
+5. Reproduced review findings that do not affect the map's results: "Analyze again with import root" uses the form's current link instead of the report's; an empty two-commit form says only "Analysis failed"; an expired server token or a secondary GitHub rate limit is reported as "public repositories only".
+6. Review findings not reproduced yet: later Git reads have no OpenSSL retry when Windows Schannel fails; counting changed files may download large non-Python files; the link-limit note mentions only import-only files.
+7. Deleting or moving an empty Python file is not detected, because Git lists no changed lines for it. Suggesting every importer of a deleted empty `__init__.py` would add noise, so decide what to report first.
+8. When a changed file stops parsing, the report lists it under files not analyzed but does not suggest the tests that import it. Suggest them with their own label, not as a former import.
+9. Working-tree comparisons skip a file name that is not valid UTF-8 without a message; commit comparisons list it under files not analyzed.

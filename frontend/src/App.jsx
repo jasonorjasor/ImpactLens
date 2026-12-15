@@ -252,6 +252,22 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
   const displayPaths = [...report.evidence_paths].sort(
     (left, right) => Number(right.source === 'base') - Number(left.source === 'base'),
   )
+  const testFiles = (
+    <Section
+      title="Test files to run"
+      description="Ranked: edited tests, then tests reached through calls, then files that only import the changed code."
+      items={report.test_suggestions || []}
+      collapseAfter={5}
+      moreLabel="test files"
+      emptyText="No test files found."
+      renderItem={(item) => (
+        <>
+          <code>{item.path}</code>
+          <span className="detail">{describeSuggestion(item)}</span>
+        </>
+      )}
+    />
+  )
   return (
     <div className="report">
       {report.pull_request ? <PullRequestSummary pull={report.pull_request} importRoot={report.import_root} /> : (
@@ -318,6 +334,7 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
       </div>}
       {view === 'tests' && (hasChanges || report.changed_python_files?.length > 0) && <TestMap report={report} />}
       {hasChanges && view === 'map' && <ImpactMap key={mapFocus?.requestId || 0} report={report} initialFocus={mapFocus} />}
+      {!hasChanges && report.changed_python_files?.length > 0 && view === 'report' && testFiles}
       {hasChanges && view === 'report' && (
         <>
           <ReviewBrief report={report} onExplore={explore} />
@@ -349,20 +366,7 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
               )}
             />
           </div>
-          <Section
-            title="Test files to run"
-            description="Ranked: edited tests, then tests reached through calls, then files that only import the changed code."
-            items={report.test_suggestions || []}
-            collapseAfter={5}
-            moreLabel="test files"
-            emptyText="No test files found."
-            renderItem={(item) => (
-              <>
-                <code>{item.path}</code>
-                <span className="detail">{describeSuggestion(item)}</span>
-              </>
-            )}
-          />
+          {testFiles}
           <h3 className="group-heading">Possible effects in the newer version</h3>
           <ImpactSummary report={report} evidencePaths={report.evidence_paths}
             changedIds={targetChangedIds} />
