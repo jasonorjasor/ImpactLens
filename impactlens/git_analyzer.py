@@ -48,9 +48,11 @@ class AnalysisGitError(RuntimeError):
 
 def run_git(repository, *arguments, binary=False, input_data=None):
     operation = arguments[0] if arguments else "unknown"
+    # Otherwise these commands escape non-English file names in their output.
+    options = ["-c", "core.quotePath=false"] if operation in {"diff", "ls-files"} else []
     try:
         result = run_git_command(
-            ["git", "-C", str(repository), *arguments],
+            ["git", "-C", str(repository), *options, *arguments],
             input_data=input_data,
             timeout=command_timeout(GIT_TIMEOUT_SECONDS),
         )
@@ -153,14 +155,15 @@ def changed_python_line_ranges(repository, base_commit, target_commit=None):
 
     for line in diff.splitlines():
         check_deadline()
+        # Git ends a header path with a tab when the path contains a space.
         if line.startswith("diff --git "):
             current_path = None
             old_line = None
             new_line = None
         elif old_line is None and line.startswith("--- a/"):
-            current_path = line[6:]
+            current_path = line[6:].removesuffix("\t")
         elif old_line is None and line.startswith("+++ b/"):
-            current_path = line[6:]
+            current_path = line[6:].removesuffix("\t")
         elif line.startswith("@@"):
             match = pattern.match(line)
             if match:
@@ -575,7 +578,10 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
         raise ImportRootError(f"Import root {import_root!r} was not found in either version being compared.")
     changed = changed_symbols(repository, resolved_base, resolved_target)
     reports = {"target": analyze_commit(repository, resolved_target, import_root=import_root)}
-    if any(symbol.get("change_type") == "deleted" for symbol in changed):
+    changed_paths = set(changed_python_line_ranges(repository, resolved_base, resolved_target))
+    deleted, renamed, _ = python_file_changes(repository, resolved_base, resolved_target)
+    removed_paths = changed_paths & (deleted | set(renamed.values()))
+    if removed_paths or any(symbol.get("change_type") == "deleted" for symbol in changed):
         reports["base"] = analyze_commit(repository, resolved_base, import_root=import_root)
     graphs = {
         source: build_reverse_graph([
@@ -618,7 +624,6 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
                 if identifier not in affected[source]:
                     affected[source].append(identifier)
 
-    changed_paths = set(changed_python_line_ranges(repository, resolved_base, resolved_target))
     test_suggestions = suggest_test_files(
         reports["target"], graphs["target"], changed_ids["target"], changed_paths, "target")
     if "base" in reports:
@@ -634,9 +639,8 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
     links = [test_links(reports["target"], graphs["target"], changed_ids["target"], changed_paths, "target")]
     if "base" in reports:
         # Former connections to deleted functions. Import links only for files that no longer exist.
-        present = {file["path"] for file in reports["target"]["files"]}
         links.append(test_links(reports["base"], graphs["base"], changed_ids["base"], changed_paths, "base",
-                                import_paths=changed_paths - present, include_edited=False))
+                                import_paths=removed_paths, include_edited=False))
     links_limit = _attach_links(test_suggestions, links)
     chains = [{"source": link["source"], "symbols": link["chain"]}
               for item in test_suggestions for link in item["links"] if link["kind"] == "call"]
@@ -669,6 +673,8 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
         "analysis_warnings": [
             {"source": source, **warning}
             for source, report in reports.items()
+            # Older-version framework warnings matter only when deleted functions are traced there.
+            if source == "target" or changed_ids["base"]
             for warning in report.get("warnings", [])
         ],
     }

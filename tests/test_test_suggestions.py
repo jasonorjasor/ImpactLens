@@ -248,3 +248,79 @@ def test_import_links_to_a_deleted_file_come_from_the_older_version(comparison):
 
     assert links["tests/test_legacy.py"] == [{"kind": "import", "changed": "pkg/legacy.py", "distance": 1,
                                              "source": "base", "chain": ["pkg/legacy.py", "tests/test_legacy.py"]}]
+
+
+CONSTANTS_TEST = "from constants import LIMIT\n\ndef test_limit():\n    assert LIMIT\n"
+
+
+def test_deleting_a_file_without_functions_still_suggests_its_importers(comparison):
+    repository, commit = comparison
+    base = commit({"constants.py": "LIMIT = 1\n", "test_constants.py": CONSTANTS_TEST})
+    (repository / "constants.py").unlink()
+    target = commit({})
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert report["changed_symbols"] == []
+    (suggestion,) = report["test_suggestions"]
+    assert (suggestion["path"], suggestion["reason"], suggestion["source"]) == ("test_constants.py", "import", "base")
+    assert suggestion["links"] == [{
+        "kind": "import", "changed": "constants.py", "distance": 1, "source": "base",
+        "chain": ["constants.py", "test_constants.py"],
+    }]
+
+
+def test_a_file_that_stops_parsing_is_not_treated_as_deleted(comparison):
+    repository, commit = comparison
+    base = commit({
+        "constants.py": "LIMIT = 1\n", "test_constants.py": CONSTANTS_TEST,
+        "service.py": "def keep():\n    return 1\n\ndef old():\n    return 2\n",
+    })
+    target = commit({"constants.py": "LIMIT = (\n", "service.py": "def keep():\n    return 1\n"})
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert [error["path"] for error in report["analysis_errors"]] == ["constants.py"]
+    assert all(link["source"] != "base" for item in report["test_suggestions"] for link in item["links"])
+
+
+def test_changing_a_constant_does_not_analyze_the_older_version(comparison):
+    repository, commit = comparison
+    base = commit({"constants.py": "LIMIT = 1\n", "test_constants.py": CONSTANTS_TEST})
+    target = commit({"constants.py": "LIMIT = 2\n"})
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert [(item["path"], item["source"]) for item in report["test_suggestions"]] == [("test_constants.py", "target")]
+
+
+def test_changes_in_paths_with_spaces_are_analyzed(comparison):
+    repository, commit = comparison
+    base = commit({"my scripts/run.py": "def work():\n    return 1\n", "plain.py": "def other():\n    return 1\n"})
+    target = commit({"my scripts/run.py": "def work():\n    return 2\n", "plain.py": "def other():\n    return 2\n"})
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert [symbol["id"] for symbol in report["changed_symbols"]] == ["my scripts/run.py::work", "plain.py::other"]
+    assert report["changed_python_files"] == ["my scripts/run.py", "plain.py"]
+
+
+def test_changes_in_non_english_file_names_are_analyzed(comparison):
+    repository, commit = comparison
+    base = commit({"café.py": "def work():\n    return 1\n"})
+    target = commit({"café.py": "def work():\n    return 2\n"})
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert [symbol["id"] for symbol in report["changed_symbols"]] == ["café.py::work"]
+
+
+def test_a_test_importing_a_moved_file_by_its_old_name_is_suggested(comparison):
+    repository, commit = comparison
+    base = commit({"constants.py": "LIMIT = 1\nOTHER = 2\n", "test_constants.py": CONSTANTS_TEST})
+    (repository / "constants.py").unlink()
+    target = commit({"settings.py": "LIMIT = 1\nOTHER = 2\n"})
+
+    report = git_analyzer.analyze_change(repository, base, target)
+
+    assert [(item["path"], item["source"]) for item in report["test_suggestions"]] == [("test_constants.py", "base")]

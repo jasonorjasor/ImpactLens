@@ -184,7 +184,7 @@ function ImportEvidenceFormer({ report, item }) {
   const { imported } = item
   const commit = report.resolved_commits?.[imported.source]
   return <>
-    <p className="former-note"><strong>Former import.</strong> This {report.pull_request ? 'pull request' : 'change'} deletes <code>{imported.changed}</code>. Before the change, <strong>{item.path}</strong> loaded it {imported.distance > 1 ? `through ${imported.distance} imports` : 'directly'}. If the test still imports it, the test file may now fail to load; check it.</p>
+    <p className="former-note"><strong>Former import.</strong> This {report.pull_request ? 'pull request' : 'change'} deletes or moves <code>{imported.changed}</code>. Before the change, <strong>{item.path}</strong> loaded it {imported.distance > 1 ? `through ${imported.distance} imports` : 'directly'}. If the test still imports it, the test file may now fail to load; check it.</p>
     <p className="evidence-commit">Source: {versionName(report, imported.source)}{commit && <> · commit <CommitLink report={report} commit={commit} /></>}</p>
     <ImportChain report={report} chain={imported.chain} source={imported.source} />
   </>

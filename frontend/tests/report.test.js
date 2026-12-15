@@ -208,3 +208,17 @@ test('lists ranked test files with the reason for each', async () => {
   assert.match(html, /imports the changed code through/)
   assert.ok(html.indexOf('tests/test_direct.py') < html.indexOf('tests/test_module.py'))
 })
+
+test('the report lists test files when only module-level code changed', async () => {
+  const html = await render(makeReport({
+    changed_python_files: ['settings.py'],
+    test_suggestions: [{ path: 'tests/test_settings.py', reason: 'import', distance: 1, via: ['settings.py', 'tests/test_settings.py'], source: 'target' }],
+  }))
+  assert.match(html, /No changed Python functions or methods detected/)
+  assert.match(html, /Test files to run/)
+  assert.match(html, /tests\/test_settings\.py/)
+  assert.doesNotMatch(html, /Start your review/)
+
+  const documentation = await render(makeReport())
+  assert.doesNotMatch(documentation, /Test files to run/)
+})

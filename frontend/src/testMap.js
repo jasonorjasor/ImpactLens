@@ -47,9 +47,11 @@ function linksFor(selection, suggestion) {
   })
 }
 
+/** The nearest current link, or the nearest former one when no current link exists. */
 function best(links) {
-  return links.reduce((found, link) => (!found || link.distance < found.distance
-    || (link.distance === found.distance && found.source === 'base' && link.source === 'target') ? link : found), null)
+  const current = links.filter((link) => link.source !== 'base')
+  return (current.length ? current : links)
+    .reduce((found, link) => (!found || link.distance < found.distance ? link : found), null)
 }
 
 /** Test files connected to the selected change, ranked like milestone 2: edited test files, then
