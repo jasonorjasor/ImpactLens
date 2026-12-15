@@ -34,10 +34,12 @@ Milestones, each with its check:
 ## Known environment notes
 
 - Source is parsed with the running interpreter's grammar. Python 3.14 accepts `except A, B:` and older versions do not, so `template-compose-2392` reports a parse error (and fails its required check) below 3.14. Compare benchmark results on the same Python version.
+- Pull request links need api.github.com. Some sandboxes cannot reach it; replay captured responses by pointing `impactlens.github_pr.API_ROOT` at a local server, and say so when reporting results.
 - `tests/test_git_process.py` checks that stopped processes no longer exist. Where PID 1 does not reap orphans (some sandboxes), they remain as zombies and two tests fail. The Docker image uses `tini`, so CI is unaffected.
 
 ## Next steps
 
-1. Milestone 3: paste a GitHub PR link and see the map with two rings, traced paths with code evidence inside and import-only test files outside.
+1. Milestone 3 check: ask someone new to ImpactLens to open a real pull request's map and answer "Which test file would I run first, and what evidence led me there?" Record what they say and where they hesitate before changing the map again.
 2. Improve ranking inside the import group, where ties are common (Starlette, SQLModel). Constructor calls (`Cls(...)` to `Cls.__init__`) and methods on simple local instances would move more tests into the traced group. Design on development data; score on a newly frozen set.
-3. Detect functions that moved between files (same body, new path) so refactors do not show as deletions plus additions.
+3. Detect functions that moved between files (same body, new path) so refactors do not show as deletions plus additions. The test map only hints at a move by name (ImpactLens #1).
+4. Accept a pull request link in the CLI, and let the GitHub Action link to the web map (milestone 4).
