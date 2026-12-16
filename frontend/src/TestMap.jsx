@@ -1,22 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import MapCanvas from './MapCanvas.jsx'
+import { overviewScene, ringScene, sceneToSvg, STEP_LIMIT, stepsScene } from './mapScene.js'
 import { TestCommand } from './ReviewBrief.jsx'
 import { CallStep, SourceLocation } from './SourceEvidence.jsx'
 import { connectionEvidence, symbolLabel } from './impactGraph.js'
 import { shortCommit } from './pullRequest.js'
 import {
-  changeTargets, connectionLabel, defaultSelection, fileName, folderName, rankedTests, ringLayout, ringSlots, runFirstReason,
-  selectionLabel, shortLabel,
+  changeTargets, connectionLabel, defaultSelection, folderName, rankedTests, runFirstReason, selectionLabel, shortLabel,
+  WHOLE_CHANGE,
 } from './testMap.js'
-
-const DESIGN_WIDTH = 1000
-const HEIGHT = 470
-const CENTER = { width: 240, height: 58 }
-const NODE = { width: 210, height: 50 }
-
-function BreakableName({ text }) {
-  const parts = text.split(/(?<=[_.])/)
-  return parts.map((part, index) => <span key={index}>{part}{index < parts.length - 1 && <wbr />}</span>)
-}
 
 function versionName(report, source) {
   if (report.pull_request) return source === 'base' ? 'merge base, before this pull request' : 'pull request head'
@@ -43,7 +35,7 @@ function TargetButton({ item, count, selected, onSelect }) {
   )
 }
 
-function TargetPicker({ targets, selection, counts, onSelect }) {
+function TargetPicker({ targets, whole, selection, counts, onSelect }) {
   const [filter, setFilter] = useState('')
   const list = useRef(null)
   const total = targets.reduce((sum, target) => sum + target.functions.length, 0)
@@ -59,6 +51,10 @@ function TargetPicker({ targets, selection, counts, onSelect }) {
     <section className="target-picker" aria-label="Changed code">
       <h3>Changed code</h3>
       <p className="target-summary"><span>{targets.length} {targets.length === 1 ? 'file' : 'files'}, {total} {total === 1 ? 'function' : 'functions'}</span><span aria-hidden="true">Tests</span></p>
+      {targets.length > 1 && <button type="button" className="target-button is-whole" aria-pressed={selection.key === whole.key} onClick={() => onSelect(whole)}>
+        <span className="target-name">{whole.title}</span>
+        <span className="target-count"><span aria-hidden="true">{counts.get(whole.key)}</span><span className="visually-hidden">{`${counts.get(whole.key)} test files`}</span></span>
+      </button>}
       {total > 8 && <>
         <label htmlFor="target-filter" className="visually-hidden">Filter changed code</label>
         <input id="target-filter" type="search" placeholder="Filter files and functions" value={filter}
@@ -81,72 +77,61 @@ function TargetPicker({ targets, selection, counts, onSelect }) {
   )
 }
 
-function useWidth() {
-  const element = useRef(null)
-  const [width, setWidth] = useState(DESIGN_WIDTH)
-  useEffect(() => {
-    if (!element.current || typeof ResizeObserver === 'undefined') return undefined
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)))
-    observer.observe(element.current)
-    return () => observer.disconnect()
-  }, [])
-  return [element, width]
+function saveImage(scene, title) {
+  const svg = new Blob([sceneToSvg(scene, title)], { type: 'image/svg+xml' })
+  const name = `impactlens-${title}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80)
+  function download(blob, extension) {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = `${name}.${extension}`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+  const image = new Image()
+  const source = URL.createObjectURL(svg)
+  image.onload = () => {
+    // Browsers limit canvas size, so a very large map is saved at a lower resolution.
+    const scale = Math.min(2, 8000 / Math.max(image.width, image.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(image.width * scale)
+    canvas.height = Math.round(image.height * scale)
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+    URL.revokeObjectURL(source)
+    canvas.toBlob((blob) => (blob ? download(blob, 'png') : download(svg, 'svg')))
+  }
+  image.onerror = () => { URL.revokeObjectURL(source); download(svg, 'svg') }
+  image.src = source
 }
 
-function edgePoint(from, to, box) {
-  const dx = to.x - from.x
-  const dy = to.y - from.y
-  if (!dx && !dy) return from
-  const scale = Math.min(Math.abs((box.width / 2) / (dx || 1e-9)), Math.abs((box.height / 2) / (dy || 1e-9)))
-  return { x: from.x + dx * Math.min(1, scale), y: from.y + dy * Math.min(1, scale) }
-}
-
-function RingMap({ selection, layout, items, selected, onSelect, onShowAll }) {
-  const [container, width] = useWidth()
-  const scale = Math.min(1, width / DESIGN_WIDTH)
-  const center = { x: width / 2, y: HEIGHT / 2 }
-  const place = ([dx, dy]) => ({ x: center.x + dx * scale, y: center.y + dy })
-  const slots = ringSlots(layout.inner.length, layout.outer.length)
-  const nodes = [
-    ...layout.inner.map((item, index) => ({ item, ring: 'inner', ...place(slots.inner[index]) })),
-    ...layout.outer.map((item, index) => ({ item, ring: 'outer', ...place(slots.outer[index]) })),
-  ]
+/** What a clicked box is and the source lines that lead to it, without leaving the map. */
+function BoxCard({ report, selection, node, scene, onClose, onEvidence }) {
+  const incoming = node.kind === 'code' ? scene.edges.filter((edge) => edge.to === node.key) : []
+  const location = node.kind === 'code' && report.symbol_locations?.find((item) => item.source === node.source && item.id === node.symbol)
+  const calls = incoming.filter((edge) => edge.kind === 'call' && edge.callee)
   return (
-    <div className="ring-map" ref={container} style={{ height: HEIGHT }}>
-      <svg width={width} height={HEIGHT} aria-hidden="true" className="ring-lines">
-        <ellipse cx={center.x} cy={center.y} rx={430 * scale} ry={220} className="ring ring-outer" />
-        <ellipse cx={center.x} cy={center.y} rx={300 * scale} ry={140} className="ring ring-inner" />
-        {nodes.map(({ item, x, y }) => {
-          if (item.connection === 'self') return null
-          const start = edgePoint(center, { x, y }, CENTER)
-          const end = edgePoint({ x, y }, center, NODE)
-          return <line key={item.path} x1={start.x} y1={start.y} x2={end.x} y2={end.y}
-            className={`ring-edge is-${item.connection} ${item.former ? 'is-former' : ''} ${selected?.path === item.path ? 'is-selected' : ''}`} />
-        })}
-      </svg>
-      <div className="ring-center" style={{ left: center.x, top: center.y, width: CENTER.width * Math.max(scale, .8) }}>
-        <span>{selection.kind === 'file' ? 'Changed file' : changeTypeLabel(selection.changeType)}</span>
-        <code title={selection.kind === 'file' ? selection.path : selection.id}>{selectionLabel(selection.kind === 'file' ? { ...selection, path: selection.name } : selection)}</code>
-        <span className="ring-center-file">{selection.kind === 'file' ? folderName(selection.path) : selection.path}</span>
-      </div>
-      {nodes.map(({ item, ring, x, y }) => (
-        <button type="button" key={item.path}
-          className={`ring-node is-${ring} is-${item.connection} ${item.edited ? 'is-edited' : ''} ${item.rank === 1 ? 'is-first' : ''}`}
-          style={{ left: x, top: y, width: NODE.width * Math.max(scale, .78) }}
-          aria-pressed={selected?.path === item.path} title={item.path}
-          aria-label={`Rank ${item.rank}: ${item.path}, ${connectionLabel(item)}${item.edited ? ', edited in this change' : ''}`}
-          onClick={() => onSelect(item)}>
-          <span className="ring-rank">{item.rank}</span>
-          <code className={fileName(item.path).length > 20 ? 'is-long' : undefined}><BreakableName text={fileName(item.path)} /></code>
-          <span className="ring-kind">{shortLabel(item)}</span>
-        </button>
+    <section className="map-card" aria-label="Selected box">
+      <button type="button" className="map-card-close" onClick={onClose}>Close</button>
+      <h4><code>{node.name}</code></h4>
+      <p>{location
+        ? <SourceLocation report={report} source={node.source} path={location.path} start={location.line_start} end={location.line_end}>{location.path}:{location.line_start}</SourceLocation>
+        : node.kind === 'code' && node.symbol === node.title && !node.title.includes('::')
+          ? <SourceLocation report={report} source={node.source} path={node.title} start={1}>{node.title}</SourceLocation>
+          : node.title}</p>
+      {node.changed && <p>Changed in this {report.pull_request ? 'pull request' : 'comparison'}.</p>}
+      {node.route && <p>Handles <code>{node.route}</code></p>}
+      {node.source === 'base' && <p>From the older version, before the deletion.</p>}
+      {node.kind === 'test' && <>
+        <p>{connectionLabel(node.item)}{node.item.edited ? ', edited in this change' : ''}</p>
+        <button type="button" className="map-card-more" onClick={onEvidence}>Show the evidence below</button>
+      </>}
+      {calls.length > 0 && <ol>{calls.slice(0, 3).map((edge) => (
+        <CallStep key={edge.key} report={report} source={edge.source} step={connectionEvidence(report, edge.source, [edge.callee, edge.caller])[0]} />
+      ))}</ol>}
+      {calls.length > 3 && <p>{calls.length - 3} more connections lead to this box.</p>}
+      {incoming.filter((edge) => edge.kind === 'import').slice(0, 3).map((edge) => (
+        <p key={edge.key}>Loads <code>{edge.from === 'change' ? selection.path : scene.nodes.find((item) => item.key === edge.from).title}</code> {edge.from !== 'change' && edge.from.endsWith('conftest.py') ? 'through a pytest fixture' : 'through an import'}.</p>
       ))}
-      {layout.innerHidden > 0 && <button type="button" className="ring-more" style={{ left: center.x, top: center.y + 168 }}
-        onClick={onShowAll}>+{layout.innerHidden} more edited or traced</button>}
-      {layout.outerHidden > 0 && <button type="button" className="ring-more is-outer" style={{ left: center.x, top: center.y + 214 }}
-        onClick={onShowAll}>+{layout.outerHidden} more import-only</button>}
-      {!items.length && <p className="ring-empty" style={{ top: center.y + 48 }}>No connected test files</p>}
-    </div>
+    </section>
   )
 }
 
@@ -239,7 +224,7 @@ function RankedList({ items, selected, onSelect, shown }) {
             <button type="button" aria-pressed={selected?.path === item.path} onClick={() => onSelect(item)}>
               <span className="ring-rank">{item.rank}</span>
               <code>{item.path}</code>
-              <span className="ranked-kind">{shortLabel(item)}{!shown.has(item.path) ? ' · not drawn on the map' : ''}</span>
+              <span className="ranked-kind">{shortLabel(item)}{!shown.has(item.path) ? ' · not on this map' : ''}</span>
             </button>
           </li>
         ))}
@@ -249,9 +234,11 @@ function RankedList({ items, selected, onSelect, shown }) {
 }
 
 export default function TestMap({ report }) {
+  const changeName = report.pull_request ? 'pull request' : 'comparison'
+  const whole = useMemo(() => ({ ...WHOLE_CHANGE, title: `Whole ${changeName}`, label: `the whole ${changeName}` }), [changeName])
   const targets = useMemo(() => changeTargets(report), [report])
-  const counts = useMemo(() => new Map(targets.flatMap((target) => [target, ...target.functions])
-    .map((item) => [item.key, rankedTests(report, item).length])), [report, targets])
+  const counts = useMemo(() => new Map([whole, ...targets.flatMap((target) => [target, ...target.functions])]
+    .map((item) => [item.key, rankedTests(report, item).length])), [report, targets, whole])
   const ordered = useMemo(() => {
     const first = (target) => Math.min(...[target, ...target.functions].map((item) => rankedTests(report, item)[0]?.globalRank ?? Infinity))
     return [...targets].sort((left, right) => first(left) - first(right) || Number(left.isTest) - Number(right.isTest) || left.path.localeCompare(right.path))
@@ -260,22 +247,60 @@ export default function TestMap({ report }) {
   const items = useMemo(() => (selection ? rankedTests(report, selection) : []), [report, selection])
   const [selectedPath, setSelectedPath] = useState(null)
   const selected = items.find((item) => item.path === selectedPath) || items[0] || null
+  const [mode, setMode] = useState('tests')
+  const [expanded, setExpanded] = useState(false)
+  const [stepLimit, setStepLimit] = useState(STEP_LIMIT)
+  const [showImports, setShowImports] = useState(true)
+  const [tall, setTall] = useState(false)
+  const [cardKey, setCardKey] = useState(null)
   const evidence = useRef(null)
+  const scene = useMemo(() => {
+    if (!selection) return null
+    const visible = showImports ? items : items.filter((item) => item.group < 2)
+    if (selection.kind === 'all') return overviewScene(report, ordered, visible, { expanded })
+    return mode === 'steps' ? stepsScene(report, selection, visible, { limit: stepLimit }) : ringScene(selection, visible, { expanded })
+  }, [report, selection, ordered, items, mode, expanded, stepLimit, showImports])
   if (!selection) return null
-  const layout = ringLayout(items)
-  const shown = new Set([...layout.inner, ...layout.outer].map((item) => item.path))
+  const isWhole = selection.kind === 'all'
+  const isSteps = !isWhole && mode === 'steps'
+  const shown = new Set(scene.nodes.filter((node) => node.kind === 'test').map((node) => node.title))
+  const importCount = items.filter((item) => item.group === 2).length
   const overall = report.test_suggestions?.[0]
-  const reason = runFirstReason(items, selection, report.pull_request ? 'pull request' : 'comparison')
+  const reason = runFirstReason(items, selection, changeName)
+  const card = cardKey && scene.nodes.find((node) => node.key === cardKey)
 
-  function choose(target) { setSelection(target); setSelectedPath(null) }
+  function choose(target) {
+    setSelection(target)
+    setSelectedPath(null)
+    setCardKey(null)
+    setExpanded(false)
+    setStepLimit(STEP_LIMIT)
+  }
+  function changeMode(next) { setMode(next); setCardKey(null) }
+  function showEvidence() {
+    const section = evidence.current?.querySelector('.test-evidence')
+    section?.focus({ preventScroll: true })
+    section?.scrollIntoView({ block: 'nearest' })
+  }
   function inspect(item) {
     setSelectedPath(item.path)
+    setCardKey(null)
     requestAnimationFrame(() => evidence.current?.querySelector('.test-evidence')?.focus({ preventScroll: true }))
+  }
+  function openBox(node) {
+    if (node.kind === 'more') { setExpanded(true); return }
+    if (node.kind === 'target') { choose(node.target); return }
+    if (node.kind === 'test') setSelectedPath(node.item.path)
+    setCardKey(node.key)
+  }
+  function save() {
+    const pull = report.pull_request
+    saveImage(scene, [pull && `${pull.repository} #${pull.number}`, isWhole ? whole.title : selectionLabel(selection)].filter(Boolean).join(': '))
   }
 
   return (
-    <section className="test-map" aria-label="Test map">
-      <TargetPicker targets={ordered} selection={selection} counts={counts} onSelect={choose} />
+    <section className={`test-map ${tall ? 'is-wide' : ''}`} aria-label="Test map">
+      <TargetPicker targets={ordered} whole={whole} selection={selection} counts={counts} onSelect={choose} />
       <div className="test-map-main">
         <div className={`run-first ${items[0] ? '' : 'is-empty'}`} role="status">
           {items[0]
@@ -283,21 +308,37 @@ export default function TestMap({ report }) {
             : <p>{`No test file is connected to ${selectionLabel(selection)}. That does not mean it is untested.`}</p>}
           {reason && <p className="run-first-reason">{reason.text}
             {reason.closestCall && <> Closest test that calls it: <code>{reason.closestCall.path}</code> {`(rank ${reason.closestCall.rank}, ${reason.closestCall.distance === 1 ? '1 call step' : `${reason.closestCall.distance} call steps`})`}.</>}</p>}
-          {overall && overall.path !== items[0]?.path && <p className="run-first-overall">Across the whole {report.pull_request ? 'pull request' : 'comparison'}, <code>{overall.path}</code> ranks first.</p>}
+          {overall && !isWhole && overall.path !== items[0]?.path && <p className="run-first-overall">Across the whole {changeName}, <code>{overall.path}</code> ranks first.</p>}
         </div>
-        <RingMap selection={selection} layout={layout} items={items} selected={selected} onSelect={inspect}
-          onShowAll={() => evidence.current?.querySelector('.ranked-tests')?.scrollIntoView({ block: 'start' })} />
-        {items.length > 0 && <div className="ring-legend">
+        <MapCanvas scene={scene} sceneKey={[selection.key, mode, expanded, stepLimit, showImports].join()} tall={tall}
+          selectedKey={card ? card.key : !isWhole && selected ? `test:${selected.path}` : null} onSelect={openBox}
+          controls={<div className="map-options">
+            {!isWhole && <div className="map-modes" role="group" aria-label="Map view">
+              <button type="button" aria-pressed={!isSteps} onClick={() => changeMode('tests')}>Tests</button>
+              <button type="button" aria-pressed={isSteps} onClick={() => changeMode('steps')}>Steps</button>
+            </div>}
+            {importCount > 0 && <label className="map-check"><input type="checkbox" checked={showImports}
+              onChange={(event) => { setShowImports(event.target.checked); setCardKey(null) }} /> Import-only tests ({importCount})</label>}
+          </div>}
+          actions={<>
+            <button type="button" aria-pressed={tall} onClick={() => setTall(!tall)}>{tall ? 'Shrink' : 'Expand'}</button>
+            <button type="button" onClick={save}>Save image</button>
+          </>}>
+          {card && <BoxCard report={report} selection={selection} node={card} scene={scene} onClose={() => setCardKey(null)} onEvidence={showEvidence} />}
+          {scene.nodes.length === 1 && <p className="map-empty">{items.length ? 'Only import-only tests are connected. Turn them on to see them.' : 'No connected test files'}</p>}
+        </MapCanvas>
+        <div className="ring-legend">
           <span><i className="legend-line is-call" /> Calls the changed code</span>
           <span><i className="legend-line is-import" /> Only imports it</span>
-          <span><i className="legend-box is-edited" /> Edited in this {report.pull_request ? 'pull request' : 'comparison'}</span>
-          <span>Numbers show the order to run them</span>
-        </div>}
-        {(layout.innerHidden > 0 || layout.outerHidden > 0) && <p className="ring-hidden">
-          The map shows the top {shown.size} of {items.length} test files.
-          {layout.innerHidden > 0 && ` ${layout.innerHidden} more edited or traced.`}
-          {layout.outerHidden > 0 && ` ${layout.outerHidden} more import-only.`} All are in the ranked list.
-        </p>}
+          <span><i className="legend-box is-edited" /> Edited in this {changeName}</span>
+          <span>Numbers show the order to run tests</span>
+        </div>
+        <p className="map-tip">{isWhole ? 'Changed files are in the middle, with stronger links on the right and import-only tests on the left. Select a file to open it. '
+          : isSteps ? 'Read from left to right: the change, the code that uses it, then the tests. Select a box to see the line of code. ' : ''}Drag to move. Hold Ctrl and scroll to zoom.</p>
+        {scene.hidden > 0 && <p className="ring-hidden">{isSteps
+          ? <>{scene.hidden} more boxes are not drawn. <button type="button" className="map-link" onClick={() => setStepLimit(stepLimit + STEP_LIMIT)}>Show more</button></>
+          : <>The map shows {shown.size} of {items.length} test files. <button type="button" className="map-link" onClick={() => setExpanded(true)}>Show all</button></>}</p>}
+        {expanded && <p className="ring-hidden">Showing every test file. <button type="button" className="map-link" onClick={() => setExpanded(false)}>Show fewer</button></p>}
         {report.test_links_limit && <p className="map-note">This change has {report.test_links_limit} test connections; only the first 5,000 are shown, so some import-only files may be missing here.</p>}
         <div className="test-map-detail" ref={evidence}>
           {selected && <TestEvidence key={`${selection.key}:${selected.path}`} report={report} item={selected} selection={selection} />}

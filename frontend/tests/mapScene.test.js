@@ -1,0 +1,223 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { changeTargets, rankedTests, WHOLE_CHANGE } from '../src/testMap.js'
+import { connectedTo, edgePath, fitView, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
+import { renderComponent } from './renderComponent.js'
+
+const call = (changed, chain, source = 'target') => ({ kind: 'call', changed, distance: chain.length - 1, source, chain })
+const imported = (changed, chain) => ({ kind: 'import', changed, distance: chain.length - 1, source: 'target', chain })
+
+function makeReport(overrides = {}) {
+  return {
+    schema_version: 3, repository_url: 'https://github.com/owner/repo',
+    resolved_commits: { base: 'a'.repeat(40), target: 'b'.repeat(40) },
+    base_commit: 'a'.repeat(40), target_commit: 'b'.repeat(40),
+    changed_python_files: ['app/auth.py', 'app/mail.py', 'tests/test_auth.py'],
+    changed_symbols: [
+      { id: 'app/auth.py::verify', path: 'app/auth.py', qualname: 'verify', changed_lines: [2] },
+      { id: 'app/mail.py::send', path: 'app/mail.py', qualname: 'send', changed_lines: [4] },
+      { id: 'tests/test_auth.py::test_verify', path: 'tests/test_auth.py', qualname: 'test_verify', changed_lines: [4] },
+    ],
+    test_suggestions: [
+      { path: 'tests/test_auth.py', reason: 'edited', distance: 0, source: 'target', links: [
+        { kind: 'edited', changed: 'tests/test_auth.py', distance: 0, source: 'target', chain: ['tests/test_auth.py'] },
+        imported('app/auth.py', ['app/auth.py', 'tests/test_auth.py'])] },
+      { path: 'tests/test_login.py', reason: 'call', distance: 2, source: 'target', links: [
+        call('app/auth.py::verify', ['app/auth.py::verify', 'app/views.py::login', 'tests/test_login.py::test_login'])] },
+      { path: 'tests/test_mail.py', reason: 'import', distance: 2, source: 'target', links: [
+        imported('app/mail.py', ['app/mail.py', 'app/views.py', 'tests/test_mail.py']),
+        imported('app/auth.py', ['app/auth.py', 'app/views.py', 'tests/test_mail.py'])] },
+    ],
+    call_sites: [
+      { source: 'target', caller_id: 'app/views.py::login', callee_id: 'app/auth.py::verify', path: 'app/views.py', line: 7, line_end: 7, column: 4, expression: 'verify(user)', resolution: 'import', code: 'return verify(user)', code_truncated: false, relationship: 'call' },
+    ],
+    evidence_paths: [
+      { source: 'target', symbols: ['app/auth.py::verify', 'app/views.py::login', 'tests/test_login.py::test_login'] },
+      { source: 'target', symbols: ['app/auth.py::verify', 'app/admin.py::audit', 'app/auth.py::verify (cycle)'] },
+      { source: 'base', symbols: ['app/auth.py::verify', 'app/old.py::gone'] },
+    ],
+    affected_routes: [{ symbol_id: 'app/views.py::login', method: 'POST', path: '/login', registration: 'registered' }],
+    symbol_locations: [], affected_symbols: [], related_tests: ['tests/test_login.py::test_login'],
+    historical_impact: { affected_symbols: [], affected_routes: [], related_tests: [] },
+    analysis_errors: [], analysis_warnings: [],
+    ...overrides,
+  }
+}
+
+const testItems = (inner, outer) => [
+  ...Array.from({ length: inner }, (_, i) => ({ path: `tests/test_in_${i}.py`, rank: i + 1, group: 1, connection: 'call', distance: 1 })),
+  ...Array.from({ length: outer }, (_, i) => ({ path: `tests/test_out_${i}.py`, rank: inner + i + 1, group: 2, connection: 'import', distance: 1 })),
+]
+
+function overlaps(scene) {
+  const found = []
+  for (const [index, a] of scene.nodes.entries()) {
+    for (const b of scene.nodes.slice(index + 1)) {
+      if (Math.abs(a.x - b.x) < (a.width + b.width) / 2 && Math.abs(a.y - b.y) < (a.height + b.height) / 2) found.push(`${a.key} / ${b.key}`)
+    }
+  }
+  return found
+}
+
+/** Boxes that a line passes behind, although it does not connect to them. */
+function crossings(scene) {
+  const nodes = new Map(scene.nodes.map((node) => [node.key, node]))
+  const found = []
+  for (const edge of scene.edges) {
+    const numbers = edgePath(scene, nodes.get(edge.from), nodes.get(edge.to)).match(/-?[\d.]+(?:e-?\d+)?/g).map(Number)
+    const points = []
+    for (let index = 0; index < numbers.length; index += 2) points.push([numbers[index], numbers[index + 1]])
+    const samples = []
+    const line = ([a, b]) => { for (let t = 0; t <= 1; t += 0.01) samples.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) }
+    if (points.length === 2) line(points)
+    else {
+      const [p, q, r, s] = points
+      for (let t = 0; t <= 1; t += 0.01) samples.push([0, 1].map((axis) => (1 - t) ** 3 * p[axis] + 3 * (1 - t) ** 2 * t * q[axis] + 3 * (1 - t) * t ** 2 * r[axis] + t ** 3 * s[axis]))
+      if (points.length === 5) line(points.slice(3))
+    }
+    for (const node of scene.nodes) {
+      if (node.key === edge.from || node.key === edge.to) continue
+      if (samples.some(([x, y]) => Math.abs(x - node.x) < node.width / 2 && Math.abs(y - node.y) < node.height / 2)) found.push(`${edge.key} behind ${node.key}`)
+    }
+  }
+  return found
+}
+
+const verify = (report) => changeTargets(report)[0].functions[0]
+const close = (left, right) => assert.ok(Math.abs(left - right) < 1e-6, `${left} is not ${right}`)
+
+test('the ring map places any number of test files without overlaps', () => {
+  const selection = verify(makeReport())
+  for (const [inner, outer] of [[0, 0], [1, 0], [2, 5], [6, 8], [7, 0], [9, 4], [15, 40], [0, 120], [80, 200]]) {
+    const items = testItems(inner, outer)
+    const short = ringScene(selection, items)
+    assert.deepEqual(overlaps(short), [], `${inner}/${outer} short`)
+    assert.equal(short.nodes.filter((node) => node.kind === 'test').length, Math.min(inner, 6) + Math.min(outer, 8))
+    const all = ringScene(selection, items, { expanded: true })
+    assert.deepEqual(overlaps(all), [], `${inner}/${outer} expanded`)
+    assert.deepEqual(crossings(all), [], `${inner}/${outer} expanded`)
+    assert.equal(all.nodes.filter((node) => node.kind === 'test').length, inner + outer)
+    assert.equal(all.nodes.some((node) => node.kind === 'more'), false)
+  }
+})
+
+test('a line never passes behind a test file it does not connect to', () => {
+  const selection = verify(makeReport())
+  for (let inner = 0; inner <= 7; inner += 1) {
+    for (let outer = 0; outer <= 9; outer += 1) assert.deepEqual(crossings(ringScene(selection, testItems(inner, outer))), [], `${inner}/${outer}`)
+  }
+})
+
+test('long names keep their end, which is what tells similar test files apart', () => {
+  assert.equal(shortName('test_login.py'), 'test_login.py')
+  const short = shortName('test_authentication_strategy_database.py', 30)
+  assert.ok(short.length <= 30)
+  assert.match(short, /^test_auth.*….*_database\.py$/)
+})
+
+test('the steps map draws the code between a change and its tests, and other code that uses it', () => {
+  const report = makeReport()
+  const selection = verify(report)
+  const scene = stepsScene(report, selection, rankedTests(report, selection))
+  const edges = scene.edges.map((edge) => `${edge.from} > ${edge.to} ${edge.kind}`)
+
+  assert.ok(edges.includes('change > code:target:app/views.py::login call'))
+  assert.ok(edges.includes('code:target:app/views.py::login > test:tests/test_login.py call'))
+  assert.ok(edges.includes('change > file:target:app/views.py import'))
+  assert.ok(edges.includes('file:target:app/views.py > test:tests/test_mail.py import'))
+  // Reached code without a test is shown too; the cycle back to the change and the older version are not.
+  assert.ok(edges.includes('change > code:target:app/admin.py::audit call'))
+  assert.ok(!scene.nodes.some((node) => /cycle|old\.py/.test(node.key)))
+  assert.equal(scene.nodes.find((node) => node.name === 'login()').route, 'POST /login')
+  assert.deepEqual(overlaps(scene), [])
+  const x = (key) => scene.nodes.find((node) => node.key === key).x
+  assert.ok(x('change') < x('code:target:app/views.py::login'))
+  assert.ok(x('code:target:app/views.py::login') < x('test:tests/test_login.py'))
+})
+
+test('a whole-file steps map starts from the changed function that each call reaches', () => {
+  const report = makeReport()
+  const file = changeTargets(report)[0]
+  const scene = stepsScene(report, file, rankedTests(report, file))
+  const edges = scene.edges.map((edge) => `${edge.from} > ${edge.to}`)
+  assert.ok(edges.includes('change > code:target:app/auth.py::verify'))
+  assert.ok(edges.includes('code:target:app/auth.py::verify > code:target:app/views.py::login'))
+})
+
+test('the steps map stops at its limit and says how many boxes are left', () => {
+  const report = makeReport({ evidence_paths: Array.from({ length: 90 }, (_, i) => ({
+    source: 'target', symbols: ['app/auth.py::verify', `app/many.py::caller_${i}`] })) })
+  const selection = verify(report)
+  const scene = stepsScene(report, selection, rankedTests(report, selection), { limit: 40 })
+  assert.equal(scene.nodes.length, 40)
+  assert.ok(scene.hidden > 0)
+  assert.ok(scene.nodes.some((node) => node.key === 'test:tests/test_login.py'), 'tests come before other callers')
+  assert.equal(stepsScene(report, selection, rankedTests(report, selection), { limit: 200 }).hidden, 0)
+})
+
+test('the whole change map connects every changed file to its tests', () => {
+  const report = makeReport()
+  const items = rankedTests(report, WHOLE_CHANGE)
+  assert.deepEqual(items.map((item) => item.path), report.test_suggestions.map((item) => item.path))
+  const scene = overviewScene(report, changeTargets(report), items)
+  const edges = scene.edges.map((edge) => `${edge.from} > ${edge.to} ${edge.kind}`).sort()
+  assert.deepEqual(edges, [
+    'file:app/auth.py > test:tests/test_auth.py import',
+    'file:app/auth.py > test:tests/test_login.py call',
+    'file:app/auth.py > test:tests/test_mail.py import',
+    'file:app/mail.py > test:tests/test_mail.py import',
+  ])
+  assert.deepEqual(overlaps(scene), [])
+  // An edited test file is drawn once, as a test.
+  assert.equal(scene.nodes.filter((node) => node.title === 'tests/test_auth.py').length, 1)
+})
+
+test('highlighting follows a box to the change and to its tests, not to its neighbors', () => {
+  const report = makeReport()
+  const selection = verify(report)
+  const scene = stepsScene(report, selection, rankedTests(report, selection))
+  const found = connectedTo(scene, 'code:target:app/views.py::login')
+  assert.deepEqual([...found.nodes].sort(), ['change', 'code:target:app/views.py::login', 'test:tests/test_login.py'])
+  assert.equal(found.edges.size, 2)
+})
+
+test('zooming keeps the point under the pointer still and stays within limits', () => {
+  const view = { x: 100, y: 50, k: 1 }
+  const zoomed = zoomAt(view, 1.5, { x: 300, y: 200 })
+  close((300 - zoomed.x) / zoomed.k, (300 - view.x) / view.k)
+  close((200 - zoomed.y) / zoomed.k, (200 - view.y) / view.k)
+  assert.ok(zoomAt(view, 1000, { x: 0, y: 0 }).k <= 3)
+  assert.ok(zoomAt(view, 0.0001, { x: 0, y: 0 }).k > 0)
+})
+
+test('fitting shows every box when the map is not too large to read', () => {
+  const scene = ringScene(verify(makeReport()), testItems(6, 8))
+  const view = fitView(scene, 900, 470)
+  for (const node of scene.nodes) {
+    assert.ok((node.x - node.width / 2) * view.k + view.x >= 0 && (node.x + node.width / 2) * view.k + view.x <= 900, node.key)
+    assert.ok((node.y - node.height / 2) * view.k + view.y >= 0 && (node.y + node.height / 2) * view.k + view.y <= 470, node.key)
+  }
+})
+
+test('the saved image contains every box and escapes names', () => {
+  const selection = { ...verify(makeReport()), name: 'a<b>&"c"' }
+  const svg = sceneToSvg(ringScene(selection, testItems(2, 1)), 'Fix <login> & more')
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
+  assert.match(svg, /a&lt;b&gt;&amp;/)
+  assert.match(svg, /Fix &lt;login&gt; &amp; more/)
+  assert.match(svg, /test_in_0\.py/)
+  assert.match(svg, /test_out_0\.py/)
+  assert.doesNotMatch(svg, /<login>/)
+})
+
+test('the map offers its views, zoom controls, and a whole change choice', async () => {
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport() })
+  assert.match(html, /aria-pressed="true">Tests<\/button>/)
+  assert.match(html, /aria-pressed="false">Steps<\/button>/)
+  for (const label of ['Zoom in', 'Zoom out']) assert.match(html, new RegExp(`aria-label="${label}"`))
+  assert.match(html, /Save image/)
+  assert.match(html, /Whole comparison/)
+  const single = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport({
+    changed_python_files: ['app/auth.py'], changed_symbols: [makeReport().changed_symbols[0]] }) })
+  assert.doesNotMatch(single, /Whole comparison/)
+})

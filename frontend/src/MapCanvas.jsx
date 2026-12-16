@@ -1,0 +1,176 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { connectedTo, edgePath, fitView, nameLength, shortName, zoomAt } from './mapScene.js'
+
+const START = { width: 940, height: 470 }
+const DRAG_DISTANCE = 4
+const PAN_STEP = 60
+const READABLE = 0.65
+const MANY_LINES = 40
+
+function nodeClass(node, { selected, dim }) {
+  return [
+    'map-box', `is-${node.kind}`, node.connection && `is-${node.connection}`, node.edited && 'is-edited', node.changed && 'is-changed',
+    node.rank === 1 && 'is-first', selected && 'is-selected', dim && 'is-dim',
+  ].filter(Boolean).join(' ')
+}
+
+function NodeContent({ node }) {
+  if (node.kind === 'more') return node.name
+  return <>
+    {node.kind === 'change' && <span className="map-box-label">{node.label}</span>}
+    {node.rank && <span className="ring-rank">{node.rank}</span>}
+    <code className={node.kind !== 'change' && node.name.length > 20 ? 'is-long' : undefined}>{shortName(node.name, node.kind === 'change' ? 30 : nameLength(node))}</code>
+    <span className="map-box-detail">{node.route ? <strong>{node.route}</strong> : node.detail}</span>
+  </>
+}
+
+/** Draws a scene that can be dragged, zoomed, and explored one box at a time. */
+export default function MapCanvas({ scene, sceneKey, selectedKey, onSelect, controls, actions, children, tall }) {
+  const panel = useRef(null)
+  const frame = useRef(null)
+  const size = useRef(START)
+  const drag = useRef(null)
+  const moved = useRef(false)
+  const [view, setView] = useState(() => fitView(scene, START.width, START.height, READABLE))
+  const [dragging, setDragging] = useState(false)
+  const [hovered, setHovered] = useState(null)
+  const nodes = useMemo(() => new Map(scene.nodes.map((node) => [node.key, node])), [scene])
+  const current = useRef(scene)
+  current.current = scene
+
+  function open() {
+    moved.current = false
+    setView(fitView(current.current, size.current.width, size.current.height, READABLE))
+  }
+  function fit() {
+    moved.current = true
+    setView(fitView(current.current, size.current.width, size.current.height))
+  }
+  function zoom(factor, point = { x: size.current.width / 2, y: size.current.height / 2 }) {
+    moved.current = true
+    setView((before) => zoomAt(before, factor, point))
+  }
+  function pan(x, y) {
+    moved.current = true
+    setView((before) => ({ ...before, x: before.x + x, y: before.y + y }))
+  }
+
+  useLayoutEffect(() => {
+    if (frame.current) size.current = { width: frame.current.clientWidth, height: frame.current.clientHeight }
+    setHovered(null)
+    open()
+  }, [sceneKey, tall])
+  useEffect(() => { if (tall) panel.current?.scrollIntoView({ block: 'start' }) }, [tall])
+
+  useEffect(() => {
+    const element = frame.current
+    if (!element) return undefined
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      size.current = { width: element.clientWidth, height: element.clientHeight }
+      if (!moved.current) open()
+    })
+    observer?.observe(element)
+    // React attaches wheel listeners as passive, which cannot stop the browser's own page zoom.
+    function wheel(event) {
+      if (!event.ctrlKey && !event.metaKey) return
+      event.preventDefault()
+      const box = element.getBoundingClientRect()
+      zoom(Math.exp(-Math.max(-60, Math.min(60, event.deltaY)) * 0.008), { x: event.clientX - box.left, y: event.clientY - box.top })
+    }
+    element.addEventListener('wheel', wheel, { passive: false })
+    return () => { observer?.disconnect(); element.removeEventListener('wheel', wheel) }
+  }, [])
+
+  function startDrag(event) {
+    if (event.button !== 0 || event.target.closest('.map-card')) return
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false }
+  }
+  function moveDrag(event) {
+    const state = drag.current
+    if (!state || state.id !== event.pointerId) return
+    const x = event.clientX - state.x
+    const y = event.clientY - state.y
+    if (!state.active) {
+      if (Math.hypot(x, y) < DRAG_DISTANCE) return
+      state.active = true
+      setDragging(true)
+      frame.current.setPointerCapture(event.pointerId)
+    }
+    state.x = event.clientX
+    state.y = event.clientY
+    pan(x, y)
+  }
+  function endDrag() {
+    if (drag.current?.active) {
+      setDragging(false)
+      // The browser sends a click after a drag; it must not select the box under the pointer.
+      const stop = (event) => { event.stopPropagation(); event.preventDefault() }
+      frame.current.addEventListener('click', stop, { capture: true, once: true })
+      setTimeout(() => frame.current?.removeEventListener('click', stop, { capture: true }), 0)
+    }
+    drag.current = null
+  }
+  function key(event) {
+    if (event.target !== frame.current) return
+    const actions = {
+      ArrowLeft: () => pan(PAN_STEP, 0), ArrowRight: () => pan(-PAN_STEP, 0), ArrowUp: () => pan(0, PAN_STEP), ArrowDown: () => pan(0, -PAN_STEP),
+      '+': () => zoom(1.25), '=': () => zoom(1.25), '-': () => zoom(0.8), 0: fit,
+    }
+    if (!actions[event.key] || event.ctrlKey || event.metaKey || event.altKey) return
+    event.preventDefault()
+    actions[event.key]()
+  }
+  function reveal(node) {
+    const { width, height } = size.current
+    const left = (node.x - node.width / 2) * view.k + view.x
+    const top = (node.y - node.height / 2) * view.k + view.y
+    if (left < 0 || top < 0 || left + node.width * view.k > width || top + node.height * view.k > height) {
+      pan(width / 2 - (node.x * view.k + view.x), height / 2 - (node.y * view.k + view.y))
+    }
+  }
+
+  const focus = useMemo(() => (hovered && nodes.has(hovered) ? connectedTo(scene, hovered) : null), [scene, nodes, hovered])
+  const path = useMemo(() => (selectedKey && nodes.has(selectedKey) ? connectedTo(scene, selectedKey).edges : new Set()), [scene, nodes, selectedKey])
+
+  return (
+    <div className="map-canvas-panel" ref={panel}>
+      <div className="map-bar">
+        {controls}
+        <div className="map-buttons">
+          <button type="button" aria-label="Zoom out" onClick={() => zoom(0.8)}>-</button>
+          <span className="map-zoom">{Math.round(view.k * 100)}%</span>
+          <button type="button" aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
+          <button type="button" onClick={fit}>Fit</button>
+          {actions}
+        </div>
+      </div>
+      <div className={`map-frame ${dragging ? 'is-dragging' : ''} ${tall ? 'is-tall' : ''}`} ref={frame} tabIndex={0} role="group"
+        aria-label="Map. Use the arrow keys to move, plus and minus to zoom, and 0 to fit."
+        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={key}>
+        <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
+          <svg width="1" height="1" aria-hidden="true" className={scene.edges.length > MANY_LINES && !focus ? 'is-busy' : undefined}>
+            {scene.rings.map((ring) => <ellipse key={ring.rx} rx={ring.rx} ry={ring.ry} className={`ring ${ring.dashed ? 'ring-outer' : ''}`} />)}
+            {scene.edges.map((edge) => <path key={edge.key} d={edgePath(scene, nodes.get(edge.from), nodes.get(edge.to))}
+              className={`ring-edge is-${edge.kind} ${edge.former ? 'is-former' : ''} ${path.has(edge.key) ? 'is-selected' : ''} ${focus && !focus.edges.has(edge.key) ? 'is-dim' : ''}`} />)}
+          </svg>
+          {scene.nodes.map((node) => {
+            const props = {
+              className: nodeClass(node, { selected: node.key === selectedKey, dim: focus && !focus.nodes.has(node.key) }),
+              style: { left: node.x - node.width / 2, top: node.y - node.height / 2, width: node.width, height: node.height },
+              title: node.title,
+              onPointerEnter: () => { if (!drag.current) setHovered(node.key) },
+              onPointerLeave: () => setHovered(null),
+            }
+            return node.kind === 'change'
+              ? <div key={node.key} {...props}><NodeContent node={node} /></div>
+              : <button type="button" key={node.key} {...props} aria-pressed={node.kind === 'more' ? undefined : node.key === selectedKey}
+                aria-label={node.kind === 'test' ? `Rank ${node.rank}: ${node.title}, ${node.detail}` : undefined}
+                onFocus={(event) => { if (event.target.matches(':focus-visible')) reveal(node) }}
+                onClick={() => onSelect(node)}><NodeContent node={node} /></button>
+          })}
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}

@@ -2,6 +2,8 @@ import { symbolLabel } from './impactGraph.js'
 
 export const INNER_LIMIT = 6
 export const OUTER_LIMIT = 8
+/** Selects everything the comparison changed instead of one file or function. */
+export const WHOLE_CHANGE = { key: 'all', kind: 'all' }
 
 function isTestPath(path) {
   const parts = path.split('/')
@@ -38,6 +40,7 @@ export function changeTargets(report) {
 }
 
 function linksFor(selection, suggestion) {
+  if (selection.kind === 'all') return suggestion.links || []
   return (suggestion.links || []).filter((link) => {
     if (link.kind === 'edited') return link.changed === selection.path
     if (link.kind === 'import') return link.changed === selection.path
@@ -73,6 +76,7 @@ export function rankedTests(report, selection) {
       group: edited ? 0 : connection === 'call' ? 1 : 2,
     })
   }
+  if (selection.kind === 'all') return items.map((item, index) => ({ ...item, rank: index + 1 }))
   const order = { self: 0, call: 1, import: 2 }
   items.sort((left, right) => left.group - right.group || order[left.connection] - order[right.connection]
     || left.distance - right.distance || left.globalRank - right.globalRank)
@@ -114,25 +118,25 @@ export function ringLayout(items, { innerLimit = INNER_LIMIT, outerLimit = OUTER
   }
 }
 
-const OUTER_SLOTS = [[-235, -192], [235, -192], [-385, -118], [385, -118], [-385, 118], [385, 118], [-235, 192], [235, 192]]
+const OUTER_SLOTS = [[-265, -215], [265, -215], [-385, -160], [385, -160], [-385, 160], [385, 160], [-265, 215], [265, 215]]
 const INNER_SLOTS = [
   [],
   [[0, -112]],
   [[-285, 0], [285, 0]],
   [[0, -112], [-285, 0], [285, 0]],
-  [[-262, -52], [262, -52], [-262, 52], [262, 52]],
-  [[0, -112], [-262, -52], [262, -52], [-262, 52], [262, 52]],
-  [[0, -112], [-262, -52], [262, -52], [-262, 52], [262, 52], [0, 112]],
+  [[-262, -38], [262, -38], [-262, 38], [262, 38]],
+  [[0, -112], [-262, -38], [262, -38], [-262, 38], [262, 38]],
+  [[0, -112], [-262, -38], [262, -38], [-262, 38], [262, 38], [0, 112]],
 ]
 const BALANCED_OUTER_SLOTS = [
   [],
-  [[0, 192]],
-  [[-235, -192], [235, -192]],
-  [[-235, -192], [235, -192], [0, 192]],
-  [[-235, -192], [235, -192], [-235, 192], [235, 192]],
-  [[-235, -192], [235, -192], [-385, 118], [385, 118], [0, 192]],
-  [[-235, -192], [235, -192], [-385, 118], [385, 118], [-150, 192], [150, 192]],
-  [[-235, -192], [235, -192], [-385, -118], [385, -118], [-385, 118], [385, 118], [0, 192]],
+  [[0, 215]],
+  [[-265, -215], [265, -215]],
+  [[-265, -215], [265, -215], [0, 215]],
+  [[-265, -215], [265, -215], [-265, 215], [265, 215]],
+  [[-265, -215], [265, -215], [-385, 160], [385, 160], [0, 215]],
+  [[-265, -215], [265, -215], [-385, 160], [385, 160], [-150, 215], [150, 215]],
+  [[-265, -215], [265, -215], [-385, -160], [385, -160], [-385, 160], [385, 160], [0, 215]],
   OUTER_SLOTS,
 ]
 
@@ -165,6 +169,7 @@ export function connectionLabel(item) {
 }
 
 export function selectionLabel(selection) {
+  if (selection.kind === 'all') return selection.label || 'the whole change'
   return selection.kind === 'file' ? selection.path : `${selection.name}()`
 }
 
@@ -175,7 +180,7 @@ export function runFirstReason(items, selection, changeName) {
   if (!first) return null
   if (first.connection === 'self') return { text: `This ${changeName} changes this test file.`, closestCall: null }
 
-  const code = selection.kind === 'file' ? `code in ${fileName(selection.path)}` : selectionLabel(selection)
+  const code = selection.kind === 'all' ? 'the changed code' : selection.kind === 'file' ? `code in ${fileName(selection.path)}` : selectionLabel(selection)
   const steps = first.distance === 1 ? '1 call step' : `${first.distance} call steps`
   const indirectly = first.distance > 1 ? ' through other files' : ''
   let text
@@ -186,7 +191,7 @@ export function runFirstReason(items, selection, changeName) {
   } else {
     text = first.former
       ? `Before this ${changeName}, it imported a file that is now deleted or moved${indirectly}.`
-      : `No call to ${code} was found; it only imports the changed file${indirectly}.`
+      : `No call to ${code} was found; it only imports ${selection.kind === 'all' ? 'a' : 'the'} changed file${indirectly}.`
   }
   const closest = first.connection === 'import' && items.find((item) => item.connection === 'call' && !item.former)
   return {
