@@ -161,10 +161,8 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, onSelect, cont
               onPointerEnter: () => { if (!drag.current) setHovered(node.key) },
               onPointerLeave: () => setHovered(null),
             }
-            return node.kind === 'change'
-              ? <div key={node.key} {...props}><NodeContent node={node} /></div>
-              : <button type="button" key={node.key} {...props} aria-pressed={node.kind === 'more' ? undefined : node.key === selectedKey}
-                aria-label={node.kind === 'test' ? `Rank ${node.rank}: ${node.title}, ${node.detail}` : undefined}
+            return <button type="button" key={node.key} {...props} aria-pressed={node.kind === 'more' || node.kind === 'change' ? undefined : node.key === selectedKey}
+                aria-label={node.kind === 'test' ? `Rank ${node.rank}: ${node.title}, ${node.detail}` : node.kind === 'change' ? `${node.label}: ${node.title}. Show what changed` : undefined}
                 onFocus={(event) => { if (event.target.matches(':focus-visible')) reveal(node) }}
                 onClick={() => onSelect(node)}><NodeContent node={node} /></button>
           })}

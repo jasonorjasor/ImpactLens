@@ -1,0 +1,35 @@
+import { findLocation } from './functionFacts.js'
+import { SourceLocation } from './SourceEvidence.jsx'
+
+const SIGNS = { added: '+', removed: '-', same: ' ' }
+
+/** The author's own description and the signature. Nothing here is generated. */
+export function FunctionAbout({ report, source, id }) {
+  const location = findLocation(report, source, id)
+  if (!location?.signature) return null
+  return <div className="function-about">
+    {location.description && <p>{location.description}</p>}
+    <code className="function-signature">{location.signature}</code>
+  </div>
+}
+
+/** The lines that changed inside one function, with three unchanged lines around them. */
+export function ChangedLines({ report, change }) {
+  const source = change.change_type === 'deleted' ? 'base' : 'target'
+  const link = (text) => <SourceLocation report={report} source={source} path={change.path} start={change.line_start} end={change.line_end}>{text}</SourceLocation>
+  const { diff } = change
+  if (!diff) return <p>The changed lines are not available here. {link('Open the function')}</p>
+  if (!diff.lines.length) return <p>The code inside this function is the same. Only its file, its position, or its line endings changed.</p>
+  return <>
+    <div className="changed-lines" role="region" aria-label="Changed lines" tabIndex={0}>
+      <table><tbody>{diff.lines.map((line, index) => line.kind === 'skipped'
+        ? <tr key={index} className="is-skipped"><td /><td /><td>Unchanged lines not shown</td></tr>
+        : <tr key={index} className={`is-${line.kind}`}>
+          <td className="line-number">{line.new ?? (source === 'base' ? line.old : '')}</td>
+          <td className="line-sign">{SIGNS[line.kind]}</td>
+          <td><code>{line.text}</code></td>
+        </tr>)}</tbody></table>
+    </div>
+    {diff.truncated && <p>Only the first {diff.lines.length} lines are shown. {link('Open the function')}</p>}
+  </>
+}

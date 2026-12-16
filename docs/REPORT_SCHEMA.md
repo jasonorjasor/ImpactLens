@@ -25,7 +25,17 @@ They indicate possible dependencies, not runtime failures or tests that were run
   functions even when isolated. Each entry has `source` (`base` or `target`),
   `id`, `path`, `qualname`, and inclusive `line_start` / `line_end`.
   Duplicate names can have multiple definition locations; consumers must not
-  silently treat the first location as an unambiguous definition.
+  silently treat the first location as an unambiguous definition. Functions also
+  have `signature` and, when the author wrote a docstring, `description` (its first
+  paragraph). Each is at most 300 characters.
+- `changed_symbols[].diff` (optional): `added` and `removed` line counts and `lines`
+  comparing the two versions of that function. Each line has `kind` (`same`,
+  `added`, `removed`, or `skipped` for unchanged lines left out), `text` (at most 240
+  characters), and its `old` and `new` line numbers where they exist. No lines means
+  the code inside the function is the same. At most 80 lines are listed per function;
+  `truncated` marks a longer one. `diff` is absent when the older file cannot be
+  parsed, when the two versions have more than 2,000 lines together, or after about
+  4,000 lines in one report. Counts can differ from Git's, which compares whole files.
 - `test_suggestions`: test files to run, in rank order. Each entry has `path`,
   `reason`, `distance`, and `source` (`target`, or `base` for files reached only
   through deleted code). `reason` is `edited` (a changed test file, distance 0),

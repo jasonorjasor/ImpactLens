@@ -20,6 +20,13 @@ export function folderName(path) {
   return parts.length > 1 ? parts.slice(0, -1).join('/') : ''
 }
 
+/** The size of a change in a few characters, or a note that the code itself is the same. */
+export function changeSize(diff) {
+  if (!diff) return ''
+  if (!diff.lines.length) return 'code unchanged'
+  return [diff.added && `+${diff.added}`, diff.removed && `-${diff.removed}`].filter(Boolean).join(' ')
+}
+
 export function changeTargets(report) {
   const files = new Map()
   function file(path) {
@@ -34,6 +41,7 @@ export function changeTargets(report) {
     file(symbol.path).functions.push({
       key: `function:${source}:${symbol.id}`, kind: 'function', id: symbol.id, path: symbol.path, source,
       name: symbolLabel(symbol.id).name, changeType: symbol.change_type || 'changed', isTest: isTestPath(symbol.path),
+      size: changeSize(symbol.diff),
     })
   }
   return [...files.values()]

@@ -92,6 +92,10 @@ def test_analyze_commit_loads_python_blobs_in_one_batch(monkeypatch, tmp_path):
     assert commands == ["ls-tree", "cat-file"]
 
 
+def without_diff(symbols):
+    return [{key: value for key, value in symbol.items() if key != "diff"} for symbol in symbols]
+
+
 def test_maps_changed_lines_to_target_functions(tmp_path):
     repository = tmp_path / "repo"
     repository.mkdir()
@@ -119,7 +123,7 @@ def test_maps_changed_lines_to_target_functions(tmp_path):
     target_commit = run_git(repository, "rev-parse", "HEAD").stdout.strip()
 
     assert changed_python_lines(repository, base_commit, target_commit) == {"auth.py": {2}}
-    assert changed_symbols(repository, base_commit, target_commit) == [
+    assert without_diff(changed_symbols(repository, base_commit, target_commit)) == [
         {
             "id": "auth.py::verify_user",
             "path": "auth.py",
@@ -165,7 +169,7 @@ def test_maps_removed_lines_to_the_function_that_lost_them(tmp_path):
         "def verify_user():\n    return True\n",
         encoding="utf-8",
     )
-    assert changed_symbols(repository, base_commit) == [
+    assert without_diff(changed_symbols(repository, base_commit)) == [
         {
             "id": "auth.py::verify_user",
             "path": "auth.py",
@@ -180,7 +184,7 @@ def test_maps_removed_lines_to_the_function_that_lost_them(tmp_path):
     run_git(repository, "commit", "-m", "remove user loading")
     target_commit = run_git(repository, "rev-parse", "HEAD").stdout.strip()
 
-    assert changed_symbols(repository, base_commit, target_commit) == [
+    assert without_diff(changed_symbols(repository, base_commit, target_commit)) == [
         {
             "id": "auth.py::verify_user",
             "path": "auth.py",

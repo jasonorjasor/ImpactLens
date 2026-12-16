@@ -15,7 +15,7 @@ const GAP = 18
 const COLUMN = 330
 const MIN_ZOOM = 0.2
 const MAX_ZOOM = 3
-const CHANGE_NAMES = { added: 'Added', deleted: 'Deleted', renamed: 'Renamed' }
+const CHANGE_NAMES = { added: 'Added', deleted: 'Deleted', renamed: 'Moved' }
 export const STEP_LIMIT = 40
 export const OVERVIEW_LIMIT = 24
 
@@ -23,7 +23,7 @@ function changeNode(selection) {
   const isFile = selection.kind === 'file'
   return {
     key: 'change', kind: 'change', x: 0, y: 0, ...CHANGE,
-    label: isFile ? 'Changed file' : CHANGE_NAMES[selection.changeType] || 'Changed',
+    label: isFile ? 'Changed file' : [CHANGE_NAMES[selection.changeType] || 'Changed', selection.size].filter(Boolean).join(' · '),
     name: isFile ? selection.name : selectionLabel(selection),
     detail: isFile ? folderName(selection.path) : selection.path,
     title: isFile ? selection.path : selection.id,

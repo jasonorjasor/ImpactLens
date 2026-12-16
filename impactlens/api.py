@@ -48,6 +48,20 @@ class ImpactPath(APIModel):
     symbols: list[str]
 
 
+class DiffLine(APIModel):
+    kind: Literal["same", "added", "removed", "skipped"]
+    old: int | None = None
+    new: int | None = None
+    text: str
+
+
+class FunctionDiff(APIModel):
+    added: int
+    removed: int
+    lines: list[DiffLine]
+    truncated: bool = False
+
+
 class ChangedSymbol(APIModel):
     id: str
     path: str
@@ -58,6 +72,7 @@ class ChangedSymbol(APIModel):
     removed_lines: list[int] = Field(default_factory=list)
     change_type: Literal["added", "deleted", "renamed"] | None = None
     previous_id: str | None = None
+    diff: FunctionDiff | None = None
     impact_paths: list[ImpactPath]
 
 
@@ -99,6 +114,8 @@ class SymbolLocation(APIModel):
     qualname: str
     line_start: int = Field(ge=1)
     line_end: int = Field(ge=1)
+    signature: str | None = None
+    description: str | None = None
 
 
 class CallSite(APIModel):

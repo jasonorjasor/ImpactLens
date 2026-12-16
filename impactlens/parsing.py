@@ -4,6 +4,7 @@ import ast
 import io
 import tokenize
 
+from .function_details import describe
 from .scopes import binding_counts
 
 
@@ -11,6 +12,7 @@ class SymbolVisitor(ast.NodeVisitor):
     def __init__(self):
         self.scope = []
         self.symbols = []
+        self.nodes = []
 
     def _visit_symbol(self, node, kind):
         qualname = ".".join(self.scope + [node.name])
@@ -23,6 +25,7 @@ class SymbolVisitor(ast.NodeVisitor):
                 "line_end": node.end_lineno,
             }
         )
+        self.nodes.append(node)
         self.scope.append(node.name)
         self.generic_visit(node)
         self.scope.pop()
@@ -48,6 +51,16 @@ def extract_symbols(source):
     visitor = SymbolVisitor()
     visitor.visit(tree)
     return visitor.symbols
+
+
+
+def extract_described_symbols(tree):
+    visitor = SymbolVisitor()
+    visitor.visit(tree)
+    return [
+        symbol if symbol["kind"] == "class" else {**symbol, **describe(node)}
+        for symbol, node in zip(visitor.symbols, visitor.nodes)
+    ]
 
 
 
