@@ -5,6 +5,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from . import function_details
+from .function_details import source_lines
 from .git_process import GitDiskLimitExceeded, run_git_command
 from .repository_loader import RepositoryLoadError
 from .analyzer import (
@@ -228,6 +230,7 @@ def changed_symbols(repository, base_commit, target_commit=None):
     repository = Path(repository).resolve()
     changed_ranges = changed_python_line_ranges(repository, base_commit, target_commit)
     symbols = []
+    diff_lines = 0
     untracked = untracked_python_files(repository) if target_commit is None else set()
     deleted, renamed, added = python_file_changes(repository, base_commit, target_commit)
     if target_commit is None:
@@ -279,6 +282,8 @@ def changed_symbols(repository, base_commit, target_commit=None):
         except (SyntaxError, UnicodeDecodeError):
             old_symbols = None
 
+        old_lines = source_lines(decode_python_source(old_source)) if old_symbols is not None else []
+        new_lines = source_lines(decode_python_source(source))
         matched_symbols = {}
         for symbol in current_symbols.values():
             affected_lines = [
@@ -331,6 +336,13 @@ def changed_symbols(repository, base_commit, target_commit=None):
                 )
             elif old_symbols is not None and symbol["qualname"] not in old_symbols:
                 changed_symbol["change_type"] = "added"
+            if old_symbols is not None and diff_lines < function_details.MAX_REPORT_DIFF_LINES:
+                name = symbol["qualname"]
+                diff = function_details.function_diff(
+                    old_lines, old_symbols.get(name), new_lines, current_symbols.get(name))
+                if diff is not None:
+                    changed_symbol["diff"] = diff
+                    diff_lines += len(diff["lines"])
             symbols.append(changed_symbol)
 
     return symbols
@@ -449,6 +461,7 @@ def source_evidence(reports, paths, changed, extra_paths=()):
                         "source": source, "id": symbol["id"], "path": symbol["path"],
                         "qualname": symbol["qualname"], "line_start": symbol["line_start"],
                         "line_end": symbol["line_end"],
+                        **{key: symbol[key] for key in ("signature", "description") if key in symbol},
                     })
             for call in file["calls"]:
                 if (source, call["caller_id"], call["callee_id"]) in edges:

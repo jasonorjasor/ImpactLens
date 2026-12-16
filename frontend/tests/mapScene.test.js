@@ -213,7 +213,7 @@ test('the saved image contains every box and escapes names', () => {
 test('the map offers its views, zoom controls, and a whole change choice', async () => {
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport() })
   assert.match(html, /aria-pressed="true">Tests<\/button>/)
-  assert.match(html, /aria-pressed="false">Steps<\/button>/)
+  assert.match(html, /aria-pressed="false">Code in between<\/button>/)
   for (const label of ['Zoom in', 'Zoom out']) assert.match(html, new RegExp(`aria-label="${label}"`))
   assert.match(html, /Save image/)
   assert.match(html, /Whole comparison/)

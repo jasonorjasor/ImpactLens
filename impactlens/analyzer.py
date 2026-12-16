@@ -9,8 +9,11 @@ from collections import Counter
 from pathlib import Path
 
 from .fastapi_analysis import apply_fastapi, declarations
+from .function_details import source_lines
 from .graph import build_reverse_graph, find_impact_paths
-from .parsing import decode_python_source, extract_calls, extract_imports, extract_symbols
+from .parsing import (
+    decode_python_source, extract_calls, extract_described_symbols, extract_imports, extract_symbols,
+)
 from .pytest_facts import is_test_symbol, pytest_fixture_qualnames, pytest_fixtures, requested_fixture_names
 from .request_budget import check_deadline
 from .resolution import (
@@ -50,7 +53,7 @@ def analyze_sources(source_by_path, *, import_root=None):
         try:
             source = decode_python_source(source_by_path[relative_path])
             tree = ast.parse(source)
-            symbols = extract_symbols(tree)
+            symbols = extract_described_symbols(tree)
             functions = [
                 symbol
                 for symbol in symbols
@@ -70,10 +73,10 @@ def analyze_sources(source_by_path, *, import_root=None):
         for symbol in symbols:
             symbol["path"] = relative_path
             symbol["id"] = f"{relative_path}::{symbol['qualname']}"
-        source_lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        lines = source_lines(source)
         for call in calls:
             call["path"] = relative_path
-            line = source_lines[call["line"] - 1].strip()
+            line = lines[call["line"] - 1].strip()
             call["code"] = line[:240]
             call["code_truncated"] = len(line) > 240
             call["caller_id"] = (

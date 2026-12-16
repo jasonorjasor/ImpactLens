@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChangedLines, FunctionAbout } from './FunctionDetails.jsx'
+import { findChange, findLocation } from './functionFacts.js'
 import MapCanvas from './MapCanvas.jsx'
 import { overviewScene, ringScene, sceneToSvg, STEP_LIMIT, stepsScene } from './mapScene.js'
 import { TestCommand } from './ReviewBrief.jsx'
@@ -16,12 +18,12 @@ function versionName(report, source) {
 }
 
 function changeTypeLabel(type) {
-  return ({ added: 'Added', deleted: 'Deleted', renamed: 'Renamed' })[type] || 'Changed'
+  return ({ added: 'Added', deleted: 'Deleted', renamed: 'Moved' })[type] || 'Changed'
 }
 
 function TargetButton({ item, count, selected, onSelect }) {
   const isFile = item.kind === 'file'
-  const change = isFile || item.changeType === 'changed' ? '' : changeTypeLabel(item.changeType).toLowerCase()
+  const change = isFile ? '' : [item.changeType !== 'changed' && changeTypeLabel(item.changeType).toLowerCase(), item.size].filter(Boolean).join(' · ')
   return (
     <button type="button" className={`target-button is-${item.kind}`} aria-pressed={selected} title={isFile ? item.path : item.id}
       onClick={() => onSelect(item)}>
@@ -103,13 +105,33 @@ function saveImage(scene, title) {
   image.src = source
 }
 
+/** The lines that changed in the selected function, or the changed functions of the selected file. */
+function ChangePanel({ report, selection, onSelect }) {
+  if (selection.kind === 'function') {
+    const change = findChange(report, selection.source, selection.id)
+    return <div className="change-panel" id="change-panel">
+      <p><SourceLocation report={report} source={selection.source} path={change.path} start={change.line_start} end={change.line_end}>{change.path}:{change.line_start}</SourceLocation></p>
+      <ChangedLines report={report} change={change} />
+    </div>
+  }
+  return <div className="change-panel" id="change-panel">
+    {selection.functions.length
+      ? <><p>Select a function to see its changed lines. Changes outside functions are not listed.</p>
+        <ul className="change-list">{selection.functions.map((item) => <li key={item.key}>
+          <button type="button" onClick={() => onSelect(item)}><code>{item.name}()</code> <span>{[changeTypeLabel(item.changeType), item.size].filter(Boolean).join(' · ')}</span></button>
+        </li>)}</ul></>
+      : <p>This file changed only outside functions, for example in its imports, constants, or class fields. Those lines are not shown here.</p>}
+  </div>
+}
+
 /** What a clicked box is and the source lines that lead to it, without leaving the map. */
 function BoxCard({ report, selection, node, scene, onClose, onEvidence }) {
   const incoming = node.kind === 'code' ? scene.edges.filter((edge) => edge.to === node.key) : []
-  const location = node.kind === 'code' && report.symbol_locations?.find((item) => item.source === node.source && item.id === node.symbol)
+  const location = node.kind === 'code' && findLocation(report, node.source, node.symbol)
   const calls = incoming.filter((edge) => edge.kind === 'call' && edge.callee)
+  const change = node.changed && findChange(report, node.source, node.symbol)
   return (
-    <section className="map-card" aria-label="Selected box">
+    <section className={`map-card ${change ? 'is-wide' : ''}`} aria-label="Selected box">
       <button type="button" className="map-card-close" onClick={onClose}>Close</button>
       <h4><code>{node.name}</code></h4>
       <p>{location
@@ -117,11 +139,14 @@ function BoxCard({ report, selection, node, scene, onClose, onEvidence }) {
         : node.kind === 'code' && node.symbol === node.title && !node.title.includes('::')
           ? <SourceLocation report={report} source={node.source} path={node.title} start={1}>{node.title}</SourceLocation>
           : node.title}</p>
+      {location && <FunctionAbout report={report} source={node.source} id={node.symbol} />}
       {node.changed && <p>Changed in this {report.pull_request ? 'pull request' : 'comparison'}.</p>}
+      {change && <ChangedLines report={report} change={change} />}
       {node.route && <p>Handles <code>{node.route}</code></p>}
       {node.source === 'base' && <p>From the older version, before the deletion.</p>}
       {node.kind === 'test' && <>
         <p>{connectionLabel(node.item)}{node.item.edited ? ', edited in this change' : ''}</p>
+        {node.item.call && <p>Nearest test: <code>{symbolLabel(node.item.call.chain.at(-1)).name}()</code></p>}
         <button type="button" className="map-card-more" onClick={onEvidence}>Show the evidence below</button>
       </>}
       {calls.length > 0 && <ol>{calls.slice(0, 3).map((edge) => (
@@ -253,6 +278,8 @@ export default function TestMap({ report }) {
   const [showImports, setShowImports] = useState(true)
   const [tall, setTall] = useState(false)
   const [cardKey, setCardKey] = useState(null)
+  const [showChange, setShowChange] = useState(false)
+  const header = useRef(null)
   const evidence = useRef(null)
   const scene = useMemo(() => {
     if (!selection) return null
@@ -289,6 +316,12 @@ export default function TestMap({ report }) {
   }
   function openBox(node) {
     if (node.kind === 'more') { setExpanded(true); return }
+    if (node.kind === 'change') {
+      setShowChange(true)
+      setCardKey(null)
+      requestAnimationFrame(() => header.current?.scrollIntoView({ block: 'nearest' }))
+      return
+    }
     if (node.kind === 'target') { choose(node.target); return }
     if (node.kind === 'test') setSelectedPath(node.item.path)
     setCardKey(node.key)
@@ -302,6 +335,16 @@ export default function TestMap({ report }) {
     <section className={`test-map ${tall ? 'is-wide' : ''}`} aria-label="Test map">
       <TargetPicker targets={ordered} whole={whole} selection={selection} counts={counts} onSelect={choose} />
       <div className="test-map-main">
+        {!isWhole && <div className="change-header" ref={header}>
+          <div className="change-title">
+            <h3><code>{selection.kind === 'file' ? selection.name : `${selection.name}()`}</code></h3>
+            <button type="button" aria-expanded={showChange} aria-controls="change-panel" onClick={() => setShowChange(!showChange)}>
+              {showChange ? 'Hide what changed' : 'See what changed'}{selection.size && ` (${selection.size})`}
+            </button>
+          </div>
+          {selection.kind === 'function' && <FunctionAbout report={report} source={selection.source} id={selection.id} />}
+          {showChange && <ChangePanel report={report} selection={selection} onSelect={choose} />}
+        </div>}
         <div className={`run-first ${items[0] ? '' : 'is-empty'}`} role="status">
           {items[0]
             ? <p><span className="run-first-label">Run first for {selectionLabel(selection)}</span> <code>{items[0].path}</code></p>
@@ -315,10 +358,10 @@ export default function TestMap({ report }) {
           controls={<div className="map-options">
             {!isWhole && <div className="map-modes" role="group" aria-label="Map view">
               <button type="button" aria-pressed={!isSteps} onClick={() => changeMode('tests')}>Tests</button>
-              <button type="button" aria-pressed={isSteps} onClick={() => changeMode('steps')}>Steps</button>
+              <button type="button" aria-pressed={isSteps} onClick={() => changeMode('steps')}>Code in between</button>
             </div>}
             {importCount > 0 && <label className="map-check"><input type="checkbox" checked={showImports}
-              onChange={(event) => { setShowImports(event.target.checked); setCardKey(null) }} /> Import-only tests ({importCount})</label>}
+              onChange={(event) => { setShowImports(event.target.checked); setCardKey(null) }} /> Tests that only import it ({importCount})</label>}
           </div>}
           actions={<>
             <button type="button" aria-pressed={tall} onClick={() => setTall(!tall)}>{tall ? 'Shrink' : 'Expand'}</button>
@@ -334,7 +377,7 @@ export default function TestMap({ report }) {
           <span>Numbers show the order to run tests</span>
         </div>
         <p className="map-tip">{isWhole ? 'Changed files are in the middle, with stronger links on the right and import-only tests on the left. Select a file to open it. '
-          : isSteps ? 'Read from left to right: the change, the code that uses it, then the tests. Select a box to see the line of code. ' : ''}Drag to move. Hold Ctrl and scroll to zoom.</p>
+          : isSteps ? 'Read from left to right: the change, the code that uses it, then the tests. Select a box to see the line of code. ' : 'Select the black box to see what changed, or a test to see why it is here. '}Drag to move. Hold Ctrl and scroll to zoom.</p>
         {scene.hidden > 0 && <p className="ring-hidden">{isSteps
           ? <>{scene.hidden} more boxes are not drawn. <button type="button" className="map-link" onClick={() => setStepLimit(stepLimit + STEP_LIMIT)}>Show more</button></>
           : <>The map shows {shown.size} of {items.length} test files. <button type="button" className="map-link" onClick={() => setExpanded(true)}>Show all</button></>}</p>}
