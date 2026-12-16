@@ -254,6 +254,7 @@ input[aria-invalid="true"] { border-color: #a51b1b; }
 .run-first p { margin: 0; overflow-wrap: anywhere; }
 .run-first-label { display: block; color: #1f5c3a; font-size: 13px; font-weight: 650; }
 .run-first code { font-weight: 650; }
+.run-first-reason { margin-top: 6px !important; font-size: 14px; }
 .run-first-overall { margin-top: 6px !important; color: #555; font-size: 13px; }
 .ring-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 4px; color: #555; font-size: 12px; }
 .ring-legend span { display: inline-flex; align-items: center; gap: 6px; }

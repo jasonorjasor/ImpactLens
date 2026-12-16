@@ -222,3 +222,18 @@ test('the report lists test files when only module-level code changed', async ()
   const documentation = await render(makeReport())
   assert.doesNotMatch(documentation, /Test files to run/)
 })
+
+test('the opening advice mentions routes only when there are some', async () => {
+  const changed = { changed_symbols: [{ id: 'service.py::work', changed_lines: [2] }] }
+  const tests = { test_suggestions: [{ path: 'tests/test_work.py', reason: 'call', distance: 1, tests: ['test_work'], source: 'target' }] }
+  const route = { affected_routes: [{ symbol_id: 'service.py::work', method: 'GET', path: '/work' }] }
+
+  const withoutRoutes = await render(makeReport({ ...changed, ...tests }))
+  assert.match(withoutRoutes, /Start with the test files below, then inspect their evidence\./)
+  assert.doesNotMatch(withoutRoutes, /Report tab also lists/)
+
+  assert.match(await render(makeReport({ ...changed, ...tests, ...route })), /The Report tab also lists 1 route to review\./)
+
+  const neither = await render(makeReport(changed))
+  assert.match(neither, /No connected test files were found\. That does not mean the change is untested\./)
+})

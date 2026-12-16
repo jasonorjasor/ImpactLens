@@ -4,7 +4,8 @@ import { CallStep, SourceLocation } from './SourceEvidence.jsx'
 import { connectionEvidence, symbolLabel } from './impactGraph.js'
 import { shortCommit } from './pullRequest.js'
 import {
-  changeTargets, connectionLabel, defaultSelection, fileName, folderName, rankedTests, ringLayout, selectionLabel,
+  changeTargets, connectionLabel, defaultSelection, fileName, folderName, rankedTests, ringLayout, runFirstReason,
+  selectionLabel,
 } from './testMap.js'
 
 const DESIGN_WIDTH = 1000
@@ -255,6 +256,7 @@ export default function TestMap({ report }) {
   const layout = ringLayout(items)
   const shown = new Set([...layout.inner, ...layout.outer].map((item) => item.path))
   const overall = report.test_suggestions?.[0]
+  const reason = runFirstReason(items, selection, report.pull_request ? 'pull request' : 'comparison')
 
   function choose(target) { setSelection(target); setSelectedPath(null) }
   function inspect(item) {
@@ -268,8 +270,10 @@ export default function TestMap({ report }) {
       <div className="test-map-main">
         <div className={`run-first ${items[0] ? '' : 'is-empty'}`} role="status">
           {items[0]
-            ? <p><span className="run-first-label">Run first for {selectionLabel(selection)}</span> <code>{items[0].path}</code> · {items[0].edited && items[0].connection !== 'self' ? 'edited and ' : ''}{connectionLabel(items[0]).toLowerCase()}</p>
+            ? <p><span className="run-first-label">Run first for {selectionLabel(selection)}</span> <code>{items[0].path}</code>{!items[0].edited && ` · ${connectionLabel(items[0]).toLowerCase()}`}</p>
             : <p>No test files are connected to {selectionLabel(selection)}.</p>}
+          {reason && <p className="run-first-reason">{reason.text}
+            {reason.closestCall && <> Closest test that calls it: <code>{reason.closestCall.path}</code> {`(rank ${reason.closestCall.rank}, ${reason.closestCall.distance === 1 ? '1 call step' : `${reason.closestCall.distance} call steps`})`}.</>}</p>}
           {overall && overall.path !== items[0]?.path && <p className="run-first-overall">Across the whole {report.pull_request ? 'pull request' : 'comparison'}, <code>{overall.path}</code> ranks first.</p>}
         </div>
         <div className="ring-legend">

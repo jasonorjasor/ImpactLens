@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  changeTargets, connectionLabel, defaultSelection, rankedTests, ringLayout,
+  changeTargets, connectionLabel, defaultSelection, rankedTests, ringLayout, runFirstReason,
 } from '../src/testMap.js'
 import { fileCountCheck, pullRequestLinkError, pullRequestLinks } from '../src/pullRequest.js'
 import { renderComponent } from './renderComponent.js'
@@ -192,4 +192,48 @@ test('a whole-file selection shows a current call before a shorter call to delet
 
   const old = file.functions.find((item) => item.changeType === 'deleted')
   assert.equal(connectionLabel(rankedTests(report, old)[0]), 'Former call · 1 call step')
+})
+
+test('the run-first box says why the first test file ranks first', () => {
+  const report = makeReport()
+  const [file, testFile] = changeTargets(report)
+  const [verify, old] = file.functions
+  const reason = (selection, subject = report) => runFirstReason(rankedTests(subject, selection), selection, 'pull request')
+
+  // Edited, but connected only by an import: say so, and name the closest test that does call it.
+  assert.deepEqual(reason(verify), {
+    text: 'Edited in this pull request. No call to verify() was found; it only imports the changed file.',
+    closestCall: { path: 'tests/test_login.py', rank: 2, distance: 2 },
+  })
+  assert.deepEqual(reason(testFile), { text: 'This pull request changes this test file.', closestCall: null })
+  assert.deepEqual(reason(old, makeReport({ test_suggestions: [report.test_suggestions[2]] })), {
+    text: 'Before this pull request, it reached old(), which is now deleted, in 1 call step.', closestCall: null,
+  })
+
+  const traced = makeReport({ test_suggestions: [report.test_suggestions[1]] })
+  assert.deepEqual(reason(verify, traced), { text: 'It reaches verify() in 2 call steps.', closestCall: null })
+  const editedCall = makeReport({ test_suggestions: [{ ...report.test_suggestions[1], reason: 'edited' }] })
+  assert.equal(reason(verify, editedCall).text, 'Edited in this pull request. It reaches verify() in 2 call steps.')
+  const importOnly = makeReport({ test_suggestions: [report.test_suggestions[3]] })
+  assert.equal(reason(verify, importOnly).text, 'No call to verify() was found; it only imports the changed file through other files.')
+  assert.equal(reason(file, importOnly).text, 'No call to code in auth.py was found; it only imports the changed file through other files.')
+})
+
+test('a former call is not offered as the closest call', () => {
+  const report = makeReport()
+  const [file] = changeTargets(report)
+  const suggestions = [report.test_suggestions[0], report.test_suggestions[2]]
+  const items = rankedTests(makeReport({ test_suggestions: suggestions }), file)
+  assert.equal(items[1].former, true)
+  assert.equal(runFirstReason(items, file, 'comparison').closestCall, null)
+})
+
+test('the run-first box shows the reason and the closest call', async () => {
+  const { changed_symbols: [verify], test_suggestions: suggestions } = makeReport()
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport({
+    changed_python_files: ['app/auth.py'], changed_symbols: [verify],
+    test_suggestions: suggestions.filter((item) => item.path !== 'tests/test_old.py') }) })
+  assert.match(html, /No call to verify\(\) was found; it only imports the changed file\./)
+  assert.match(html, /Closest test that calls it: <code>tests\/test_login\.py<\/code> \(rank 2, 2 call steps\)\./)
+  assert.doesNotMatch(html, /edited and imports only/)
 })

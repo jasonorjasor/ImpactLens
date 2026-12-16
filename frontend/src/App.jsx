@@ -289,8 +289,11 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
             ? (report.changed_symbols.length === 1 ? '1 changed Python function or method detected.' : `${report.changed_symbols.length} changed Python functions or methods detected.`)
             : 'No changed Python functions or methods detected.'}</strong>{' '}
           {hasChanges
-            ? 'Start with the suggested routes and test files below, then inspect their evidence.'
+            ? (report.test_suggestions?.length > 0
+              ? 'Start with the test files below, then inspect their evidence.'
+              : 'No connected test files were found. That does not mean the change is untested.')
             : 'Other changes may still need review.'}
+          {hasChanges && report.affected_routes.length > 0 && ` The Report tab also lists ${report.affected_routes.length === 1 ? '1 route' : `${report.affected_routes.length} routes`} to review.`}
         </p>
         <p>{hasChanges
           ? 'ImpactLens reads source code. A link suggests a dependency; it does not mean anything failed.'
