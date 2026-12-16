@@ -223,17 +223,25 @@ test('the report lists test files when only module-level code changed', async ()
   assert.doesNotMatch(documentation, /Test files to run/)
 })
 
-test('the opening advice mentions routes only when there are some', async () => {
-  const changed = { changed_symbols: [{ id: 'service.py::work', changed_lines: [2] }] }
+test('the Report button says how many routes it lists, and only when there are some', async () => {
+  const changed = { changed_symbols: [{ id: 'service.py::work', path: 'service.py', changed_lines: [2] }] }
   const tests = { test_suggestions: [{ path: 'tests/test_work.py', reason: 'call', distance: 1, tests: ['test_work'], source: 'target' }] }
   const route = { affected_routes: [{ symbol_id: 'service.py::work', method: 'GET', path: '/work' }] }
 
-  const withoutRoutes = await render(makeReport({ ...changed, ...tests }))
-  assert.match(withoutRoutes, /Start with the test files below, then inspect their evidence\./)
-  assert.doesNotMatch(withoutRoutes, /Report tab also lists/)
+  assert.match(await render(makeReport({ ...changed, ...tests })), />Report<\/button>/)
+  assert.match(await render(makeReport({ ...changed, ...tests, ...route })), />Report \(1 route\)<\/button>/)
 
-  assert.match(await render(makeReport({ ...changed, ...tests, ...route })), /The Report tab also lists 1 route to review\./)
+  const unconnected = await render(makeReport({ ...changed, changed_python_files: ['service.py'] }), 'tests')
+  assert.match(unconnected, /No test file is connected to work\(\)\. That does not mean it is untested\./)
+})
 
-  const neither = await render(makeReport(changed))
-  assert.match(neither, /No connected test files were found\. That does not mean the change is untested\./)
+test('the map comes before the closed details, which keep the limits of the analysis', async () => {
+  const html = await render(makeReport({
+    changed_python_files: ['service.py'], changed_symbols: [{ id: 'service.py::work', path: 'service.py', changed_lines: [2] }],
+    analysis_warnings: [{ source: 'target', path: 'main.py', line: 3, message: 'dynamic prefix' }],
+  }), 'tests')
+  assert.match(html, /A link means a test may be affected, not that it fails\./)
+  assert.match(html, /<details class="report-details"><summary>Details and limits · 1 FastAPI declaration not fully traced/)
+  assert.ok(html.indexOf('report-details') < html.indexOf('aria-label="Test map"'))
+
 })

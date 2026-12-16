@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  changeTargets, connectionLabel, defaultSelection, rankedTests, ringLayout, runFirstReason,
+  changeTargets, connectionLabel, defaultSelection, rankedTests, ringLayout, ringSlots, runFirstReason,
 } from '../src/testMap.js'
-import { fileCountCheck, pullRequestLinkError, pullRequestLinks } from '../src/pullRequest.js'
+import { displayTitle, fileCountCheck, pullRequestLinkError, pullRequestLinks } from '../src/pullRequest.js'
 import { renderComponent } from './renderComponent.js'
 
 const call = (changed, chain, source = 'target') => ({ kind: 'call', changed, distance: chain.length - 1, source, chain })
@@ -112,7 +112,7 @@ test('the map answers which test to run first and shows the call site behind it'
   const report = makeReport({ test_suggestions: [suggestions[1], ...suggestions.slice(3)] })
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report })
   assert.match(html, /Run first for/)
-  assert.match(html, /<code>tests\/test_login.py<\/code> · traced call · 2 call steps/)
+  assert.match(html, /It reaches verify\(\) in 2 call steps\./)
   assert.match(html, /ring-node is-inner is-call/)
   assert.match(html, /ring-node is-outer is-import/)
   assert.match(html, /\+1 more import-only/)
@@ -122,8 +122,8 @@ test('the map answers which test to run first and shows the call site behind it'
   assert.match(html, /assert login\(user\)/)
   assert.match(html, /app\/views.py:7/)
   assert.match(html, /pull request head|newer version/)
-  assert.match(html, /Inner ring: traced call \(solid\)/)
-  assert.match(html, /Outer ring: imports only \(dashed\)/)
+  assert.match(html, /Calls the changed code/)
+  assert.match(html, /Only imports it/)
 })
 
 test('the report shows the compared pull request commits and an import root hint', async () => {
@@ -236,4 +236,42 @@ test('the run-first box shows the reason and the closest call', async () => {
   assert.match(html, /No call to verify\(\) was found; it only imports the changed file\./)
   assert.match(html, /Closest test that calls it: <code>tests\/test_login\.py<\/code> \(rank 2, 2 call steps\)\./)
   assert.doesNotMatch(html, /edited and imports only/)
+})
+
+test('every changed file and function is a visible button with its test file count', async () => {
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport() })
+  assert.doesNotMatch(html, /<select id="changed-target"/)
+  const list = html.slice(html.indexOf('aria-label="Changed code"'), html.indexOf('class="test-map-main"'))
+  assert.match(list, /<button[^>]*aria-pressed="(?:true|false)"[^>]*title="app\/auth\.py"/)
+  assert.match(list, /verify\(\)/)
+  assert.match(list, /old\(\)[\s\S]*?deleted/)
+  assert.match(list, /\d+ test files?</)
+  assert.equal(list.split('aria-pressed="true"').length - 1, 1)
+})
+
+test('map boxes never overlap, whatever the number of test files', () => {
+  const width = 210
+  const height = 50
+  const apart = (a, b, w = width, h = height) => Math.abs(a[0] - b[0]) >= w || Math.abs(a[1] - b[1]) >= h
+  for (let inner = 0; inner <= 6; inner += 1) {
+    for (let outer = 0; outer <= 8; outer += 1) {
+      const slots = ringSlots(inner, outer)
+      assert.equal(slots.inner.length, inner)
+      assert.equal(slots.outer.length, outer)
+      const all = [...slots.inner, ...slots.outer]
+      for (const [index, slot] of all.entries()) {
+        assert.ok(apart(slot, [0, 0], (width + 240) / 2, (height + 58) / 2), `${inner}/${outer} covers the center`)
+        for (const other of all.slice(index + 1)) assert.ok(apart(slot, other), `${inner}/${outer}: ${slot} and ${other}`)
+      }
+    }
+  }
+})
+
+test('pull request titles are shown without emoji', () => {
+  assert.equal(displayTitle({ number: 1, title: '🔒️ Ensure constant time' }), 'Ensure constant time')
+  assert.equal(displayTitle({ number: 1, title: '⬆ Bump httpx' }), 'Bump httpx')
+  assert.equal(displayTitle({ number: 1, title: 'Fix 👩🏽‍💻 login 🇫🇷 page' }), 'Fix login page')
+  assert.equal(displayTitle({ number: 1, title: 'Support Python 3.14 & café™ → #12 [skip]' }), 'Support Python 3.14 & café™ → #12 [skip]')
+  assert.equal(displayTitle({ number: 7, title: '🎉' }), 'Pull request #7')
+  assert.equal(displayTitle({ number: 7, title: null }), 'Pull request #7')
 })
