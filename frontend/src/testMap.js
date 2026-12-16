@@ -114,6 +114,44 @@ export function ringLayout(items, { innerLimit = INNER_LIMIT, outerLimit = OUTER
   }
 }
 
+const OUTER_SLOTS = [[-235, -192], [235, -192], [-385, -118], [385, -118], [-385, 118], [385, 118], [-235, 192], [235, 192]]
+const INNER_SLOTS = [
+  [],
+  [[0, -112]],
+  [[-285, 0], [285, 0]],
+  [[0, -112], [-285, 0], [285, 0]],
+  [[-262, -52], [262, -52], [-262, 52], [262, 52]],
+  [[0, -112], [-262, -52], [262, -52], [-262, 52], [262, 52]],
+  [[0, -112], [-262, -52], [262, -52], [-262, 52], [262, 52], [0, 112]],
+]
+const BALANCED_OUTER_SLOTS = [
+  [],
+  [[0, 192]],
+  [[-235, -192], [235, -192]],
+  [[-235, -192], [235, -192], [0, 192]],
+  [[-235, -192], [235, -192], [-235, 192], [235, 192]],
+  [[-235, -192], [235, -192], [-385, 118], [385, 118], [0, 192]],
+  [[-235, -192], [235, -192], [-385, 118], [385, 118], [-150, 192], [150, 192]],
+  [[-235, -192], [235, -192], [-385, -118], [385, -118], [-385, 118], [385, 118], [0, 192]],
+  OUTER_SLOTS,
+]
+
+/** Box centers relative to the changed code, spread evenly for the number of files on each ring.
+ * A full inner ring uses the bottom of the map, so the outer ring then keeps clear of it. */
+export function ringSlots(inner, outer) {
+  return { inner: INNER_SLOTS[inner], outer: inner === INNER_LIMIT ? OUTER_SLOTS.slice(0, outer) : BALANCED_OUTER_SLOTS[outer] }
+}
+
+/** A few words for the map and list, where the line style already says call or import. */
+export function shortLabel(item) {
+  if (item.connection === 'self') return 'Contains the change'
+  const kind = item.connection === 'call' ? 'call' : 'import'
+  const text = item.former ? `Former ${kind}`
+    : item.distance === 1 ? `Direct ${kind}`
+      : kind === 'call' ? `${item.distance} call steps` : `${item.distance} imports away`
+  return item.edited ? `Edited · ${text.toLowerCase()}` : text
+}
+
 export function connectionLabel(item) {
   if (item.connection === 'call') {
     const steps = item.distance === 1 ? '1 call step' : `${item.distance} call steps`

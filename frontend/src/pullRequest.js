@@ -49,3 +49,12 @@ export function fileCountCheck(pull) {
     ? { matches: true, text: `GitHub lists ${files(github)}; this comparison has the same ${compared}.` }
     : { matches: false, text: `GitHub lists ${files(github)}, but this comparison has ${compared}. The pull request may have changed since GitHub counted, or GitHub counted renames differently. Check the Files changed tab.` }
 }
+
+const EMOJI = /\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}(?=[\uFE0F\u{1F3FB}-\u{1F3FF}]))(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*/gu
+const LEADING_SYMBOLS = /^\s*(?:(?![©®™])\p{Extended_Pictographic}\s*)+/u
+
+/** The pull request title without emoji, which many projects use as category labels. */
+export function displayTitle(pull) {
+  const title = (pull.title || '').replace(EMOJI, '').replace(LEADING_SYMBOLS, '').replace(/\s+/g, ' ').trim()
+  return title || `Pull request #${pull.number}`
+}

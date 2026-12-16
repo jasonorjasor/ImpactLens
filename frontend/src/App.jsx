@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { requestAnalysis } from './api.js'
 import ImpactMap from './ImpactMap.jsx'
-import PullRequestSummary from './PullRequestSummary.jsx'
+import PullRequestHeading, { PullRequestCommits } from './PullRequestSummary.jsx'
 import ReviewBrief from './ReviewBrief.jsx'
 import TestMap from './TestMap.jsx'
 import { symbolLabel } from './impactGraph.js'
@@ -243,6 +243,9 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
     setView('map')
   }
   const hasChanges = report.changed_symbols.length > 0
+  const warnings = report.analysis_warnings || []
+  const hasDetails = Boolean(report.pull_request || report.import_root || warnings.length)
+  const routes = report.affected_routes.length
   const targetChangedIds = new Set(report.changed_symbols
     .filter((symbol) => symbol.change_type !== 'deleted')
     .map((symbol) => symbol.id))
@@ -270,7 +273,7 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
   )
   return (
     <div className="report">
-      {report.pull_request ? <PullRequestSummary pull={report.pull_request} importRoot={report.import_root} /> : (
+      {report.pull_request ? <PullRequestHeading pull={report.pull_request} /> : (
         <div className="report-heading">
           <div>
             <p className="eyebrow">Analysis result</p>
@@ -279,26 +282,27 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
           <p className="commit-pair">
             <span><span className="commit-label">Older</span> <code>{report.base_commit}</code></span>
             <span><span className="commit-label">Newer</span> <code>{report.target_commit}</code></span>
-            {report.import_root && <span><span className="commit-label">Root</span> <code>{report.import_root}</code></span>}
           </p>
         </div>
       )}
-      <div className="report-explainer">
-        <p>
-          <strong>{hasChanges
-            ? (report.changed_symbols.length === 1 ? '1 changed Python function or method detected.' : `${report.changed_symbols.length} changed Python functions or methods detected.`)
-            : 'No changed Python functions or methods detected.'}</strong>{' '}
-          {hasChanges
-            ? (report.test_suggestions?.length > 0
-              ? 'Start with the test files below, then inspect their evidence.'
-              : 'No connected test files were found. That does not mean the change is untested.')
-            : 'Other changes may still need review.'}
-          {hasChanges && report.affected_routes.length > 0 && ` The Report tab also lists ${report.affected_routes.length === 1 ? '1 route' : `${report.affected_routes.length} routes`} to review.`}
-        </p>
-        <p>{hasChanges
-          ? 'ImpactLens reads source code. A link suggests a dependency; it does not mean anything failed.'
-          : 'Class attributes, module-level code, documentation, and non-Python files can change without appearing here.'}</p>
-      </div>
+      {hasDetails && (
+        <details className="report-details">
+          <summary>Details and limits{warnings.length > 0 && ` · ${warnings.length} FastAPI ${warnings.length === 1 ? 'declaration' : 'declarations'} not fully traced`}</summary>
+          {report.pull_request && <PullRequestCommits pull={report.pull_request} />}
+          {report.import_root && <p>Python import root: <code>{report.import_root}</code></p>}
+          {warnings.length > 0 && <>
+            <p>Some FastAPI declarations could not be fully traced. Routes or dependencies may be missing.</p>
+            <Section title="Analysis limitations" items={warnings} collapseAfter={3} moreLabel="limitations"
+              renderItem={(item) => <><code>{item.path}:{item.line}</code> ({item.source === 'base' ? 'older version' : 'newer version'})<p>{item.message}</p></>} />
+          </>}
+        </details>
+      )}
+      {!hasChanges && (
+        <div className="report-explainer">
+          <p><strong>No changed Python functions or methods detected.</strong> Other changes may still need review.</p>
+          <p>Class attributes, module-level code, documentation, and non-Python files can change without appearing here.</p>
+        </div>
+      )}
       {report.import_root_hint && !report.import_root && (
         <div className="import-hint" role="note">
           <p><strong>Try the Python import root <code>{report.import_root_hint.folder}</code>.</strong>{' '}
@@ -318,22 +322,18 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
           />
         </div>
       )}
-      {report.analysis_warnings?.length > 0 && (
-        <details className="analysis-notice analysis-warnings">
-          <summary className="caution">Some FastAPI declarations could not be fully traced ({report.analysis_warnings.length}). Routes or dependencies may be missing. Show details</summary>
-          <Section title="Analysis limitations" items={report.analysis_warnings} collapseAfter={3} moreLabel="limitations"
-            renderItem={(item) => <><code>{item.path}:{item.line}</code> ({item.source === 'base' ? 'older version' : 'newer version'})<p>{item.message}</p></>} />
-        </details>
-      )}
       {report.evidence_limit && (
         <div className="analysis-notice">
           <p className="caution">ImpactLens stopped listing impact paths after reaching its limit of {report.evidence_limit.limit} {report.evidence_limit.resource}, so some paths are missing from the map. Changed code, callers, routes, and tests are complete.</p>
         </div>
       )}
-      {(hasChanges || report.changed_python_files?.length > 0) && <div ref={detail} className="view-switch analysis-detail" tabIndex={-1} role="group" aria-label="Result view">
+      {(hasChanges || report.changed_python_files?.length > 0) && <div className="view-bar analysis-detail" ref={detail} tabIndex={-1}>
+        <div className="view-switch" role="group" aria-label="Result view">
         <button type="button" aria-pressed={view === 'tests'} onClick={() => setView('tests')}>Test map</button>
         {hasChanges && <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>Call paths</button>}
-        <button type="button" aria-pressed={view === 'report'} onClick={() => setView('report')}>Report</button>
+        <button type="button" aria-pressed={view === 'report'} onClick={() => setView('report')}>{routes > 0 ? `Report (${routes} ${routes === 1 ? 'route' : 'routes'})` : 'Report'}</button>
+        </div>
+        <p>Read from source code, not run. A link means a test may be affected, not that it fails.</p>
       </div>}
       {view === 'tests' && (hasChanges || report.changed_python_files?.length > 0) && <TestMap report={report} />}
       {hasChanges && view === 'map' && <ImpactMap key={mapFocus?.requestId || 0} report={report} initialFocus={mapFocus} />}
@@ -398,16 +398,39 @@ export default function App() {
   const [error, setError] = useState('')
   const [linkError, setLinkError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [submitted, setSubmitted] = useState(null)
+  const [editing, setEditing] = useState(false)
+  const result = useRef(null)
+  const showForm = !report || editing
+  useEffect(() => {
+    if (!report) return
+    window.scrollTo(0, 0)
+    result.current?.focus({ preventScroll: true })
+  }, [report])
+
+  function toggleForm() {
+    if (editing) {
+      setMode(submitted.mode)
+      setForm(submitted.form)
+      setLinkError('')
+    }
+    setEditing(!editing)
+  }
 
   function updateField(event) {
     setForm({ ...form, [event.target.name]: event.target.value })
     if (event.target.name === 'pull_request_url') setLinkError('')
   }
 
-  async function submit(event, override = {}) {
-    event?.preventDefault()
+  function submitForm(event) {
+    event.preventDefault()
+    analyze({ mode, form })
+  }
+
+  async function analyze(request) {
+    const { mode, form } = request
     setError('')
-    const importRoot = (override.import_root ?? form.import_root).trim()
+    const importRoot = form.import_root.trim()
     let path = '/analyze'
     let payload
     if (mode === 'pull_request') {
@@ -424,6 +447,10 @@ export default function App() {
     }
     if (importRoot) payload.import_root = importRoot
     setReport(null)
+    setEditing(false)
+    setMode(mode)
+    setForm(form)
+    setSubmitted(request)
     setLoading(true)
     try {
       setReport(await requestAnalysis(payload, fetch, path))
@@ -439,17 +466,15 @@ export default function App() {
       <header className="site-header">
         <strong>ImpactLens</strong>
         <span className="brand-subtitle">Python change analysis</span>
+        {report && <button type="button" className="header-action" aria-expanded={editing} onClick={toggleForm}>{editing ? 'Cancel' : 'New analysis'}</button>}
       </header>
 
-      <div className="intro">
+      <div className={report ? 'visually-hidden' : 'intro'}>
         <h1>Which tests does this pull request need?</h1>
-        <p>
-          Paste a public GitHub pull request. ImpactLens reads the Python code it changes and
-          shows the test files to run first, with the source evidence behind each one.
-        </p>
+        <p>Paste a public GitHub pull request to see the Python code it changes and the tests connected to it.</p>
       </div>
 
-      <form className="analysis-form" onSubmit={submit} noValidate>
+      {showForm && <form className="analysis-form" onSubmit={submitForm} noValidate>
         <div className="mode-switch" role="group" aria-label="What to compare">
           <button type="button" aria-pressed={mode === 'pull_request'} onClick={() => setMode('pull_request')}>Pull request link</button>
           <button type="button" aria-pressed={mode === 'commits'} onClick={() => setMode('commits')}>Two commits</button>
@@ -469,7 +494,7 @@ export default function App() {
             />
             {linkError
               ? <p className="field-error" id="pull-request-error">{linkError}</p>
-              : <p className="field-help" id="pull-request-help">ImpactLens compares the pull request head with its merge base, like GitHub's Files changed tab. Public repositories only.</p>}
+              : <p className="field-help" id="pull-request-help">Public repositories only.</p>}
           </div>
         ) : (
           <>
@@ -518,17 +543,17 @@ export default function App() {
             onChange={updateField}
             aria-describedby="import-root-help"
           />
-          <p className="field-help" id="import-root-help">Use this when the Python code lives in a subfolder and its imports start there. For example, enter <code>backend</code> when <code>backend/app/main.py</code> is imported as <code>app.main</code>. Leave it empty if imports start at the repository root.</p>
+          <p className="field-help" id="import-root-help">The folder imports start from, if it is not the repository root. For example, <code>backend</code> when <code>backend/app/main.py</code> is imported as <code>app.main</code>.</p>
         </div>
         <button type="submit" disabled={loading}>
           {loading ? 'Analyzing…' : (mode === 'pull_request' ? 'Map this pull request' : 'Analyze changes')}
         </button>
         {loading && <p className="field-help" role="status">Downloading the repository and reading its Python files. This usually takes 10 to 40 seconds.</p>}
         {error && <p className="error" role="alert">{error}</p>}
-      </form>
+      </form>}
 
-      {report && <Report key={JSON.stringify([report.resolved_commits, report.import_root])} report={report} initialView="tests"
-        onUseImportRoot={(folder) => { setForm({ ...form, import_root: folder }); submit(null, { import_root: folder }) }} />}
+      {report && <div ref={result} tabIndex={-1} className="result"><Report key={JSON.stringify([report.resolved_commits, report.import_root])} report={report} initialView="tests"
+        onUseImportRoot={(folder) => analyze({ ...submitted, form: { ...submitted.form, import_root: folder } })} /></div>}
     </main>
   )
 }

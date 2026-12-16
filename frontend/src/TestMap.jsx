@@ -4,16 +4,14 @@ import { CallStep, SourceLocation } from './SourceEvidence.jsx'
 import { connectionEvidence, symbolLabel } from './impactGraph.js'
 import { shortCommit } from './pullRequest.js'
 import {
-  changeTargets, connectionLabel, defaultSelection, fileName, folderName, rankedTests, ringLayout, runFirstReason,
-  selectionLabel,
+  changeTargets, connectionLabel, defaultSelection, fileName, folderName, rankedTests, ringLayout, ringSlots, runFirstReason,
+  selectionLabel, shortLabel,
 } from './testMap.js'
 
 const DESIGN_WIDTH = 1000
 const HEIGHT = 470
 const CENTER = { width: 240, height: 58 }
 const NODE = { width: 210, height: 50 }
-const INNER_SLOTS = [[0, -112], [-262, -52], [262, -52], [-262, 52], [262, 52], [0, 112]]
-const OUTER_SLOTS = [[-235, -192], [235, -192], [-385, -118], [385, -118], [-385, 118], [385, 118], [-235, 192], [235, 192]]
 
 function BreakableName({ text }) {
   const parts = text.split(/(?<=[_.])/)
@@ -29,44 +27,57 @@ function changeTypeLabel(type) {
   return ({ added: 'Added', deleted: 'Deleted', renamed: 'Renamed' })[type] || 'Changed'
 }
 
-function optionText(item, counts) {
-  const count = counts.get(item.key) || 0
-  const tests = `${count} test ${count === 1 ? 'file' : 'files'}`
-  return item.kind === 'file'
-    ? `Whole file: ${item.path} (${tests})`
-    : `${item.name}() · ${changeTypeLabel(item.changeType).toLowerCase()} (${tests})`
+function TargetButton({ item, count, selected, onSelect }) {
+  const isFile = item.kind === 'file'
+  const change = isFile || item.changeType === 'changed' ? '' : changeTypeLabel(item.changeType).toLowerCase()
+  return (
+    <button type="button" className={`target-button is-${item.kind}`} aria-pressed={selected} title={isFile ? item.path : item.id}
+      onClick={() => onSelect(item)}>
+      <span className="target-name">
+        <code>{isFile ? item.name : `${item.name}()`}</code>
+        {isFile && folderName(item.path) && <span className="target-folder">{folderName(item.path)}</span>}
+        {change && <span className="target-change">{change}</span>}
+      </span>
+      <span className="target-count"><span aria-hidden="true">{count}</span><span className="visually-hidden">{count === 1 ? '1 test file' : `${count} test files`}</span></span>
+    </button>
+  )
 }
 
 function TargetPicker({ targets, selection, counts, onSelect }) {
   const [filter, setFilter] = useState('')
+  const list = useRef(null)
   const total = targets.reduce((sum, target) => sum + target.functions.length, 0)
   const query = filter.trim().toLowerCase()
-  const all = new Map(targets.flatMap((target) => [target, ...target.functions]).map((item) => [item.key, item]))
   const visible = targets
     .map((target) => ({ ...target, functions: target.functions.filter((item) => !query || item.id.toLowerCase().includes(query)) }))
     .filter((target) => !query || target.path.toLowerCase().includes(query) || target.functions.length)
-  const selectedVisible = visible.some((target) => target.key === selection.key || target.functions.some((item) => item.key === selection.key))
+  useEffect(() => {
+    const button = list.current?.querySelector('[aria-pressed="true"]')
+    if (button) list.current.scrollTop = Math.max(0, button.offsetTop - list.current.clientHeight / 2)
+  }, [])
   return (
-    <div className="target-picker">
-      <label htmlFor="changed-target">Changed code <span className="count">{targets.length} {targets.length === 1 ? 'file' : 'files'} · {total} {total === 1 ? 'function' : 'functions'}</span></label>
-      <div className="target-controls">
-        <select id="changed-target" value={selection.key} onChange={(event) => onSelect(all.get(event.target.value))}>
-          {!selectedVisible && <option value={selection.key}>{optionText(selection, counts)}</option>}
-          {visible.map((target) => (
-            <optgroup key={target.key} label={target.path}>
-              <option value={target.key}>{optionText(target, counts)}</option>
-              {target.functions.map((item) => <option key={item.key} value={item.key}>{optionText(item, counts)}</option>)}
-            </optgroup>
-          ))}
-        </select>
-        {total > 8 && <>
-          <label htmlFor="target-filter" className="visually-hidden">Filter changed code</label>
-          <input id="target-filter" type="search" placeholder="Filter files and functions" value={filter}
-            onChange={(event) => setFilter(event.target.value)} />
-        </>}
-      </div>
-      <p className="field-help">Files are ordered by their best-ranked test file. A whole-file selection also covers module-level code and every changed function in it.</p>
-    </div>
+    <section className="target-picker" aria-label="Changed code">
+      <h3>Changed code</h3>
+      <p className="target-summary"><span>{targets.length} {targets.length === 1 ? 'file' : 'files'}, {total} {total === 1 ? 'function' : 'functions'}</span><span aria-hidden="true">Tests</span></p>
+      {total > 8 && <>
+        <label htmlFor="target-filter" className="visually-hidden">Filter changed code</label>
+        <input id="target-filter" type="search" placeholder="Filter files and functions" value={filter}
+          onChange={(event) => setFilter(event.target.value)} />
+      </>}
+      <ul className="target-list" ref={list}>
+        {visible.map((target) => (
+          <li key={target.key}>
+            <TargetButton item={target} count={counts.get(target.key) || 0} selected={target.key === selection.key} onSelect={onSelect} />
+            {target.functions.length > 0 && <ul>
+              {target.functions.map((item) => <li key={item.key}>
+                <TargetButton item={item} count={counts.get(item.key) || 0} selected={item.key === selection.key} onSelect={onSelect} />
+              </li>)}
+            </ul>}
+          </li>
+        ))}
+        {!visible.length && <li className="target-empty">Nothing matches this filter.</li>}
+      </ul>
+    </section>
   )
 }
 
@@ -95,9 +106,10 @@ function RingMap({ selection, layout, items, selected, onSelect, onShowAll }) {
   const scale = Math.min(1, width / DESIGN_WIDTH)
   const center = { x: width / 2, y: HEIGHT / 2 }
   const place = ([dx, dy]) => ({ x: center.x + dx * scale, y: center.y + dy })
+  const slots = ringSlots(layout.inner.length, layout.outer.length)
   const nodes = [
-    ...layout.inner.map((item, index) => ({ item, ring: 'inner', ...place(INNER_SLOTS[index]) })),
-    ...layout.outer.map((item, index) => ({ item, ring: 'outer', ...place(OUTER_SLOTS[index]) })),
+    ...layout.inner.map((item, index) => ({ item, ring: 'inner', ...place(slots.inner[index]) })),
+    ...layout.outer.map((item, index) => ({ item, ring: 'outer', ...place(slots.outer[index]) })),
   ]
   return (
     <div className="ring-map" ref={container} style={{ height: HEIGHT }}>
@@ -125,15 +137,15 @@ function RingMap({ selection, layout, items, selected, onSelect, onShowAll }) {
           aria-label={`Rank ${item.rank}: ${item.path}, ${connectionLabel(item)}${item.edited ? ', edited in this change' : ''}`}
           onClick={() => onSelect(item)}>
           <span className="ring-rank">{item.rank}</span>
-          <code><BreakableName text={fileName(item.path)} /></code>
-          <span className="ring-kind">{item.edited && item.connection !== 'self' ? 'Edited · ' : ''}{connectionLabel(item)}</span>
+          <code className={fileName(item.path).length > 20 ? 'is-long' : undefined}><BreakableName text={fileName(item.path)} /></code>
+          <span className="ring-kind">{shortLabel(item)}</span>
         </button>
       ))}
       {layout.innerHidden > 0 && <button type="button" className="ring-more" style={{ left: center.x, top: center.y + 168 }}
         onClick={onShowAll}>+{layout.innerHidden} more edited or traced</button>}
       {layout.outerHidden > 0 && <button type="button" className="ring-more is-outer" style={{ left: center.x, top: center.y + 214 }}
         onClick={onShowAll}>+{layout.outerHidden} more import-only</button>}
-      {!items.length && <p className="ring-empty" style={{ top: center.y + 48 }}>No test file is connected to this change by calls or imports. That does not mean it is untested.</p>}
+      {!items.length && <p className="ring-empty" style={{ top: center.y + 48 }}>No connected test files</p>}
     </div>
   )
 }
@@ -157,17 +169,15 @@ function TestEvidence({ report, item, selection }) {
   const changedFunctions = report.changed_symbols.filter((symbol) => symbol.path === item.path)
   return (
     <section className="test-evidence" aria-label="Evidence for the selected test file" tabIndex={-1}>
-      <p className="eyebrow">Rank {item.rank} for {selectionLabel(selection)} · rank {item.globalRank} across the {report.pull_request ? 'pull request' : 'comparison'}</p>
       <h3><code>{item.path}</code></h3>
       <p className="evidence-tags">
         {item.edited && <span className="tag tag-edited">Edited in this change</span>}
         <span className={`tag tag-${item.connection}`}>{connectionLabel(item)}</span>
       </p>
-      {item.edited && item.connection !== 'self' && <p>Ranked {item.rank === 1 ? 'first' : 'with the edited files'} because this {report.pull_request ? 'pull request' : 'change'} edits it: edited tests often check the change itself.</p>}
       {item.connection === 'call' && <CallEvidence report={report} item={item} />}
       {item.connection === 'import' && item.former && <ImportEvidenceFormer report={report} item={item} />}
       {item.connection === 'import' && !item.former && <>
-        <p><strong>{item.path}</strong> loads <code>{item.imported.changed}</code> {item.imported.chain.some((path) => path.endsWith('conftest.py')) ? 'through imports and a pytest fixture' : 'through imports'}{item.distance > 1 ? `, ${item.distance} steps away` : ' directly'}, so its tests may use the changed code. ImpactLens did not find a call from one of its tests to {selection.kind === 'function' ? <code>{selection.name}()</code> : 'the changed functions'}, so treat this as possible, not confirmed.</p>
+        <p>Loads the changed file {item.imported.chain.some((path) => path.endsWith('conftest.py')) ? 'through imports and a pytest fixture' : item.distance > 1 ? `through ${item.distance} imports` : 'directly'}. No call to {selection.kind === 'function' ? <code>{selection.name}()</code> : 'the changed functions'} was found, so this link is possible, not confirmed.</p>
         <ImportChain report={report} chain={item.imported.chain} source={item.imported.source} />
       </>}
       {item.connection === 'self' && <p>This test file contains the selected change.</p>}
@@ -176,7 +186,6 @@ function TestEvidence({ report, item, selection }) {
         <ul className="plain-list">{changedFunctions.map((symbol) => <li key={symbol.id}><code>{symbol.qualname}</code> · {changeTypeLabel(symbol.change_type)}</li>)}</ul>
       </details>}
       <TestCommand key={item.path} paths={[item.path]} />
-      <p className="evidence-note">ImpactLens reads source code and has not run this test. A connection is a reason to run it, not a prediction that it fails.</p>
     </section>
   )
 }
@@ -223,14 +232,14 @@ function RankedList({ items, selected, onSelect, shown }) {
   return (
     <section className="ranked-tests" aria-label="Ranked test files">
       <h3>Test files to run <span className="count">{items.length}</span></h3>
-      <p className="section-description">Edited test files first, then traced calls by fewest steps, then files that only import the change by fewest imports.</p>
+      <p className="section-description">Edited files first, then calls, then imports. Nearest first.</p>
       <ol>
         {items.map((item) => (
           <li key={item.path}>
             <button type="button" aria-pressed={selected?.path === item.path} onClick={() => onSelect(item)}>
               <span className="ring-rank">{item.rank}</span>
               <code>{item.path}</code>
-              <span className="ranked-kind">{item.edited && item.connection !== 'self' ? 'Edited · ' : ''}{connectionLabel(item)}{!shown.has(item.path) ? ' · not drawn on the map' : ''}</span>
+              <span className="ranked-kind">{shortLabel(item)}{!shown.has(item.path) ? ' · not drawn on the map' : ''}</span>
             </button>
           </li>
         ))}
@@ -270,20 +279,20 @@ export default function TestMap({ report }) {
       <div className="test-map-main">
         <div className={`run-first ${items[0] ? '' : 'is-empty'}`} role="status">
           {items[0]
-            ? <p><span className="run-first-label">Run first for {selectionLabel(selection)}</span> <code>{items[0].path}</code>{!items[0].edited && ` · ${connectionLabel(items[0]).toLowerCase()}`}</p>
-            : <p>No test files are connected to {selectionLabel(selection)}.</p>}
+            ? <p><span className="run-first-label">Run first for {selectionLabel(selection)}</span> <code>{items[0].path}</code></p>
+            : <p>{`No test file is connected to ${selectionLabel(selection)}. That does not mean it is untested.`}</p>}
           {reason && <p className="run-first-reason">{reason.text}
             {reason.closestCall && <> Closest test that calls it: <code>{reason.closestCall.path}</code> {`(rank ${reason.closestCall.rank}, ${reason.closestCall.distance === 1 ? '1 call step' : `${reason.closestCall.distance} call steps`})`}.</>}</p>}
           {overall && overall.path !== items[0]?.path && <p className="run-first-overall">Across the whole {report.pull_request ? 'pull request' : 'comparison'}, <code>{overall.path}</code> ranks first.</p>}
         </div>
-        <div className="ring-legend">
-          <span><i className="legend-line is-call" /> Inner ring: traced call (solid) or edited · {items.filter((item) => item.group < 2).length}</span>
-          <span><i className="legend-line is-import" /> Outer ring: imports only (dashed) · {items.filter((item) => item.group === 2).length}</span>
-          <span><i className="legend-box is-edited" /> Edited test file</span>
-          <span><i className="legend-rank" /> Rank, 1 = run first</span>
-        </div>
         <RingMap selection={selection} layout={layout} items={items} selected={selected} onSelect={inspect}
           onShowAll={() => evidence.current?.querySelector('.ranked-tests')?.scrollIntoView({ block: 'start' })} />
+        {items.length > 0 && <div className="ring-legend">
+          <span><i className="legend-line is-call" /> Calls the changed code</span>
+          <span><i className="legend-line is-import" /> Only imports it</span>
+          <span><i className="legend-box is-edited" /> Edited in this {report.pull_request ? 'pull request' : 'comparison'}</span>
+          <span>Numbers show the order to run them</span>
+        </div>}
         {(layout.innerHidden > 0 || layout.outerHidden > 0) && <p className="ring-hidden">
           The map shows the top {shown.size} of {items.length} test files.
           {layout.innerHidden > 0 && ` ${layout.innerHidden} more edited or traced.`}
