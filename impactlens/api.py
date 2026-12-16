@@ -199,6 +199,7 @@ class AnalyzeResponse(ImpactSummary):
     test_links_limit: int | None = None
     changed_python_files: list[str] = []
     import_root_hint: ImportRootHint | None = None
+    import_root_detected: ImportRootHint | None = None
     pull_request: PullRequestInfo | None = None
     historical_impact: ImpactSummary
     analysis_errors: list[AnalysisError]
@@ -215,6 +216,12 @@ def _clean_import_root(value):
         return normalize_import_root((value or "").strip() or None)
     except ImportRootError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+def _import_root_options(value):
+    # An explicit "." keeps the repository root; only an empty field lets ImpactLens choose.
+    import_root = _clean_import_root(value)
+    return {"import_root": import_root} if (value or "").strip() else {"detect_import_root": True}
 
 
 def _run_analysis(work):
@@ -252,7 +259,7 @@ def analyze_repository_change(request: AnalyzeRequest):
             status_code=400,
             detail="repository must be a public HTTPS GitHub URL",
         )
-    import_root = _clean_import_root(request.import_root)
+    import_root_options = _import_root_options(request.import_root)
 
     def work():
         with open_repository(
@@ -264,7 +271,7 @@ def analyze_repository_change(request: AnalyzeRequest):
                 repository,
                 request.base_commit,
                 request.target_commit,
-                **({"import_root": import_root} if import_root else {}),
+                **import_root_options,
             )
             report["repository_url"] = normalize_github_url(request.repository).removesuffix(".git")
         return report
@@ -278,7 +285,7 @@ def analyze_pull_request_link(request: PullRequestAnalyzeRequest):
         owner, repository_name, number = parse_pull_request_url(request.pull_request_url)
     except PullRequestError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
-    import_root = _clean_import_root(request.import_root)
+    import_root_options = _import_root_options(request.import_root)
 
     def work():
         facts = fetch_pull_request(owner, repository_name, number)
@@ -288,7 +295,7 @@ def analyze_pull_request_link(request: PullRequestAnalyzeRequest):
             facts["head_sha"],
             fetch_refs=[pull_request_ref(number)],
         ) as repository:
-            report = analyze_pull_request(repository, facts, import_root=import_root)
+            report = analyze_pull_request(repository, facts, **import_root_options)
         report["repository_url"] = facts["repository_url"]
         return report
 

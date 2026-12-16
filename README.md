@@ -31,7 +31,8 @@ function or file: edited and traced test files sit on the inner ring with solid 
 files that only import the change sit on a dashed outer ring, and rank 1 is the file to
 run first. Select a test file to see the call sites and commit behind the connection, or
 the import chain for an import-only file. If the Python code lives in a subfolder such
-as `backend/`, set the import root; the report suggests one when most imports need it.
+as `backend/` and most imports need it, ImpactLens uses that folder and says so. Set the
+import root yourself under Advanced, or enter `.` to keep the repository root.
 Suggestions do not establish complete coverage.
 
 ## Learn more
@@ -63,7 +64,8 @@ that only load the changed file through imports or a requested `conftest.py`
 fixture (fewest imports first). The import group is a safety net: when a call
 cannot be resolved, for example a method on an object, the test file still appears.
 ImpactLens does not infer endpoint coverage from HTTP test requests.
-Projects that import Python modules from a subfolder can set `--import-root` in the CLI.
+The web app and the GitHub Action choose a clear import root automatically. In the CLI,
+set it with `--import-root`.
 
 FastAPI support includes explicit function parameter dependencies (`Depends(helper)`
 and inline `Annotated` forms), imported names, literal router prefixes, and direct

@@ -181,12 +181,13 @@ def changed_file_count(repository, base, target):
     return sum(1 for path in output.split(b"\0") if path)
 
 
-def analyze_pull_request(repository, facts, *, import_root=None):
+def analyze_pull_request(repository, facts, *, import_root=None, detect_import_root=False):
     """Compare the pull request head with its merge base, as GitHub's Files changed tab does."""
     from .git_analyzer import analyze_change
 
     base = merge_base(repository, facts["base_sha"], facts["head_sha"])
-    report = analyze_change(repository, base, facts["head_sha"], import_root=import_root)
+    report = analyze_change(repository, base, facts["head_sha"], import_root=import_root,
+                            detect_import_root=detect_import_root)
     report["pull_request"] = {
         **facts,
         "merge_base": base,

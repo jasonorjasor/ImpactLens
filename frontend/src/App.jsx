@@ -287,9 +287,10 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
       )}
       {hasDetails && (
         <details className="report-details">
-          <summary>Details and limits{warnings.length > 0 && ` · ${warnings.length} FastAPI ${warnings.length === 1 ? 'declaration' : 'declarations'} not fully traced`}</summary>
+          <summary>Details and limits{report.import_root_detected && ` · imports read from ${report.import_root}/`}{warnings.length > 0 && ` · ${warnings.length} FastAPI ${warnings.length === 1 ? 'declaration' : 'declarations'} not fully traced`}</summary>
           {report.pull_request && <PullRequestCommits pull={report.pull_request} />}
-          {report.import_root && <p>Python import root: <code>{report.import_root}</code></p>}
+          {report.import_root && !report.import_root_detected && <p>Python import root: <code>{report.import_root}</code></p>}
+          {report.import_root_detected && <p>{`Imports are read from ${report.import_root}/, because ${report.import_root_detected.imports} of them, such as `}<code>{report.import_root_detected.example}</code>{', only resolve there. To change this, set the Python import root in a new analysis.'}</p>}
           {warnings.length > 0 && <>
             <p>Some FastAPI declarations could not be fully traced. Routes or dependencies may be missing.</p>
             <Section title="Analysis limitations" items={warnings} collapseAfter={3} moreLabel="limitations"
@@ -534,7 +535,8 @@ export default function App() {
             </div>
           </>
         )}
-        <div className="import-root-field">
+        <details className="import-root-field" open={Boolean(form.import_root) || undefined}>
+          <summary>Advanced</summary>
           <label htmlFor="import_root">Python import root <span className="optional">(optional)</span></label>
           <input
             id="import_root"
@@ -543,8 +545,8 @@ export default function App() {
             onChange={updateField}
             aria-describedby="import-root-help"
           />
-          <p className="field-help" id="import-root-help">The folder imports start from, if it is not the repository root. For example, <code>backend</code> when <code>backend/app/main.py</code> is imported as <code>app.main</code>.</p>
-        </div>
+          <p className="field-help" id="import-root-help">The folder imports start from, if it is not the repository root. For example, <code>backend</code> when <code>backend/app/main.py</code> is imported as <code>app.main</code>. Leave it empty to let ImpactLens choose, or enter <code>.</code> for the repository root.</p>
+        </details>
         <button type="submit" disabled={loading}>
           {loading ? 'Analyzing…' : (mode === 'pull_request' ? 'Map this pull request' : 'Analyze changes')}
         </button>

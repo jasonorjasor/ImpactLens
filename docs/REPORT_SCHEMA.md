@@ -60,6 +60,8 @@ They indicate possible dependencies, not runtime failures or tests that were run
 - `import_root_hint` (optional, only without `import_root`): `folder`, `imports`,
   and an `example` module, when more of the project's imports resolve from inside
   that folder than from the repository root.
+- `import_root_detected` (optional): the same fields, when ImpactLens chose
+  `import_root` itself. The web app and the GitHub Action do this; the CLI does not.
 - `pull_request` (pull request analyses only): `number`, `title`, `html_url`,
   `state`, `merged`, `draft`, `repository` (the base repository GitHub reports,
   after any rename), `repository_url`, `base_ref`, `base_sha` (the base branch tip
