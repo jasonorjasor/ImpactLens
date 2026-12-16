@@ -129,3 +129,30 @@ export function connectionLabel(item) {
 export function selectionLabel(selection) {
   return selection.kind === 'file' ? selection.path : `${selection.name}()`
 }
+
+/** Why the first test file ranks first, in one or two sentences. When it has no traced call, also
+ * the nearest test file that does, so a weaker connection never looks like the strongest one. */
+export function runFirstReason(items, selection, changeName) {
+  const [first] = items
+  if (!first) return null
+  if (first.connection === 'self') return { text: `This ${changeName} changes this test file.`, closestCall: null }
+
+  const code = selection.kind === 'file' ? `code in ${fileName(selection.path)}` : selectionLabel(selection)
+  const steps = first.distance === 1 ? '1 call step' : `${first.distance} call steps`
+  const indirectly = first.distance > 1 ? ' through other files' : ''
+  let text
+  if (first.connection === 'call') {
+    text = first.former
+      ? `Before this ${changeName}, it reached ${symbolLabel(first.call.changed).name}(), which is now deleted, in ${steps}.`
+      : `It reaches ${code} in ${steps}.`
+  } else {
+    text = first.former
+      ? `Before this ${changeName}, it imported a file that is now deleted or moved${indirectly}.`
+      : `No call to ${code} was found; it only imports the changed file${indirectly}.`
+  }
+  const closest = first.connection === 'import' && items.find((item) => item.connection === 'call' && !item.former)
+  return {
+    text: first.edited ? `Edited in this ${changeName}. ${text}` : text,
+    closestCall: closest ? { path: closest.path, rank: closest.rank, distance: closest.distance } : null,
+  }
+}
