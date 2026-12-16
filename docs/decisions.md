@@ -187,3 +187,12 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. A summary written by a language model. Not chosen: it can be wrong in ways a reader cannot see, it would send source code to another service, and everything else on the map can be checked against a line of code.
 - Limitation. Many functions have no description (in fastapi-users #1369, 2 of 20 have one), so readers often get only the signature and the code. Changed lines outside functions are not shown. Line counts can differ from GitHub's, because each function is compared with its own older version. Long functions are cut at 80 lines.
 - Evidence. In nine pinned pull requests, every result except the new fields is identical to before. In template #1862, all 66 changed functions only moved, and the page now says their code is unchanged. Tests cover edited, added, deleted, moved, long, and undescribed functions. The views were opened in a browser on three real pull requests, without console errors or sideways scrolling down to 390 pixels.
+
+## 2026-12-15: Choose a clear import root automatically
+
+- Choice. When most of a project's own imports only resolve from one folder, the web app and the GitHub Action use that folder and say so. The import root field moved under "Advanced"; a folder entered there is never replaced, and `.` keeps the repository root. The CLI still uses only `--import-root`.
+- Reason. A first-time user who pasted template #2105 got a weak map and had to understand "import root" to fix it, although ImpactLens already knew the folder. This supports milestone 3, where someone new works from the link alone.
+- Safety. If the folder would make a module name ambiguous in either version, the result stays as it was, with the suggestion.
+- Alternative. Choosing it in the CLI too. Not done yet: the pinned cases and earlier measurements run without a root, and changing that default would make them hard to compare.
+- Limitation. Only one top-level folder is considered, so `services/api/src` still has to be entered. These projects are analyzed twice, which took 0.4 to 2.9 seconds longer.
+- Evidence. On the five pinned template pull requests, three go from 0 or 1 suggested test files to 7, one keeps its 7 and goes from 2 call paths to 121, and one changes no Python functions. No test file is lost, and the two paths that differ are now longer. The four fastapi-users cases are identical. In the app, #2105 shows the full map with only the link pasted.

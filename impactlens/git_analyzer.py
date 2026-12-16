@@ -604,8 +604,20 @@ def _attach_links(suggestions, links_by_source):
     return len(entries) if len(entries) > MAX_TEST_LINKS else None
 
 
-def analyze_change(repository, base_commit, target_commit=None, *, import_root=None):
+def analyze_change(repository, base_commit, target_commit=None, *, import_root=None, detect_import_root=False):
+    """Compare two versions. With detect_import_root, a clear import root is used without being asked for;
+    the result stays as it was when that folder would make a module name ambiguous."""
     import_root = normalize_import_root(import_root)
+    if detect_import_root and import_root is None:
+        plain = analyze_change(repository, base_commit, target_commit)
+        hint = plain.get("import_root_hint")
+        if hint is None:
+            return plain
+        try:
+            rooted = analyze_change(repository, base_commit, target_commit, import_root=hint["folder"])
+        except ImportRootError:
+            return plain
+        return {**rooted, "import_root_detected": hint}
     resolved_base = resolve_commit(repository, base_commit)
     resolved_target = resolve_commit(repository, target_commit) if target_commit is not None else None
     if import_root and not any(

@@ -44,7 +44,7 @@ def test_analyze_returns_a_validated_report(monkeypatch, tmp_path):
         calls.append(("load", args))
         yield tmp_path
 
-    def fake_analyzer(*args):
+    def fake_analyzer(*args, **options):
         calls.append(("analyze", args))
         return {
             "schema_version": 3,
@@ -167,7 +167,7 @@ def test_analyze_returns_post_analysis_size_error_and_releases_slot(monkeypatch,
         raise api.RepositoryLoadError("Repository is too large")
 
     monkeypatch.setattr(api, "open_repository", growing_repository)
-    monkeypatch.setattr(api, "analyze_change", lambda *args: empty_report())
+    monkeypatch.setattr(api, "analyze_change", lambda *args, **options: empty_report())
 
     first = client.post("/analyze", json=request)
     second = client.post("/analyze", json=request)
@@ -182,7 +182,7 @@ def test_analyze_rejects_a_malformed_analyzer_result(monkeypatch, tmp_path):
         yield tmp_path
 
     monkeypatch.setattr(api, "open_repository", fake_loader)
-    monkeypatch.setattr(api, "analyze_change", lambda *args: {"result": "unknown shape"})
+    monkeypatch.setattr(api, "analyze_change", lambda *args, **options: {"result": "unknown shape"})
 
     with pytest.raises(ResponseValidationError):
         client.post("/analyze", json=request)
@@ -214,7 +214,7 @@ def test_analyze_rejects_excess_concurrent_requests(monkeypatch, tmp_path):
         yield tmp_path
 
     monkeypatch.setattr(api, "open_repository", slow_loader)
-    monkeypatch.setattr(api, "analyze_change", lambda *args: empty_report())
+    monkeypatch.setattr(api, "analyze_change", lambda *args, **options: empty_report())
 
     with ThreadPoolExecutor(max_workers=1) as pool:
         first = pool.submit(client.post, "/analyze", json=request)
@@ -250,7 +250,7 @@ def test_two_analyses_run_while_a_third_is_rejected(monkeypatch, tmp_path):
                 active -= 1
 
     monkeypatch.setattr(api, "open_repository", slow_loader)
-    monkeypatch.setattr(api, "analyze_change", lambda *args: empty_report())
+    monkeypatch.setattr(api, "analyze_change", lambda *args, **options: empty_report())
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         first = pool.submit(client.post, "/analyze", json=request)
@@ -273,7 +273,7 @@ def test_analysis_timeout_returns_a_clear_response_and_releases_slot(monkeypatch
         yield tmp_path
 
     monkeypatch.setattr(api, "open_repository", fake_loader)
-    def timed_out(*args):
+    def timed_out(*args, **options):
         raise AnalysisTimeoutError("Analysis Git command timed out")
 
     monkeypatch.setattr(api, "analyze_change", timed_out)
@@ -281,7 +281,7 @@ def test_analysis_timeout_returns_a_clear_response_and_releases_slot(monkeypatch
     assert response.status_code == 504
     assert "timed out" in response.json()["detail"].lower()
 
-    monkeypatch.setattr(api, "analyze_change", lambda *args: empty_report())
+    monkeypatch.setattr(api, "analyze_change", lambda *args, **options: empty_report())
     assert client.post("/analyze", json=request).status_code == 200
 
 
@@ -293,7 +293,7 @@ def test_request_deadline_returns_504_and_releases_slot(monkeypatch, tmp_path):
     def fake_loader(*args):
         yield tmp_path
 
-    def slow_analyzer(*args):
+    def slow_analyzer(*args, **options):
         time.sleep(0.1)
         return empty_report()
 
@@ -303,7 +303,7 @@ def test_request_deadline_returns_504_and_releases_slot(monkeypatch, tmp_path):
     assert response.status_code == 504
     assert "deadline" in response.json()["detail"].lower()
 
-    monkeypatch.setattr(api, "analyze_change", lambda *args: empty_report())
+    monkeypatch.setattr(api, "analyze_change", lambda *args, **options: empty_report())
     assert client.post("/analyze", json=request).status_code == 200
 
 

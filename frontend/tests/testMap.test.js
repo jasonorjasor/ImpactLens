@@ -275,3 +275,12 @@ test('pull request titles are shown without emoji', () => {
   assert.equal(displayTitle({ number: 7, title: '🎉' }), 'Pull request #7')
   assert.equal(displayTitle({ number: 7, title: null }), 'Pull request #7')
 })
+
+test('an import root chosen automatically is stated once, without asking for another analysis', async () => {
+  const html = await renderComponent('/src/App.jsx', 'Report', {
+    report: makeReport({ import_root: 'backend', import_root_detected: { folder: 'backend', imports: 40, example: 'app.crud' } }),
+    initialView: 'tests', onUseImportRoot: () => {},
+  })
+  assert.match(html, /Imports are read from backend\/, because 40 of them, such as <code>app\.crud<\/code>/)
+  assert.doesNotMatch(html, /Analyze again with import root|Python import root: /)
+})

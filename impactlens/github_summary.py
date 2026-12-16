@@ -55,7 +55,8 @@ def format_markdown(report, limit=10):
         "",
         f"Compared {_code(_short(report['base_commit']))} (merge base) to "
         f"{_code(_short(report['target_commit']))} (pull request head)."
-        + (f" Python import root: {_code(report['import_root'])}." if report.get("import_root") else ""),
+        + (f" Python import root: {_code(report['import_root'])}"
+           f"{' (chosen automatically)' if report.get('import_root_detected') else ''}." if report.get("import_root") else ""),
         "",
         f"**{_count(len(changed), 'changed function')} · {_count(len(callers), 'unchanged caller')} · "
         f"{_count(len(suggestions), 'suggested test file')} ({traced} edited or reached through calls)**",
@@ -115,7 +116,8 @@ def main(arguments=None):
     parser.add_argument("--limit", type=int, default=10, help="Items shown per section")
     args = parser.parse_args(arguments)
     try:
-        report = analyze_change(args.repository, args.base_commit, args.head_commit, import_root=args.import_root)
+        report = analyze_change(args.repository, args.base_commit, args.head_commit, import_root=args.import_root,
+                                detect_import_root=args.import_root is None)
     except (ImportRootError, AnalysisGitError, AnalysisTimeoutError, AnalysisLimitExceeded) as error:
         print(f"## ImpactLens impact summary\n\nImpactLens could not analyze this change: {error}\n")
         return 1

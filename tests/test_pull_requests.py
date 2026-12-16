@@ -303,6 +303,12 @@ def test_commit_comparison_accepts_an_import_root(monkeypatch, tmp_path):
     assert response.status_code == 400
     assert seen == {"import_root": "backend"}
 
+    for given, options in [("", {"detect_import_root": True}), (".", {"import_root": None})]:
+        seen.clear()
+        client.post("/analyze", json={"repository": "https://github.com/owner/repo", "base_commit": "a",
+                                      "target_commit": "b", "import_root": given})
+        assert seen == options
+
 
 def test_loader_does_not_pin_an_ssl_backend_that_breaks_later_fetches(monkeypatch):
     """Debian's Git (used by the Docker image) supports only GnuTLS, so a saved
