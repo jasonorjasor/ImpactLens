@@ -237,3 +237,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Ranking a test that calls the change above an edited test that only loads the file. Not chosen here, because a ranking change needs a newly frozen benchmark set.
 - Limitation. The exact number of steps now appears only in the evidence. Showing the changed lines moves the map down by 60 to 100 pixels. The walk was done by the tool's own author, not by a new reader.
 - Evidence. On five pull requests, 680 map views have no overlapping boxes, and in 135 clicks the card never covered its box or left the screen.
+
+## 2026-12-17: Find the src folder when a package uses relative imports
+
+- Choice. When choosing the import root, relative imports no longer count as imports that already work from the repository root, unless the folder is itself a package. Imports of Python's standard library no longer count toward a folder.
+- Reason. Flask, Requests, and Click keep their code in `src/` and import it relatively inside the package. Those imports outvoted the tests, so no folder was chosen and only edited test files were suggested.
+- Alternative. Always using a folder named `src`. Not chosen, because the imports already show where the code starts, whatever the folder is called.
+- Limitation. Most of the added suggestions only load the changed file, and they cover nearly the whole test suite in these libraries. Their tests call methods on objects, which the analyzer rarely follows. The CLI still uses only `--import-root`.
+- Evidence. Suggested test files went from 1 to 9 in Requests #7502, 2 to 24 in Flask #6096, 5 to 24 in Flask #5928, and 11 to 44 in Click #3924. Rich #4076, Typer #2029, and all nine pinned cases are identical. In 14 other projects, all seven with a `src` folder are now found (Jinja and Werkzeug were missed before), and none of the rest chooses a folder.

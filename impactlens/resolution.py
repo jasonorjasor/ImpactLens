@@ -1,6 +1,7 @@
 """Turn module names, imports, and calls into the functions they refer to."""
 
 import ast
+import sys
 from pathlib import PurePosixPath
 
 from .parsing import extract_imports
@@ -193,14 +194,21 @@ def import_root_hint(files):
     folders = {file["path"].split("/", 1)[0] for file in files if "/" in file["path"]}
     counts = {}
     examples = {}
-    resolved = 0
+    resolved = relative = 0
     for file in files:
         for item in file["imports"]:
             module = item.get("resolved_module")
             if not module:
                 continue
-            if module in known or module.split(".", 1)[0] in known:
-                resolved += 1
+            top = module.split(".", 1)[0]
+            if module in known or top in known:
+                # Relative imports work from any folder, so they say nothing about where imports start.
+                if item["module"].startswith("."):
+                    relative += 1
+                else:
+                    resolved += 1
+                continue
+            if top in sys.stdlib_module_names:
                 continue
             for folder in folders:
                 if f"{folder}.{module}" in known:
@@ -209,6 +217,9 @@ def import_root_hint(files):
     if not counts:
         return None
     folder, imports = max(sorted(counts.items()), key=lambda item: item[1])
+    # A folder that is itself a package is normally imported by its own name.
+    if folder in modules:
+        resolved += relative
     # Only when most of the project's own imports would resolve from that folder instead.
     if imports < 3 or imports <= resolved:
         return None
