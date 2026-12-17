@@ -236,7 +236,7 @@ npm run dev
 
 Open the local URL printed by Vite. The frontend sends analysis requests to the API through the development proxy.
 
-Results open on the test map. Select a changed file or function to see its tests, or **Code in between** to see the functions that connect them. Drag to move the map, and hold Ctrl and scroll to zoom. Call paths shows one changed function and its callers, and Report lists every reported path.
+Results open on the test map. Select a changed file or function to see its tests, or **Code in between** to see the functions that connect them. Drag to move the map, and hold Ctrl and scroll to zoom. Report lists every reported path.
 
 Select a test file to see the lines of code behind its connection. Public GitHub analyses link to source at the exact analyzed commit. Local working-tree results show file locations without claiming a committed target snapshot.
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { changeTargets, rankedTests, WHOLE_CHANGE } from '../src/testMap.js'
-import { connectedTo, edgePath, fitView, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
+import { bringIntoView, connectedTo, edgePath, fitView, focusedStart, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
 import { renderComponent } from './renderComponent.js'
 
 const call = (changed, chain, source = 'target') => ({ kind: 'call', changed, distance: chain.length - 1, source, chain })
@@ -220,4 +220,32 @@ test('the map offers its views, zoom controls, and a whole change choice', async
   const single = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport({
     changed_python_files: ['app/auth.py'], changed_symbols: [makeReport().changed_symbols[0]] }) })
   assert.doesNotMatch(single, /Whole comparison/)
+})
+
+test('a changed function shows every route it handles, and a partial address is labeled', async () => {
+  const report = makeReport({ affected_routes: [
+    { symbol_id: 'app/auth.py::verify', method: 'GET', path: '/verify', registration: 'registered' },
+    { symbol_id: 'app/auth.py::verify', method: 'POST', path: '/check', registration: 'declared' },
+  ] })
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report })
+  assert.match(html, /Handles <code>GET \/verify<\/code>/)
+  assert.match(html, /Declares <code>POST \/check<\/code>\. No app registration was found/)
+})
+
+test('a link from the report opens its test, its changed function, or code beyond the first boxes', () => {
+  const callers = Array.from({ length: 60 }, (_, index) => ({ source: 'target', symbols: ['app/auth.py::verify', `app/many.py::caller_${index}`] }))
+  const report = makeReport({ evidence_paths: callers })
+  const verify = changeTargets(report)[0].functions[0]
+  const items = rankedTests(report, verify)
+  const start = (identifier) => focusedStart(report, verify, items, identifier)
+  assert.deepEqual(start('tests/test_login.py::test_login'), { limit: 40, cardKey: 'test:tests/test_login.py', testPath: 'tests/test_login.py' })
+  assert.deepEqual(start('app/auth.py::verify'), { limit: 40, cardKey: null, testPath: null })
+  assert.deepEqual(start('app/many.py::caller_59'), { limit: Infinity, cardKey: 'code:target:app/many.py::caller_59', testPath: null })
+})
+
+test('opening a box moves the view only when the box is outside it', () => {
+  const view = { x: 0, y: 0, k: 1 }
+  const box = { x: 100, y: 100, width: 50, height: 20 }
+  assert.equal(bringIntoView(view, box, 400, 300), view)
+  assert.deepEqual(bringIntoView(view, { ...box, x: 900 }, 400, 300), { x: -700, y: 50, k: 1 })
 })

@@ -1,5 +1,3 @@
-import { nodeKey } from './impactGraph.js'
-
 function withoutCycle(identifier) {
   return identifier.replace(/ \(cycle\)$/, '')
 }
@@ -22,7 +20,7 @@ function snapshotBrief(report, source) {
     const rootId = useDirect ? direct : path?.symbols[0]
     return {
       direct: Boolean(direct), roots,
-      focus: rootId ? { source, rootKey: nodeKey(source, rootId), identifier } : null,
+      focus: rootId ? { source, root: rootId, identifier } : null,
     }
   }
 

@@ -1,4 +1,4 @@
-import { symbolLabel } from './impactGraph.js'
+import { symbolLabel } from './connections.js'
 
 export const INNER_LIMIT = 6
 export const OUTER_LIMIT = 8

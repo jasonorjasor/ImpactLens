@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { requestAnalysis } from './api.js'
-import ImpactMap from './ImpactMap.jsx'
 import PullRequestHeading, { PullRequestCommits } from './PullRequestSummary.jsx'
 import ReviewBrief from './ReviewBrief.jsx'
 import TestMap from './TestMap.jsx'
-import { symbolLabel } from './impactGraph.js'
+import { symbolLabel } from './connections.js'
 import { PULL_REQUEST_EXAMPLE, pullRequestLinkError } from './pullRequest.js'
 
 const initialForm = {
@@ -232,15 +231,11 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
   const [view, setView] = useState(initialView)
   const [mapFocus, setMapFocus] = useState(null)
   const detail = useRef(null)
-  useEffect(() => {
-    if (mapFocus && view === 'map') {
-      detail.current?.scrollIntoView({ block: 'start' })
-      detail.current?.focus({ preventScroll: true })
-    }
-  }, [mapFocus, view])
   function explore(focus) {
-    setMapFocus((previous) => ({ ...focus, requestId: (previous?.requestId || 0) + 1 }))
-    setView('map')
+    setMapFocus(focus)
+    setView('tests')
+    detail.current?.focus({ preventScroll: true })
+    detail.current?.scrollIntoView({ block: 'start' })
   }
   const hasChanges = report.changed_symbols.length > 0
   const warnings = report.analysis_warnings || []
@@ -331,13 +326,11 @@ export function Report({ report, initialView = 'report', onUseImportRoot }) {
       {(hasChanges || report.changed_python_files?.length > 0) && <div className="view-bar analysis-detail" ref={detail} tabIndex={-1}>
         <div className="view-switch" role="group" aria-label="Result view">
         <button type="button" aria-pressed={view === 'tests'} onClick={() => setView('tests')}>Test map</button>
-        {hasChanges && <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>Call paths</button>}
         <button type="button" aria-pressed={view === 'report'} onClick={() => setView('report')}>{routes > 0 ? `Report (${routes} ${routes === 1 ? 'route' : 'routes'})` : 'Report'}</button>
         </div>
         <p>Read from source code, not run. A link means a test may be affected, not that it fails.</p>
       </div>}
-      {view === 'tests' && (hasChanges || report.changed_python_files?.length > 0) && <TestMap report={report} />}
-      {hasChanges && view === 'map' && <ImpactMap key={mapFocus?.requestId || 0} report={report} initialFocus={mapFocus} />}
+      {view === 'tests' && (hasChanges || report.changed_python_files?.length > 0) && <TestMap report={report} focus={mapFocus} />}
       {!hasChanges && report.changed_python_files?.length > 0 && view === 'report' && testFiles}
       {hasChanges && view === 'report' && (
         <>

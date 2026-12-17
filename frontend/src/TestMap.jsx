@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChangedLines, FunctionAbout } from './FunctionDetails.jsx'
-import { findChange, findLocation } from './functionFacts.js'
+import { ChangedLines, FunctionAbout, FunctionRoutes } from './FunctionDetails.jsx'
+import { findChange, findLocation, findLocations } from './functionFacts.js'
 import MapCanvas from './MapCanvas.jsx'
-import { overviewScene, ringScene, sceneToSvg, STEP_LIMIT, stepsScene } from './mapScene.js'
+import { focusedStart, overviewScene, ringScene, sceneToSvg, STEP_LIMIT, stepsScene } from './mapScene.js'
 import { TestCommand } from './ReviewBrief.jsx'
 import { CallStep, SourceLocation } from './SourceEvidence.jsx'
-import { connectionEvidence, symbolLabel } from './impactGraph.js'
+import { connectionEvidence, symbolLabel } from './connections.js'
 import { shortCommit } from './pullRequest.js'
 import {
   changeTargets, connectionLabel, defaultSelection, folderName, rankedTests, runFirstReason, selectionLabel, shortLabel,
@@ -129,6 +129,7 @@ function BoxCard({ report, selection, node, scene, onClose, onEvidence }) {
   const incoming = node.kind === 'code' ? scene.edges.filter((edge) => edge.to === node.key) : []
   const location = node.kind === 'code' && findLocation(report, node.source, node.symbol)
   const calls = incoming.filter((edge) => edge.kind === 'call' && edge.callee)
+  const definitions = node.kind === 'code' && !location ? findLocations(report, node.source, node.symbol) : []
   const change = node.changed && findChange(report, node.source, node.symbol)
   return (
     <section className={`map-card ${change ? 'is-wide' : ''}`} aria-label="Selected box">
@@ -142,7 +143,9 @@ function BoxCard({ report, selection, node, scene, onClose, onEvidence }) {
       {location && <FunctionAbout report={report} source={node.source} id={node.symbol} />}
       {node.changed && <p>Changed in this {report.pull_request ? 'pull request' : 'comparison'}.</p>}
       {change && <ChangedLines report={report} change={change} />}
-      {node.route && <p>Handles <code>{node.route}</code></p>}
+      {definitions.length > 1 && <p>Several definitions share this name: {definitions.map((item, index) => <span key={item.line_start}>{index > 0 && ', '}
+        <SourceLocation report={report} source={node.source} path={item.path} start={item.line_start} end={item.line_end}>line {item.line_start}</SourceLocation></span>)}.</p>}
+      {node.route && <FunctionRoutes report={report} source={node.source} id={node.symbol} />}
       {node.source === 'base' && <p>From the older version, before the deletion.</p>}
       {node.kind === 'test' && <>
         <p>{connectionLabel(node.item)}{node.item.edited ? ', edited in this change' : ''}</p>
@@ -156,6 +159,26 @@ function BoxCard({ report, selection, node, scene, onClose, onEvidence }) {
       {incoming.filter((edge) => edge.kind === 'import').slice(0, 3).map((edge) => (
         <p key={edge.key}>Loads <code>{edge.from === 'change' ? selection.path : scene.nodes.find((item) => item.key === edge.from).title}</code> {edge.from !== 'change' && edge.from.endsWith('conftest.py') ? 'through a pytest fixture' : 'through an import'}.</p>
       ))}
+    </section>
+  )
+}
+
+/** The code between the change and its tests, as a list for screens too small for the map. */
+function CodeList({ report, selection, items, openKey }) {
+  const scene = useMemo(() => stepsScene(report, selection, items), [report, selection, items])
+  const code = scene.nodes.filter((node) => node.kind === 'code' && node.symbol.includes('::'))
+  if (!code.length) return null
+  return (
+    <section className="code-list" aria-label="Code that uses the change">
+      <h3>Code that uses it <span className="count">{code.length}</span></h3>
+      <ul>{code.map((node) => {
+        const edge = scene.edges.find((item) => item.to === node.key && item.callee)
+        return <li key={node.key}><details open={node.key === openKey}>
+          <summary><code>{node.name}</code> {node.route || node.detail}</summary>
+          {edge && <ol><CallStep report={report} source={edge.source} step={connectionEvidence(report, edge.source, [edge.callee, edge.caller])[0]} /></ol>}
+        </details></li>
+      })}</ul>
+      {scene.hidden > 0 && <p>{scene.hidden} more {scene.hidden === 1 ? 'is' : 'are'} listed under Report.</p>}
     </section>
   )
 }
@@ -258,7 +281,8 @@ function RankedList({ items, selected, onSelect, shown }) {
   )
 }
 
-export default function TestMap({ report }) {
+/** With `focus`, opens on that changed function and the code or test linked from the report. */
+export default function TestMap({ report, focus }) {
   const changeName = report.pull_request ? 'pull request' : 'comparison'
   const whole = useMemo(() => ({ ...WHOLE_CHANGE, title: `Whole ${changeName}`, label: `the whole ${changeName}` }), [changeName])
   const targets = useMemo(() => changeTargets(report), [report])
@@ -268,17 +292,19 @@ export default function TestMap({ report }) {
     const first = (target) => Math.min(...[target, ...target.functions].map((item) => rankedTests(report, item)[0]?.globalRank ?? Infinity))
     return [...targets].sort((left, right) => first(left) - first(right) || Number(left.isTest) - Number(right.isTest) || left.path.localeCompare(right.path))
   }, [report, targets])
-  const [selection, setSelection] = useState(() => defaultSelection(report, targets))
+  const focused = focus && targets.flatMap((target) => target.functions).find((item) => item.id === focus.root && item.source === focus.source)
+  const [start] = useState(() => (focused ? focusedStart(report, focused, rankedTests(report, focused), focus.identifier) : null))
+  const [selection, setSelection] = useState(() => focused || defaultSelection(report, targets))
   const items = useMemo(() => (selection ? rankedTests(report, selection) : []), [report, selection])
-  const [selectedPath, setSelectedPath] = useState(null)
+  const [selectedPath, setSelectedPath] = useState(start?.testPath || null)
   const selected = items.find((item) => item.path === selectedPath) || items[0] || null
-  const [mode, setMode] = useState('tests')
+  const [mode, setMode] = useState(start ? 'steps' : 'tests')
   const [expanded, setExpanded] = useState(false)
-  const [stepLimit, setStepLimit] = useState(STEP_LIMIT)
+  const [stepLimit, setStepLimit] = useState(start?.limit || STEP_LIMIT)
   const [showImports, setShowImports] = useState(true)
   const [tall, setTall] = useState(false)
-  const [cardKey, setCardKey] = useState(null)
-  const [showChange, setShowChange] = useState(false)
+  const [cardKey, setCardKey] = useState(start?.cardKey || null)
+  const [showChange, setShowChange] = useState(Boolean(start && !start.cardKey))
   const header = useRef(null)
   const evidence = useRef(null)
   const scene = useMemo(() => {
@@ -343,6 +369,7 @@ export default function TestMap({ report }) {
             </button>
           </div>
           {selection.kind === 'function' && <FunctionAbout report={report} source={selection.source} id={selection.id} />}
+          {selection.kind === 'function' && <FunctionRoutes report={report} source={selection.source} id={selection.id} />}
           {showChange && <ChangePanel report={report} selection={selection} onSelect={choose} />}
         </div>}
         <div className={`run-first ${items[0] ? '' : 'is-empty'}`} role="status">
@@ -354,7 +381,7 @@ export default function TestMap({ report }) {
           {overall && !isWhole && overall.path !== items[0]?.path && <p className="run-first-overall">Across the whole {changeName}, <code>{overall.path}</code> ranks first.</p>}
         </div>
         <MapCanvas scene={scene} sceneKey={[selection.key, mode, expanded, stepLimit, showImports].join()} tall={tall}
-          selectedKey={card ? card.key : !isWhole && selected ? `test:${selected.path}` : null} onSelect={openBox}
+          openAt={card?.key} selectedKey={card ? card.key : !isWhole && selected ? `test:${selected.path}` : null} onSelect={openBox}
           controls={<div className="map-options">
             {!isWhole && <div className="map-modes" role="group" aria-label="Map view">
               <button type="button" aria-pressed={!isSteps} onClick={() => changeMode('tests')}>Tests</button>
@@ -379,10 +406,11 @@ export default function TestMap({ report }) {
         <p className="map-tip">{isWhole ? 'Changed files are in the middle, with stronger links on the right and import-only tests on the left. Select a file to open it. '
           : isSteps ? 'Read from left to right: the change, the code that uses it, then the tests. Select a box to see the line of code. ' : 'Select the black box to see what changed, or a test to see why it is here. '}Drag to move. Hold Ctrl and scroll to zoom.</p>
         {scene.hidden > 0 && <p className="ring-hidden">{isSteps
-          ? <>{scene.hidden} more boxes are not drawn. <button type="button" className="map-link" onClick={() => setStepLimit(stepLimit + STEP_LIMIT)}>Show more</button></>
+          ? <>{scene.hidden} more {scene.hidden === 1 ? 'box is' : 'boxes are'} not drawn. <button type="button" className="map-link" onClick={() => setStepLimit(stepLimit + STEP_LIMIT)}>Show more</button></>
           : <>The map shows {shown.size} of {items.length} test files. <button type="button" className="map-link" onClick={() => setExpanded(true)}>Show all</button></>}</p>}
         {expanded && <p className="ring-hidden">Showing every test file. <button type="button" className="map-link" onClick={() => setExpanded(false)}>Show fewer</button></p>}
         {report.test_links_limit && <p className="map-note">This change has {report.test_links_limit} test connections; only the first 5,000 are shown, so some import-only files may be missing here.</p>}
+        {!isWhole && <CodeList report={report} selection={selection} items={items} openKey={cardKey} />}
         <div className="test-map-detail" ref={evidence}>
           {selected && <TestEvidence key={`${selection.key}:${selected.path}`} report={report} item={selected} selection={selection} />}
           <RankedList items={items} selected={selected} onSelect={inspect} shown={shown} />

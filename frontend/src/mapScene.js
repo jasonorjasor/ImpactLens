@@ -1,4 +1,5 @@
-import { symbolLabel } from './impactGraph.js'
+import { symbolLabel } from './connections.js'
+import { findRoutes } from './functionFacts.js'
 import {
   fileName, folderName, INNER_LIMIT, OUTER_LIMIT, rankedTests, ringLayout, ringSlots, selectionLabel, shortLabel,
 } from './testMap.js'
@@ -79,12 +80,11 @@ export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}
   const isFile = selection.kind === 'file'
 
   function codeNode(source, id) {
-    const summary = source === 'base' ? report.historical_impact : report
-    const route = (summary?.affected_routes || []).find((item) => item.symbol_id === id)
+    const [route, ...otherRoutes] = findRoutes(report, source, id)
     const { file, name } = symbolLabel(id)
     return {
       key: `code:${source}:${id}`, kind: 'code', ...CODE, symbol: id, source, title: id, name: `${name}()`, detail: fileName(file),
-      route: route && `${route.method} ${route.path}`,
+      route: route && `${route.method} ${route.path}${otherRoutes.length ? ` +${otherRoutes.length}` : ''}`,
       changed: report.changed_symbols.some((symbol) => symbol.id === id && (symbol.change_type === 'deleted') === (source === 'base')),
     }
   }
@@ -133,6 +133,17 @@ export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}
     add(chain, 'call', path.source, path.source === 'base')
   }
   return { shape: 'flow', rings: [], nodes: columns(nodes, edges), edges: [...edges.values()], hidden: skipped.size }
+}
+
+/** Opens the function that a link in the report points to, with the box that stands for it. */
+export function focusedStart(report, selection, items, identifier) {
+  const path = symbolLabel(identifier).file
+  const scene = stepsScene(report, selection, items)
+  const find = ({ nodes }) => nodes.find((node) => node.kind === 'code' && node.symbol === identifier)
+    || nodes.find((node) => node.kind === 'test' && node.title === path)
+  const limit = identifier === selection.id || find(scene) ? STEP_LIMIT : Infinity
+  const node = identifier === selection.id ? null : find(limit === STEP_LIMIT ? scene : stepsScene(report, selection, items, { limit }))
+  return { limit, cardKey: node?.key || null, testPath: node?.kind === 'test' ? path : null }
 }
 
 /** One column for each step away from the change; a box sits near the boxes that lead to it. */
@@ -248,6 +259,16 @@ export function fitView(scene, width, height, smallest = MIN_ZOOM) {
     y: height / 2 - middle * k,
     k,
   }
+}
+
+/** Moves the view only when the box is not completely visible. */
+export function bringIntoView(view, node, width, height) {
+  const x = node.x * view.k + view.x
+  const y = node.y * view.k + view.y
+  const halfWidth = (node.width * view.k) / 2
+  const halfHeight = (node.height * view.k) / 2
+  if (x >= halfWidth && y >= halfHeight && x + halfWidth <= width && y + halfHeight <= height) return view
+  return { ...view, x: view.x + width / 2 - x, y: view.y + height / 2 - y }
 }
 
 export function zoomAt(view, factor, point) {

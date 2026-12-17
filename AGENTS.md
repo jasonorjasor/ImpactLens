@@ -50,5 +50,4 @@ Milestones, each with its check:
 8. When a changed file stops parsing, the report lists it under files not analyzed but does not suggest the tests that import it. Suggest them with their own label, not as a former import.
 9. Working-tree comparisons skip a file name that is not valid UTF-8 without a message; commit comparisons list it under files not analyzed.
 10. Follow requests made with FastAPI's test client, such as `client.post("/login/access-token")`, to the route they reach. On template #2105 this connects `test_login.py` to `authenticate()`, which the map now shows as import-only. Match only when the method and full path resolve to one route; score on a newly frozen set.
-11. Remove the separate Call paths view once the map's Code in between view is confirmed to cover it.
-12. Show changed lines outside functions (imports, constants, class fields). The map lists those files but not what changed in them.
+11. Show changed lines outside functions (imports, constants, class fields). The map lists those files but not what changed in them.

@@ -1,4 +1,4 @@
-import { findLocation } from './functionFacts.js'
+import { findLocation, findRoutes } from './functionFacts.js'
 import { SourceLocation } from './SourceEvidence.jsx'
 
 const SIGNS = { added: '+', removed: '-', same: ' ' }
@@ -11,6 +11,14 @@ export function FunctionAbout({ report, source, id }) {
     {location.description && <p>{location.description}</p>}
     <code className="function-signature">{location.signature}</code>
   </div>
+}
+
+/** The web addresses a function handles. */
+export function FunctionRoutes({ report, source, id }) {
+  return findRoutes(report, source, id).map((route) => <p key={`${route.method} ${route.path}`}>
+    {route.registration === 'declared' ? 'Declares' : 'Handles'} <code>{route.method} {route.path}</code>
+    {route.registration === 'declared' && '. No app registration was found, so this may be part of the address'}.
+  </p>)
 }
 
 /** The lines that changed inside one function, with three unchanged lines around them. */

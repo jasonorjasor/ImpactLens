@@ -204,3 +204,12 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Adding more instructions to `AGENTS.md`. Not chosen, because nothing enforces them.
 - Limitation. CI still runs the tests only on Python 3.14, and the frontend has no such rules yet.
 - Evidence. Reports, terminal text, and summaries are identical to before in 36 comparisons on the nine pinned pull requests. So are 64 comparisons from this repository's history and 6,000 generated FastAPI projects.
+
+## 2026-12-16: Keep one map
+
+- Choice. The separate Call paths view is gone. Links in Report now open the test map on the changed function, with the linked route or test selected.
+- Reason. Two maps showed the same connections, so a first-time reader had to learn which one to use. This supports milestone 3.
+- Added first. The map now lists every route a function handles, including the changed function itself, and says when several definitions share a name. On phones, where the map is hidden, the same code appears as a list.
+- Alternative. Keeping both. Not chosen, because every change to the map would have to be made twice.
+- Limitation. A function that calls back to earlier code is no longer drawn with a returning arrow. Report still lists that path.
+- Evidence. For 356 changed functions in the pinned comparisons, the map contains every function and connection that Call paths showed. None of those reports has a returning call, so that case is covered only by tests. In a browser, all 35 report links on three real pull requests open the right box.

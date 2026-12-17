@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { symbolLabel } from './impactGraph.js'
+import { symbolLabel } from './connections.js'
 import { buildReviewBrief, suggestedTestCommand } from './reviewBrief.js'
 
 function Reason({ item, historical }) {
