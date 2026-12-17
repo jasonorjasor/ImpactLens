@@ -30,6 +30,7 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 140
 target-version = "py311"
+extend-exclude = ["build"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "C90", "ERA", "S102", "S307", "SIM", "TID251", "UP"]
