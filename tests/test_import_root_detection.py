@@ -28,6 +28,39 @@ def test_a_clear_import_root_is_used_and_reported(comparison):
     assert [item["path"] for item in report["test_suggestions"]] == ["backend/tests/test_api.py"]
 
 
+SRC_LAYOUT = {
+    "src/shop/__init__.py": "from .cart import total\nfrom .cart import Cart\n",
+    "src/shop/cart.py": "from .money import add\nfrom .money import zero\n\ndef total():\n    return add(zero(), 1)\n\nclass Cart:\n    pass\n",
+    "src/shop/money.py": "def add(a, b):\n    return a + b\n\ndef zero():\n    return 0\n",
+    "tests/test_cart.py": "import shop\nfrom shop.cart import total\nfrom shop.money import add\n\ndef test_total():\n    assert total() == 1\n",
+}
+
+
+def test_relative_imports_do_not_hide_a_src_folder(comparison):
+    repository, commit = comparison
+    base = commit(SRC_LAYOUT)
+    head = commit({"src/shop/cart.py": SRC_LAYOUT["src/shop/cart.py"].replace(", 1)", ", 2)")})
+    report = analyze_change(repository, base, head, detect_import_root=True)
+    assert report["import_root_detected"] == {"folder": "src", "imports": 3, "example": "shop"}
+    [suggestion] = report["test_suggestions"]
+    assert (suggestion["path"], suggestion["reason"]) == ("tests/test_cart.py", "call")
+
+
+@pytest.mark.parametrize("extra", [
+    # Python's own modules are not the project's, even when a folder has a module with the same name.
+    {"tests/typing/check.py": "", "shop/a.py": "import typing\n", "shop/b.py": "import typing\n", "shop/c.py": "import typing\n"},
+    # A folder that is a package is imported by its own name, so its modules do not start there.
+    {"shop/click.py": "", "shop/a.py": "import click\n", "shop/b.py": "import click\n", "shop/c.py": "import click\n"},
+])
+def test_a_module_that_shares_an_outside_name_does_not_choose_a_folder(comparison, extra):
+    repository, commit = comparison
+    package = {path.removeprefix("src/"): text for path, text in SRC_LAYOUT.items() if path.startswith("src/")}
+    base = commit({**package, "tests/test_cart.py": "from shop.cart import total\n\ndef test_total():\n    assert total()\n", **extra})
+    head = commit({"shop/money.py": "def add(a, b):\n    return b + a\n\ndef zero():\n    return 0\n"})
+    report = analyze_change(repository, base, head, detect_import_root=True)
+    assert "import_root" not in report and "import_root_hint" not in report
+
+
 def test_a_chosen_import_root_is_never_replaced(comparison):
     repository, commit = comparison
     base, head = commit({**SOURCES, "other/x.py": ""}), commit(CHANGE)
