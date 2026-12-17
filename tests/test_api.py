@@ -9,7 +9,7 @@ from fastapi.exceptions import ResponseValidationError
 from fastapi.testclient import TestClient
 
 from impactlens import api
-from impactlens.git_analyzer import AnalysisTimeoutError
+from impactlens.git_reader import AnalysisTimeoutError
 from impactlens.repository_loader import RepositoryTimeoutError
 
 

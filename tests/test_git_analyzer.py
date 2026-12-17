@@ -4,13 +4,10 @@ import subprocess
 
 import pytest
 
-from impactlens import git_analyzer
+from impactlens import changes, git_analyzer, git_reader
 from impactlens.request_budget import RequestDeadlineExceeded, request_deadline
-from impactlens.git_analyzer import (
-    analyze_working_tree,
-    changed_python_lines,
-    changed_symbols,
-)
+from impactlens.changes import changed_python_line_ranges, changed_symbols
+from impactlens.git_analyzer import analyze_working_tree
 
 
 def run_git(repository, *arguments):
@@ -24,13 +21,13 @@ def run_git(repository, *arguments):
 
 def test_analysis_git_command_has_a_timeout(monkeypatch, tmp_path):
     def timeout(*args, **kwargs):
-        assert kwargs["timeout"] == git_analyzer.GIT_TIMEOUT_SECONDS
+        assert kwargs["timeout"] == git_reader.GIT_TIMEOUT_SECONDS
         raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
 
-    monkeypatch.setattr(git_analyzer.subprocess, "run", timeout)
+    monkeypatch.setattr(git_reader.subprocess, "run", timeout)
 
-    with pytest.raises(git_analyzer.AnalysisTimeoutError, match="timed out"):
-        git_analyzer.run_git(tmp_path, "status")
+    with pytest.raises(git_reader.AnalysisTimeoutError, match="timed out"):
+        git_reader.run_git(tmp_path, "status")
 
 
 def test_analysis_git_command_uses_remaining_request_time(monkeypatch, tmp_path):
@@ -40,9 +37,9 @@ def test_analysis_git_command_uses_remaining_request_time(monkeypatch, tmp_path)
         seen.append(kwargs["timeout"])
         return subprocess.CompletedProcess(args[0], 0, b"", b"")
 
-    monkeypatch.setattr(git_analyzer.subprocess, "run", fake_run)
+    monkeypatch.setattr(git_reader.subprocess, "run", fake_run)
     with request_deadline(1):
-        git_analyzer.run_git(tmp_path, "status")
+        git_reader.run_git(tmp_path, "status")
 
     assert len(seen) == 1
     assert 0 < seen[0] <= 1
@@ -50,18 +47,18 @@ def test_analysis_git_command_uses_remaining_request_time(monkeypatch, tmp_path)
 
 def test_deadline_is_not_treated_as_an_unreadable_source(monkeypatch, tmp_path):
     monkeypatch.setattr(
-        git_analyzer,
+        changes,
         "changed_python_line_ranges",
         lambda *args: {"app.py": {"added_lines": {1}, "removed_lines": set()}},
     )
     monkeypatch.setattr(
-        git_analyzer, "python_file_changes", lambda *args: (set(), {}, set())
+        changes, "python_file_changes", lambda *args: (set(), {}, set())
     )
 
     def expired(*args, **kwargs):
         raise RequestDeadlineExceeded("request deadline")
 
-    monkeypatch.setattr(git_analyzer, "run_git", expired)
+    monkeypatch.setattr(changes, "run_git", expired)
     with pytest.raises(RequestDeadlineExceeded):
         changed_symbols(tmp_path, "base", "target")
 
@@ -122,7 +119,9 @@ def test_maps_changed_lines_to_target_functions(tmp_path):
     run_git(repository, "commit", "-m", "change auth behavior")
     target_commit = run_git(repository, "rev-parse", "HEAD").stdout.strip()
 
-    assert changed_python_lines(repository, base_commit, target_commit) == {"auth.py": {2}}
+    assert changed_python_line_ranges(repository, base_commit, target_commit) == {
+        "auth.py": {"added_lines": {2}, "removed_lines": {2}},
+    }
     assert without_diff(changed_symbols(repository, base_commit, target_commit)) == [
         {
             "id": "auth.py::verify_user",
@@ -141,7 +140,7 @@ def test_maps_changed_lines_to_target_functions(tmp_path):
         encoding="utf-8",
     )
 
-    assert changed_python_lines(repository, target_commit) == {"auth.py": {2}}
+    assert changed_python_line_ranges(repository, target_commit)["auth.py"]["added_lines"] == {2}
     working_tree_report = analyze_working_tree(repository, target_commit)
     assert working_tree_report["target_commit"] == "WORKING_TREE"
     assert [symbol["id"] for symbol in working_tree_report["changed_symbols"]] == [

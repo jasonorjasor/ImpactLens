@@ -2,7 +2,8 @@
 
 import pytest
 
-from impactlens.analyzer import analyze_sources, extract_calls, extract_symbols
+from impactlens.analyzer import analyze_sources
+from impactlens.parsing import extract_calls, extract_symbols
 from impactlens.request_budget import RequestDeadlineExceeded, request_deadline
 
 

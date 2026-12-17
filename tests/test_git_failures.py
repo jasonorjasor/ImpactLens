@@ -9,7 +9,8 @@ from fastapi.testclient import TestClient
 
 from impactlens import api
 from impactlens import cli
-from impactlens import git_analyzer
+from impactlens import git_reader
+from impactlens.changes import changed_symbols
 from impactlens import repository_loader
 from impactlens.request_budget import RequestDeadlineExceeded
 
@@ -52,7 +53,7 @@ def test_api_git_failure_is_readable_cleans_up_and_allows_recovery(
     repository, base, target = comparison
     clones = []
     original_command = repository_loader._run_command
-    original_read = git_analyzer.run_git_command
+    original_read = git_reader.run_git_command
     failed = False
 
     def clone_local(arguments):
@@ -69,7 +70,7 @@ def test_api_git_failure_is_readable_cleans_up_and_allows_recovery(
         return original_read(arguments, **options)
 
     monkeypatch.setattr(repository_loader, "_run_command", clone_local)
-    monkeypatch.setattr(git_analyzer, "run_git_command", fail_one_batch)
+    monkeypatch.setattr(git_reader, "run_git_command", fail_one_batch)
     monkeypatch.setattr(api, "analysis_slots", threading.BoundedSemaphore(1))
     client = TestClient(api.app, raise_server_exceptions=False)
     payload = {
@@ -108,7 +109,7 @@ def test_api_git_failure_is_readable_cleans_up_and_allows_recovery(
 @pytest.mark.parametrize("version", ["base", "target"])
 def test_changed_file_read_failure_is_not_treated_as_absent(monkeypatch, comparison, version):
     repository, base, target = comparison
-    original_read = git_analyzer.run_git_command
+    original_read = git_reader.run_git_command
     commit = base if version == "base" else target
 
     def fail_show(arguments, **options):
@@ -116,33 +117,33 @@ def test_changed_file_read_failure_is_not_treated_as_absent(monkeypatch, compari
             raise subprocess.CalledProcessError(128, arguments, stderr=b"fatal: read failed")
         return original_read(arguments, **options)
 
-    monkeypatch.setattr(git_analyzer, "run_git_command", fail_show)
-    with pytest.raises(git_analyzer.AnalysisGitError):
-        git_analyzer.changed_symbols(repository, base, target)
+    monkeypatch.setattr(git_reader, "run_git_command", fail_show)
+    with pytest.raises(git_reader.AnalysisGitError):
+        changed_symbols(repository, base, target)
 
 
 def test_rename_read_failure_is_not_skipped(monkeypatch, comparison):
     repository, base, _ = comparison
     (repository / "core.py").rename(repository / "renamed.py")
-    original_read = git_analyzer.run_git_command
+    original_read = git_reader.run_git_command
 
     def fail_show(arguments, **options):
         if arguments[3:] == ["show", f"{base}:core.py"]:
             raise subprocess.CalledProcessError(128, arguments, stderr=b"fatal: read failed")
         return original_read(arguments, **options)
 
-    monkeypatch.setattr(git_analyzer, "run_git_command", fail_show)
-    with pytest.raises(git_analyzer.AnalysisGitError):
-        git_analyzer.changed_symbols(repository, base)
+    monkeypatch.setattr(git_reader, "run_git_command", fail_show)
+    with pytest.raises(git_reader.AnalysisGitError):
+        changed_symbols(repository, base)
 
 
 def test_missing_git_has_a_specific_message(monkeypatch, tmp_path):
     def missing(*args, **options):
         raise FileNotFoundError("git executable missing")
 
-    monkeypatch.setattr(git_analyzer, "run_git_command", missing)
-    with pytest.raises(git_analyzer.AnalysisGitError, match="Git is required"):
-        git_analyzer.run_git(tmp_path, "ls-tree", "HEAD")
+    monkeypatch.setattr(git_reader, "run_git_command", missing)
+    with pytest.raises(git_reader.AnalysisGitError, match="Git is required"):
+        git_reader.run_git(tmp_path, "ls-tree", "HEAD")
 
 
 def test_deadline_takes_precedence_over_a_git_failure(monkeypatch, tmp_path):
@@ -152,22 +153,22 @@ def test_deadline_takes_precedence_over_a_git_failure(monkeypatch, tmp_path):
     def expired():
         raise RequestDeadlineExceeded("deadline expired")
 
-    monkeypatch.setattr(git_analyzer, "run_git_command", failed)
-    monkeypatch.setattr(git_analyzer, "check_deadline", expired)
+    monkeypatch.setattr(git_reader, "run_git_command", failed)
+    monkeypatch.setattr(git_reader, "check_deadline", expired)
     with pytest.raises(RequestDeadlineExceeded):
-        git_analyzer.run_git(tmp_path, "cat-file", "--batch")
+        git_reader.run_git(tmp_path, "cat-file", "--batch")
 
 
 def test_cli_git_failure_does_not_print_a_report_or_traceback(monkeypatch, comparison, capsys):
     repository, base, target = comparison
-    original_read = git_analyzer.run_git_command
+    original_read = git_reader.run_git_command
 
     def fail_batch(arguments, **options):
         if arguments[3] == "cat-file":
             raise subprocess.CalledProcessError(128, arguments, stderr=b"fatal: private path")
         return original_read(arguments, **options)
 
-    monkeypatch.setattr(git_analyzer, "run_git_command", fail_batch)
+    monkeypatch.setattr(git_reader, "run_git_command", fail_batch)
     with pytest.raises(SystemExit) as raised:
         cli.main([str(repository), base, target, "--json"])
     assert raised.value.code == 2

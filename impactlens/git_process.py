@@ -2,7 +2,7 @@
 
 import subprocess
 import threading
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 
 import psutil
@@ -32,15 +32,11 @@ def _stop_process_tree(process):
     except (psutil.NoSuchProcess, psutil.AccessDenied):
         descendants = []
     for child in reversed(descendants):
-        try:
+        with suppress(psutil.NoSuchProcess, psutil.AccessDenied):
             child.kill()
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            pass
     if process.poll() is None:
-        try:
+        with suppress(ProcessLookupError):
             process.kill()
-        except ProcessLookupError:
-            pass
 
 
 def run_git_command(arguments, *, timeout, text=False, input_data=None):

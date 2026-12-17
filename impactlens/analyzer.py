@@ -1,7 +1,6 @@
 """Analyze a Python repository: parse each file, resolve calls, and apply framework rules.
 
-The parts live in parsing, resolution, graph, pytest_facts, and scopes. This module keeps
-the entry points and re-exports the names other modules and tests import from it.
+The steps live in parsing, resolution, pytest_facts, and fastapi_analysis.
 """
 
 import ast
@@ -10,22 +9,11 @@ from pathlib import Path
 
 from .fastapi_analysis import apply_fastapi, declarations
 from .function_details import source_lines
-from .graph import build_reverse_graph, find_impact_paths
-from .parsing import (
-    decode_python_source, extract_calls, extract_described_symbols, extract_imports, extract_symbols,
-)
-from .pytest_facts import is_test_symbol, pytest_fixture_qualnames, pytest_fixtures, requested_fixture_names
+from .parsing import decode_python_source, extract_calls, extract_described_symbols, extract_imports
+from .pytest_facts import is_test_symbol, pytest_fixtures, requested_fixture_names
 from .request_budget import check_deadline
-from .resolution import (
-    ImportRootError, _module_names, _resolve_files, _typed_class_facts, module_name, normalize_import_root,
-)
+from .resolution import module_name, module_names, normalize_import_root, resolve_files, typed_class_facts
 from .scopes import binding_targets, resolve_import_module
-
-__all__ = [
-    "ImportRootError", "analyze_repository", "analyze_sources", "build_reverse_graph", "decode_python_source",
-    "extract_calls", "extract_imports", "extract_symbols", "find_impact_paths", "is_test_symbol", "module_name",
-    "normalize_import_root", "pytest_fixture_qualnames", "resolve_import_module",
-]
 
 EXCLUDED_DIRS = {".git", ".venv", "venv", "__pycache__"}
 
@@ -42,12 +30,12 @@ def analyze_sources(source_by_path, *, import_root=None):
     files = []
     errors = []
     framework_facts = {}
-    module_names = _module_names(source_by_path, normalize_import_root(import_root))
+    rooted_names = module_names(source_by_path, normalize_import_root(import_root))
     module_counts = Counter()
 
     for relative_path in sorted(source_by_path):
         check_deadline()
-        module = module_names[relative_path] if module_names else module_name(relative_path)
+        module = rooted_names[relative_path] if rooted_names else module_name(relative_path)
         module_counts[module] += 1
         is_package = relative_path == "__init__.py" or relative_path.endswith("/__init__.py")
         try:
@@ -61,7 +49,7 @@ def analyze_sources(source_by_path, *, import_root=None):
             ]
             calls = extract_calls(tree)
             imports = extract_imports(tree)
-            type_names, class_methods = _typed_class_facts(tree, module, is_package)
+            type_names, class_methods = typed_class_facts(tree, module, is_package)
             framework_module = f"{module}.__init__" if is_package and module else module
             facts = declarations(tree, framework_module, relative_path)
             framework_facts[relative_path] = facts
@@ -119,7 +107,7 @@ def analyze_sources(source_by_path, *, import_root=None):
             }
         )
 
-    _resolve_files(files, module_counts)
+    resolve_files(files, module_counts)
     warnings = apply_fastapi(files, framework_facts)
     return {"files": files, "errors": errors, "warnings": warnings}
 

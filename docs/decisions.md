@@ -196,3 +196,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Choosing it in the CLI too. Not done yet: the pinned cases and earlier measurements run without a root, and changing that default would make them hard to compare.
 - Limitation. Only one top-level folder is considered, so `services/api/src` still has to be entered. These projects are analyzed twice, which took 0.4 to 2.9 seconds longer.
 - Evidence. On the five pinned template pull requests, three go from 0 or 1 suggested test files to 7, one keeps its 7 and goes from 2 call paths to 121, and one changes no Python functions. No test file is lost, and the two paths that differ are now longer. The four fastapi-users cases are identical. In the app, #2105 shows the full map with only the link pasted.
+
+## 2026-12-16: Check code rules automatically
+
+- Choice. `ruff` runs on every pull request. It rejects syntax that Python 3.11 cannot read, unused imports and variables, functions with too many branches, and the usual ways of importing or running an analyzed project. `git_analyzer.py` is split into four files by job, and the longest functions into named steps.
+- Reason. These rules were only sentences, and one had already been broken: the GitHub Action promised Python 3.11 but used 3.12 syntax, so the summary would have failed there.
+- Alternative. Adding more instructions to `AGENTS.md`. Not chosen, because nothing enforces them.
+- Limitation. CI still runs the tests only on Python 3.14, and the frontend has no such rules yet.
+- Evidence. Reports, terminal text, and summaries are identical to before in 36 comparisons on the nine pinned pull requests. So are 64 comparisons from this repository's history and 6,000 generated FastAPI projects.

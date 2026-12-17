@@ -19,6 +19,8 @@ jobs:
           persist-credentials: false
       - name: Build Linux test image
         run: docker build --target test -t impactlens-tests .
+      - name: Check code rules
+        run: docker run --rm impactlens-tests python -m ruff check --no-cache
       - name: Run Python tests
         run: docker run --rm --memory 2g --cpus 1 impactlens-tests
       - name: Build production image
