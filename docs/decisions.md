@@ -229,3 +229,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Hiding import-only tests by default. Not chosen, because some failing tests in the benchmarks are connected only that way.
 - Limitation. Line numbers of changed code and the exact commit of current evidence are no longer written out; the source links still open that commit. The limits of the analysis moved below the result. No new reader has tried the page yet.
 - Evidence. On the demo's first example, the page went from 453 to about 290 words, and the map starts at 440 pixels instead of 690. On five pull requests, 680 map views have no overlapping boxes, and all 46 links from List to the map show the right box.
+
+## 2026-12-17: Explain the map to a first-time reader
+
+- Choice. Changes of six lines or fewer are shown without a click. Labels say what a test does ("Calls it directly", "Only loads the file") instead of counting calls and imports. The test count beside every changed function is gone; a function with no connected test says so. The card for a box opens on the side away from that box. The demo opens on its simplest example, and the README starts with the problem, not the benchmark.
+- Reason. A walk through the demo as a beginner found that "3 imports away" does not say what to do, that the counts repeated one number, and that the card covered the box it described. The first example also named a test and then said no call to it was found. This supports milestone 3.
+- Alternative. Ranking a test that calls the change above an edited test that only loads the file. Not chosen here, because a ranking change needs a newly frozen benchmark set.
+- Limitation. The exact number of steps now appears only in the evidence. Showing the changed lines moves the map down by 60 to 100 pixels. The walk was done by the tool's own author, not by a new reader.
+- Evidence. On five pull requests, 680 map views have no overlapping boxes, and in 135 clicks the card never covered its box or left the screen.

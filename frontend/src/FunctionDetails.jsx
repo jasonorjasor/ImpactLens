@@ -22,8 +22,16 @@ export function FunctionRoutes({ report, source, id }) {
   </p>)
 }
 
-/** The lines that changed inside one function, with three unchanged lines around them. */
-export function ChangedLines({ report, change }) {
+const SMALL_CHANGE = 6
+
+/** A change short enough to show without being asked. */
+export function isSmallChange(diff) {
+  const size = diff && !diff.truncated ? diff.added + diff.removed : 0
+  return size > 0 && size <= SMALL_CHANGE
+}
+
+/** The lines that changed inside one function, with three unchanged lines around them unless `only` is set. */
+export function ChangedLines({ report, change, only }) {
   const source = change.change_type === 'deleted' ? 'base' : 'target'
   const link = (text) => <SourceLocation report={report} source={source} path={change.path} start={change.line_start} end={change.line_end}>{text}</SourceLocation>
   const { diff } = change
@@ -31,7 +39,7 @@ export function ChangedLines({ report, change }) {
   if (!diff.lines.length) return <p>The code inside this function is the same. Only its file, its position, or its line endings changed.</p>
   return <>
     <div className="changed-lines" role="region" aria-label="Changed lines" tabIndex={0}>
-      <table><tbody>{diff.lines.map((line, index) => line.kind === 'skipped'
+      <table><tbody>{diff.lines.filter((line) => !only || SIGNS[line.kind]?.trim()).map((line, index) => line.kind === 'skipped'
         ? <tr key={index} className="is-skipped"><td /><td /><td>Unchanged lines not shown</td></tr>
         : <tr key={index} className={`is-${line.kind}`}>
           <td className="line-number">{line.new ?? (source === 'base' ? line.old : '')}</td>

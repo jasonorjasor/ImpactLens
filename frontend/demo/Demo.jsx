@@ -17,8 +17,8 @@ export default function Demo({ example, report, error }) {
         <a className="demo-source" href={REPOSITORY}>Source code</a>
       </header>
       <div className="intro">
-        <h1>Which tests does this pull request need?</h1>
-        <p>Pick a real pull request below, or <a href={`${REPOSITORY}#install-locally`}>install ImpactLens</a> to map your own.</p>
+        <h1>See what a Python change affects</h1>
+        <p><span className="map-hint">The change is in the middle, with its tests around it. </span>Run test 1 first. <a href={`${REPOSITORY}#install-locally`}>Map your own</a></p>
       </div>
       <nav className="demo-examples" aria-label="Example pull requests">
         {examples.map((item) => (

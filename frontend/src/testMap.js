@@ -154,14 +154,20 @@ export function ringSlots(inner, outer) {
   return { inner: INNER_SLOTS[inner], outer: inner === INNER_LIMIT ? OUTER_SLOTS.slice(0, outer) : BALANCED_OUTER_SLOTS[outer] }
 }
 
-/** A few words for the map and list, where the line style already says call or import. */
+/** A few words for the map and list. The evidence names the functions or files in between. */
 export function shortLabel(item) {
   if (item.connection === 'self') return 'Contains the change'
-  const kind = item.connection === 'call' ? 'call' : 'import'
-  const text = item.former ? `Former ${kind}`
-    : item.distance === 1 ? `Direct ${kind}`
-      : kind === 'call' ? `${item.distance} call steps` : `${item.distance} imports away`
-  return item.edited ? `Edited · ${text.toLowerCase()}` : text
+  const isCall = item.connection === 'call'
+  const direct = item.distance === 1
+  const text = item.former ? (isCall ? 'Called it before' : 'Loaded it before')
+    : isCall ? `Calls it ${direct ? 'directly' : 'indirectly'}`
+      : direct ? 'Only loads the file' : 'Only loads it indirectly'
+  return item.edited ? `Edited · ${text.replace('Only ', '').toLowerCase()}` : text
+}
+
+/** How many functions sit between a test and the change, or nothing for a direct call. */
+export function throughOthers(distance) {
+  return distance === 1 ? '' : ` through ${distance - 1} other ${distance === 2 ? 'function' : 'functions'}`
 }
 
 export function selectionLabel(selection) {
@@ -177,21 +183,20 @@ export function runFirstReason(items, selection, changeName) {
   if (first.connection === 'self') return { text: `This ${changeName} changes this test file.`, closestCall: null }
 
   const code = selection.kind === 'all' ? 'the changed code' : selection.kind === 'file' ? `code in ${fileName(selection.path)}` : selectionLabel(selection)
-  const steps = first.distance === 1 ? '1 call step' : `${first.distance} call steps`
   const indirectly = first.distance > 1 ? ' through other files' : ''
   let text
   if (first.connection === 'call') {
     text = first.former
-      ? `Before this ${changeName}, it reached ${symbolLabel(first.call.changed).name}(), which is now deleted, in ${steps}.`
-      : first.distance === 1 ? `It calls ${code} directly.` : `It reaches ${code} in ${steps}.`
+      ? `Before this ${changeName}, it reached ${symbolLabel(first.call.changed).name}()${throughOthers(first.distance)}, which is now deleted.`
+      : first.distance === 1 ? `It calls ${code} directly.` : `It reaches ${code}${throughOthers(first.distance)}.`
   } else {
     text = first.former
-      ? `Before this ${changeName}, it imported a file that is now deleted or moved${indirectly}.`
-      : `No call to ${code} was found; it only imports ${selection.kind === 'all' ? 'a' : 'the'} changed file${indirectly}.`
+      ? `Before this ${changeName}, it loaded a file that is now deleted or moved${indirectly}.`
+      : `No call to ${code} was found; it only loads ${selection.kind === 'all' ? 'a' : 'the'} changed file${indirectly}.`
   }
   const closest = first.connection === 'import' && items.find((item) => item.connection === 'call' && !item.former)
   return {
-    text: first.edited ? `Edited in this ${changeName}. ${text}` : text,
+    text: first.edited ? `First because this ${changeName} also edits it. ${text}` : text,
     closestCall: closest ? { path: closest.path, rank: closest.rank, distance: closest.distance } : null,
   }
 }

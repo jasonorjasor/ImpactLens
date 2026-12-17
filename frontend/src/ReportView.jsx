@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { symbolLabel } from './connections.js'
 import { buildReviewBrief } from './reviewBrief.js'
 import TestCommand from './TestCommand.jsx'
-import { isTestPath } from './testMap.js'
+import { isTestPath, throughOthers } from './testMap.js'
 
 export function SymbolLabel({ identifier }) {
   const { file, name } = symbolLabel(identifier)
@@ -37,10 +37,10 @@ function describeSuggestion(item) {
   if (item.reason === 'edited') {
     text = 'Edited in this change'
   } else if (item.reason === 'call') {
-    text = item.distance === 1 ? 'Calls the changed code' : `Reaches the changed code in ${item.distance} call steps`
+    text = item.distance === 1 ? 'Calls the changed code' : `Reaches the changed code${throughOthers(item.distance)}`
   } else {
     const between = (item.via || []).slice(1, -1)
-    text = `Only imports the changed code${between.length ? `, through ${between.join(' → ')}` : ''}`
+    text = `Only loads the changed code${between.length ? `, through ${between.join(' → ')}` : ''}`
   }
   return item.source === 'base' ? `${text} (before this change)` : text
 }

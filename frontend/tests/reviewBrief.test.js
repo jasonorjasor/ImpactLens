@@ -127,7 +127,7 @@ test('review focus opens the matching map item and its real dependency evidence'
     call_sites: [{ source: 'target', caller_id: 'routes.py::me', callee_id: 'auth.py::user', path: 'routes.py', line: 5, line_end: 5, column: 12, resolution: 'import', relationship: 'fastapi_dependency', code: 'def me(user=Depends(user)):' }],
   }
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report: data, focus: buildReviewBrief(data).target.routes[0].focus })
-  assert.match(html, /aria-pressed="true">Code in between</)
+  assert.match(html, /aria-pressed="true">How they connect</)
   assert.match(html, /aria-label="Selected box"><button[^>]*>Close<\/button><h4><code>me\(\)<\/code>/)
   assert.match(html, /Handles <code>GET \/users\/me<\/code>/)
   assert.match(html, /me<\/code> depends on <code>user/)

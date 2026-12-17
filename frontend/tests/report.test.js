@@ -185,7 +185,7 @@ test('lists ranked test files with the reason for each', async () => {
   }))
   assert.match(html, /Test files to run/)
   assert.match(html, /Calls the changed code/)
-  assert.match(html, /Only imports the changed code, through helpers\.py/)
+  assert.match(html, /Only loads the changed code, through helpers\.py/)
   assert.ok(html.indexOf('tests/test_direct.py') < html.indexOf('tests/test_module.py'))
 })
 

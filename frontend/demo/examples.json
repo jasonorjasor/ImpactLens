@@ -1,13 +1,13 @@
 [
   {
-    "id": "login-timing",
-    "url": "https://github.com/fastapi/full-stack-fastapi-template/pull/2105",
-    "title": "A security fix to login"
-  },
-  {
     "id": "one-line",
     "url": "https://github.com/fastapi-users/fastapi-users/pull/1369",
     "title": "One line, 18 test files"
+  },
+  {
+    "id": "login-timing",
+    "url": "https://github.com/fastapi/full-stack-fastapi-template/pull/2105",
+    "title": "A security fix to login"
   },
   {
     "id": "user-update",

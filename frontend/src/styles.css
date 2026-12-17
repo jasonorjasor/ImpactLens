@@ -122,9 +122,7 @@ input[aria-invalid="true"] { border-color: #a51b1b; }
 .test-map { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 28px; }
 .test-map-main { min-width: 0; }
 .target-picker { min-width: 0; padding-right: 20px; border-right: 1px solid #dedede; }
-.target-picker h3 { margin: 0; font-size: 16px; font-weight: 650; }
-.target-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; padding-right: 10px; }
-.target-head span { color: #606060; font-size: 12px; }
+.target-picker h3 { margin: 0 0 8px; font-size: 16px; font-weight: 650; }
 .target-picker input { margin-bottom: 8px; padding: 7px 10px; font-size: 13px; }
 .target-list { position: relative; max-height: 560px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .target-list ul { margin: 0; padding: 0 0 0 14px; list-style: none; }
@@ -137,8 +135,8 @@ input[aria-invalid="true"] { border-color: #a51b1b; }
 .target-name code { font-size: 13px; overflow-wrap: anywhere; }
 .target-button.is-file code { font-weight: 650; }
 .target-folder { display: block; color: #606060; font-size: 11px; overflow-wrap: anywhere; }
-.target-button[aria-pressed="true"] :is(.target-folder, .target-count) { color: #ddd; }
-.target-count { flex: none; color: #606060; font-size: 12px; font-variant-numeric: tabular-nums; }
+.target-button[aria-pressed="true"] :is(.target-folder, .target-note) { color: #ddd; }
+.target-note { flex: none; color: #606060; font-size: 11px; }
 .target-empty { color: #606060; font-size: 13px; }
 .run-first p { margin: 0; overflow-wrap: anywhere; }
 .run-first-label { color: #606060; font-size: 14px; }
@@ -224,7 +222,8 @@ button.map-box.is-change:hover:not(:disabled) { background: #3a3a3a; }
 button.map-box:hover:not(:disabled) { background: #eef3f1; }
 .map-box.is-selected { box-shadow: 0 0 0 3px #242424; }
 .map-box.is-dim { opacity: .4; }
-.map-card { position: absolute; right: 10px; bottom: 10px; width: min(380px, calc(100% - 20px)); max-height: calc(100% - 20px); padding: 12px 14px; overflow: auto; border: 1px solid #999; border-radius: 4px; background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 12%); cursor: auto; font-size: 13px; user-select: text; }
+.map-card { position: absolute; right: 10px; top: 10px; width: min(380px, calc(100% - 20px)); max-height: calc(100% - 20px); padding: 12px 14px; overflow: auto; border: 1px solid #999; border-radius: 4px; background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 12%); cursor: auto; font-size: 13px; user-select: text; }
+.has-card-left .map-card { right: auto; left: 10px; }
 .map-card h4 { margin: 0 64px 4px 0; overflow-wrap: anywhere; }
 .map-card p { margin: 4px 0; overflow-wrap: anywhere; }
 .map-card a { color: #174a9c; }

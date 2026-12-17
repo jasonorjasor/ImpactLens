@@ -61,8 +61,8 @@ export function ringScene(selection, items, { expanded = false } = {}) {
     ? [...inner.map((item, index) => testNode(item, ...slots.inner[index])), ...outer.map((item, index) => testNode(item, ...slots.outer[index]))]
     : [...sideBySide(inner, 1), ...sideBySide(outer, -1)]
   const nodes = [changeNode(selection), ...tests]
-  if (layout.innerHidden) nodes.push({ key: 'more:inner', kind: 'more', x: 0, y: 166, ...MORE, name: `+${layout.innerHidden} more edited or traced` })
-  if (layout.outerHidden) nodes.push({ key: 'more:outer', kind: 'more', x: 0, y: 212, ...MORE, name: `+${layout.outerHidden} more import-only` })
+  if (layout.innerHidden) nodes.push({ key: 'more:inner', kind: 'more', x: 0, y: 166, ...MORE, name: `+${layout.innerHidden} more edited or calling it` })
+  if (layout.outerHidden) nodes.push({ key: 'more:outer', kind: 'more', x: 0, y: 212, ...MORE, name: `+${layout.outerHidden} more that only load it` })
   return {
     shape: rings ? 'radial' : 'flow', nodes, rings: rings ? [{ rx: 300, ry: 140 }, { rx: 430, ry: 240, dashed: true }] : [], hidden: layout.innerHidden + layout.outerHidden,
     edges: tests.filter((node) => node.connection !== 'self').map((node) => ({
@@ -261,14 +261,27 @@ export function fitView(scene, width, height, smallest = MIN_ZOOM) {
   }
 }
 
-/** Moves the view only when the box is not completely visible. */
-export function bringIntoView(view, node, width, height) {
+const EDGE = 12
+
+/** Moves the view just enough to show the whole box between `left` and `right`. */
+export function bringIntoView(view, node, { left = 0, right, height }) {
   const x = node.x * view.k + view.x
   const y = node.y * view.k + view.y
-  const halfWidth = (node.width * view.k) / 2
-  const halfHeight = (node.height * view.k) / 2
-  if (x >= halfWidth && y >= halfHeight && x + halfWidth <= width && y + halfHeight <= height) return view
-  return { ...view, x: view.x + width / 2 - x, y: view.y + height / 2 - y }
+  const halfWidth = (node.width * view.k) / 2 + EDGE
+  const halfHeight = (node.height * view.k) / 2 + EDGE
+  const shift = (center, half, start, end) => Math.max(start + half - center, Math.min(0, end - half - center))
+  const dx = shift(x, halfWidth, left, right)
+  const dy = shift(y, halfHeight, 0, height)
+  return dx || dy ? { ...view, x: view.x + dx, y: view.y + dy } : view
+}
+
+/** Puts the card on the side away from its box, then moves the map if the card still covers the box. */
+export function besideCard(view, node, cardWidth, width, height) {
+  const onLeft = node.x * view.k + view.x > width / 2
+  const taken = cardWidth + EDGE
+  const fits = width - taken >= node.width * view.k + 2 * EDGE
+  const area = { left: fits && onLeft ? taken : 0, right: fits && !onLeft ? width - taken : width, height }
+  return { onLeft, view: bringIntoView(view, node, area) }
 }
 
 export function zoomAt(view, factor, point) {
@@ -343,7 +356,7 @@ function svgNode(node) {
   const first = node.rank === 1
   const rank = isTest ? `<circle cx="${x + 15}" cy="${y + 16}" r="9" fill="${first ? '#242424' : '#e6e6e6'}"/>${svgText(x + 15, y + 20, node.rank, 11, first ? '#fff' : '#242424', CENTERED)}` : ''
   return frame + rank + svgText(start, y + 21, shortName(node.name, nameLength(node)), node.name.length > 20 ? 11 : 13, '#242424', MONO)
-    + svgText(start, y + 38, shortName(node.route || node.detail || '', nameLength(node)), 11, '#555')
+    + svgText(start, y + 38, shortName(node.route || node.detail || '', nameLength(node) + 4), 11, '#555')
 }
 
 function svgEdge(scene, edge, nodes) {
@@ -367,7 +380,7 @@ export function sceneToSvg(scene, title) {
     ...scene.rings.map((ring) => `<ellipse cx="0" cy="0" rx="${ring.rx}" ry="${ring.ry}" fill="none" stroke="#d6d6d6" ${ring.dashed ? 'stroke-dasharray="5 5"' : ''}/>`),
     ...scene.edges.map((edge) => svgEdge(scene, edge, nodes)),
     ...scene.nodes.map(svgNode),
-    svgText(left + 24, top + height - 14, 'ImpactLens. Solid: calls the change. Dashed: only imports it. Read from source code, not run.', 11, '#606060'),
+    svgText(left + 24, top + height - 14, 'ImpactLens. Solid: calls the change. Dashed: only loads the file. Read from source code, not run.', 11, '#606060'),
     '</svg>',
   ].join('')
 }

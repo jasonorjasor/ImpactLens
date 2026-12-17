@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChangedLines, FunctionDescription, FunctionRoutes, FunctionSignature } from './FunctionDetails.jsx'
+import { ChangedLines, FunctionDescription, FunctionRoutes, FunctionSignature, isSmallChange } from './FunctionDetails.jsx'
 import { findChange, findLocation, findLocations } from './functionFacts.js'
 import MapCanvas from './MapCanvas.jsx'
 import { focusedStart, overviewScene, ringScene, sceneToSvg, STEP_LIMIT, stepsScene } from './mapScene.js'
@@ -9,7 +9,7 @@ import { connectionEvidence, symbolLabel } from './connections.js'
 import { shortCommit } from './pullRequest.js'
 import {
   changeTargets, defaultSelection, fileName, folderName, rankedTests, runFirstReason, selectionLabel, shortLabel,
-  WHOLE_CHANGE,
+  throughOthers, WHOLE_CHANGE,
 } from './testMap.js'
 
 function versionName(report, source) {
@@ -21,7 +21,7 @@ function changeTypeLabel(type) {
   return ({ added: 'Added', deleted: 'Deleted', renamed: 'Moved' })[type] || 'Changed'
 }
 
-function TargetButton({ item, count, selected, showFolder, onSelect }) {
+function TargetButton({ item, untested, selected, showFolder, onSelect }) {
   const isFile = item.kind === 'file'
   const change = !isFile && ['added', 'deleted', 'renamed'].includes(item.changeType) && changeTypeLabel(item.changeType).toLowerCase()
   return (
@@ -32,12 +32,12 @@ function TargetButton({ item, count, selected, showFolder, onSelect }) {
         {showFolder && <span className="target-folder">{folderName(item.path)}</span>}
         {change && <span className="target-folder">{change}</span>}
       </span>
-      <span className="target-count"><span aria-hidden="true">{count}</span><span className="visually-hidden">{count === 1 ? '1 test file' : `${count} test files`}</span></span>
+      {untested && <span className="target-note">no tests found</span>}
     </button>
   )
 }
 
-function TargetPicker({ targets, whole, selection, counts, onSelect }) {
+function TargetPicker({ targets, whole, selection, untested, onSelect }) {
   const [filter, setFilter] = useState('')
   const list = useRef(null)
   const total = targets.reduce((sum, target) => sum + target.functions.length, 0)
@@ -52,10 +52,9 @@ function TargetPicker({ targets, whole, selection, counts, onSelect }) {
   }, [])
   return (
     <section className="target-picker" aria-label="Changed code">
-      <div className="target-head"><h3>Changed code</h3><span aria-hidden="true">Tests</span></div>
+      <h3>Changed code</h3>
       {targets.length > 1 && <button type="button" className="target-button is-whole" aria-pressed={selection.key === whole.key} onClick={() => onSelect(whole)}>
         <span className="target-name">{whole.title}</span>
-        <span className="target-count"><span aria-hidden="true">{counts.get(whole.key)}</span><span className="visually-hidden">{`${counts.get(whole.key)} test files`}</span></span>
       </button>}
       {total > 8 && <>
         <label htmlFor="target-filter" className="visually-hidden">Filter changed code</label>
@@ -65,10 +64,10 @@ function TargetPicker({ targets, whole, selection, counts, onSelect }) {
       <ul className="target-list" ref={list}>
         {visible.map((target) => (
           <li key={target.key}>
-            <TargetButton item={target} count={counts.get(target.key) || 0} selected={target.key === selection.key} showFolder={sameName(target)} onSelect={onSelect} />
+            <TargetButton item={target} untested={untested.has(target.key)} selected={target.key === selection.key} showFolder={sameName(target)} onSelect={onSelect} />
             {target.functions.length > 0 && <ul>
               {target.functions.map((item) => <li key={item.key}>
-                <TargetButton item={item} count={counts.get(item.key) || 0} selected={item.key === selection.key} onSelect={onSelect} />
+                <TargetButton item={item} untested={untested.has(item.key)} selected={item.key === selection.key} onSelect={onSelect} />
               </li>)}
             </ul>}
           </li>
@@ -242,8 +241,8 @@ function CallEvidence({ report, item }) {
     {item.former
       ? <p className="former-note"><strong>Former connection.</strong> This {report.pull_request ? 'pull request' : 'change'} removes <code>{changed}()</code> from <code>{symbolLabel(call.chain[0]).file}</code>.{' '}
         {movedTo.length > 0 && <>It adds a function with the same name in <code>{movedTo.join(', ')}</code>, so it probably moved; ImpactLens does not yet follow moves. </>}
-        Before the change, <code>{test}</code> reached it in {call.distance === 1 ? 'one call step' : `${call.distance} call steps`}. {movedTo.length ? 'Run the test to confirm it still finds the code.' : 'The test may now fail or need updating.'}</p>
-      : call.distance > 1 && <p><code>{test}</code> reaches <code>{changed}()</code> in {call.distance} call steps.</p>}
+        Before the change, <code>{test}</code> reached it{throughOthers(call.distance)}. {movedTo.length ? 'Run the test to confirm it still finds the code.' : 'The test may now fail or need updating.'}</p>
+      : call.distance > 1 && <p><code>{test}</code> reaches <code>{changed}()</code>{throughOthers(call.distance)}.</p>}
     {item.former && <p className="evidence-commit">Source: {versionName(report, call.source)}{commit && <> · commit <CommitLink report={report} commit={commit} /></>}</p>}
     <ol className="call-evidence-list">{steps.map((step, index) => <CallStep key={index} report={report} source={call.source} step={step} />)}</ol>
   </>
@@ -283,8 +282,8 @@ export default function TestMap({ report, focus }) {
   const changeName = report.pull_request ? 'pull request' : 'comparison'
   const whole = useMemo(() => ({ ...WHOLE_CHANGE, title: `Whole ${changeName}`, label: `the whole ${changeName}` }), [changeName])
   const targets = useMemo(() => changeTargets(report), [report])
-  const counts = useMemo(() => new Map([whole, ...targets.flatMap((target) => [target, ...target.functions])]
-    .map((item) => [item.key, rankedTests(report, item).length])), [report, targets, whole])
+  const untested = useMemo(() => new Set(targets.flatMap((target) => [target, ...target.functions])
+    .filter((item) => !rankedTests(report, item).length).map((item) => item.key)), [report, targets])
   const ordered = useMemo(() => {
     const first = (target) => Math.min(...[target, ...target.functions].map((item) => rankedTests(report, item)[0]?.globalRank ?? Infinity))
     return [...targets].sort((left, right) => first(left) - first(right) || Number(left.isTest) - Number(right.isTest) || left.path.localeCompare(right.path))
@@ -316,6 +315,7 @@ export default function TestMap({ report, focus }) {
   const importCount = items.filter((item) => item.group === 2).length
   const reason = runFirstReason(items, selection, changeName)
   const change = selection.kind === 'function' && findChange(report, selection.source, selection.id)
+  const small = isSmallChange(change?.diff)
   const card = cardKey && scene.nodes.find((node) => node.key === cardKey)
 
   function choose(target) {
@@ -345,18 +345,20 @@ export default function TestMap({ report, focus }) {
 
   return (
     <section className={`test-map ${tall || onlyChange ? 'is-wide' : ''}`} aria-label="Test map">
-      {!onlyChange && <TargetPicker targets={ordered} whole={whole} selection={selection} counts={counts} onSelect={choose} />}
+      {!onlyChange && <TargetPicker targets={ordered} whole={whole} selection={selection} untested={untested} onSelect={choose} />}
       <div className="test-map-main">
         {!isWhole && <div className="change-header" ref={header}>
           <div className="change-title">
             <h3><code>{selection.kind === 'file' ? selection.name : `${selection.name}()`}</code> <span>{selection.kind === 'file' ? folderName(selection.path) : <SourceLocation report={report} source={selection.source} path={change.path} start={change.line_start} end={change.line_end}>{change.path}:{change.line_start}</SourceLocation>}</span></h3>
             <button type="button" aria-expanded={showChange} aria-controls="change-panel" onClick={() => setShowChange(!showChange)}>
-              {showChange ? 'Hide what changed' : 'See what changed'}{selection.size && ` (${selection.size})`}
+              {small ? `${showChange ? 'Hide' : 'Show'} surrounding code`
+                : `${showChange ? 'Hide' : 'See'} what changed${selection.size && ` (${selection.size})`}`}
             </button>
           </div>
           {selection.kind === 'function' && <FunctionDescription report={report} source={selection.source} id={selection.id} />}
           {selection.kind === 'function' && <FunctionRoutes report={report} source={selection.source} id={selection.id} />}
-          {showChange && <ChangePanel report={report} selection={selection} onSelect={choose} />}
+          {showChange ? <ChangePanel report={report} selection={selection} onSelect={choose} />
+            : small && <div className="change-panel" id="change-panel"><ChangedLines report={report} change={change} only /></div>}
         </div>}
         <div className="run-first" role="status">
           {items[0]
@@ -369,27 +371,27 @@ export default function TestMap({ report, focus }) {
           openAt={card?.key} selectedKey={card ? card.key : !isWhole && items[0] ? `test:${openPath || items[0].path}` : null} onSelect={openBox}
           controls={isWhole ? <span className="map-title">Changed files and their tests</span> : <div className="map-modes" role="group" aria-label="Map view">
             <button type="button" aria-pressed={!isSteps} onClick={() => changeMode('tests')}>Tests</button>
-            <button type="button" aria-pressed={isSteps} onClick={() => changeMode('steps')}>Code in between</button>
+            <button type="button" aria-pressed={isSteps} onClick={() => changeMode('steps')}>How they connect</button>
           </div>}
           options={<>
             {importCount > 0 && <label className="map-check"><input type="checkbox" checked={showImports}
-              onChange={(event) => { setShowImports(event.target.checked); setCardKey(null) }} /> Show tests that only import it ({importCount})</label>}
+              onChange={(event) => { setShowImports(event.target.checked); setCardKey(null) }} /> Show tests that only load the file ({importCount})</label>}
             <button type="button" onClick={() => setTall(!tall)}>{tall ? 'Smaller map' : 'Larger map'}</button>
             <button type="button" onClick={save}>Save image</button>
             <p>Drag to move the map. Hold Ctrl and scroll to zoom.</p>
           </>}>
           {card && <BoxCard report={report} selection={selection} node={card} scene={scene} onClose={() => setCardKey(null)} />}
-          {scene.nodes.length === 1 && <p className="map-empty">{items.length ? 'Only import-only tests are connected. Turn them on under Options to see them.' : 'No connected test files'}</p>}
+          {scene.nodes.length === 1 && <p className="map-empty">{items.length ? 'The connected tests only load the file. Turn them on under Options to see them.' : 'No connected test files'}</p>}
         </MapCanvas>
         <div className="ring-legend">
           {scene.edges.some((edge) => edge.kind === 'call') && <span><i className="legend-line is-call" /> Calls the change</span>}
-          {scene.edges.some((edge) => edge.kind === 'import') && <span><i className="legend-line is-import" /> Only imports it</span>}
+          {scene.edges.some((edge) => edge.kind === 'import') && <span><i className="legend-line is-import" /> Only loads the file, a weaker link</span>}
           {tests.some((node) => node.edited) && <span><i className="legend-box is-edited" /> Edited in this {changeName}</span>}
           <span>Select a box to see why it is here</span>
         </div>
         {isSteps && scene.hidden > 0 && <p className="ring-hidden">{scene.hidden} more {scene.hidden === 1 ? 'box is' : 'boxes are'} not drawn. <button type="button" className="map-link" onClick={() => setStepLimit(stepLimit + STEP_LIMIT)}>Show more</button></p>}
         {expanded && !isSteps && <p className="ring-hidden"><button type="button" className="map-link" onClick={() => setExpanded(false)}>Show fewer tests</button></p>}
-        {report.test_links_limit && <p className="map-note">This change has {report.test_links_limit} test connections; only the first 5,000 are shown, so some import-only files may be missing here.</p>}
+        {report.test_links_limit && <p className="map-note">This change has {report.test_links_limit} test connections; only the first 5,000 are shown, so some tests that only load the file may be missing here.</p>}
         {!isWhole && <CodeList report={report} selection={selection} items={items} openKey={cardKey} />}
         <RankedList key={selection.key} report={report} items={items} selection={selection} openPath={openPath} onToggle={toggleTest} />
       </div>
