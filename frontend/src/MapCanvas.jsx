@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { connectedTo, edgePath, fitView, nameLength, shortName, zoomAt } from './mapScene.js'
+import { bringIntoView, connectedTo, edgePath, fitView, nameLength, shortName, zoomAt } from './mapScene.js'
 
 const START = { width: 940, height: 470 }
 const DRAG_DISTANCE = 4
@@ -25,7 +25,7 @@ function NodeContent({ node }) {
 }
 
 /** Draws a scene that can be dragged, zoomed, and explored one box at a time. */
-export default function MapCanvas({ scene, sceneKey, selectedKey, onSelect, controls, actions, children, tall }) {
+export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSelect, controls, actions, children, tall }) {
   const panel = useRef(null)
   const frame = useRef(null)
   const size = useRef(START)
@@ -35,16 +35,21 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, onSelect, cont
   const [dragging, setDragging] = useState(false)
   const [hovered, setHovered] = useState(null)
   const nodes = useMemo(() => new Map(scene.nodes.map((node) => [node.key, node])), [scene])
-  const current = useRef(scene)
-  current.current = scene
+  const current = useRef(null)
+  current.current = { scene, openAt }
 
   function open() {
     moved.current = false
-    setView(fitView(current.current, size.current.width, size.current.height, READABLE))
+    const { width, height } = size.current
+    const start = fitView(current.current.scene, width, height, READABLE)
+    const node = current.current.scene.nodes.find((item) => item.key === current.current.openAt)
+    // The card covers part of the map, so keep the box it describes beside it.
+    const free = frame.current?.querySelector('.map-card')?.offsetLeft ?? width
+    setView(node ? bringIntoView(start, node, free > node.width * start.k ? free : width, height) : start)
   }
   function fit() {
     moved.current = true
-    setView(fitView(current.current, size.current.width, size.current.height))
+    setView(fitView(current.current.scene, size.current.width, size.current.height))
   }
   function zoom(factor, point = { x: size.current.width / 2, y: size.current.height / 2 }) {
     moved.current = true
@@ -121,12 +126,8 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, onSelect, cont
     actions[event.key]()
   }
   function reveal(node) {
-    const { width, height } = size.current
-    const left = (node.x - node.width / 2) * view.k + view.x
-    const top = (node.y - node.height / 2) * view.k + view.y
-    if (left < 0 || top < 0 || left + node.width * view.k > width || top + node.height * view.k > height) {
-      pan(width / 2 - (node.x * view.k + view.x), height / 2 - (node.y * view.k + view.y))
-    }
+    moved.current = true
+    setView((before) => bringIntoView(before, node, size.current.width, size.current.height))
   }
 
   const focus = useMemo(() => (hovered && nodes.has(hovered) ? connectedTo(scene, hovered) : null), [scene, nodes, hovered])

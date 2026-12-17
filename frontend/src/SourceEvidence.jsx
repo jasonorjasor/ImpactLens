@@ -1,4 +1,4 @@
-import { connectionEvidence, sourceLink, symbolLabel } from './impactGraph.js'
+import { sourceLink, symbolLabel } from './connections.js'
 
 export function SourceLocation({ report, source, path, start, end = start, children }) {
   const href = sourceLink(report, source, path, start, end)
@@ -35,35 +35,5 @@ export function CallStep({ report, source, step }) {
           </details>}
         </>}
     </li>
-  )
-}
-
-export default function SourceEvidence({ report, source, identifier, identifiers = [] }) {
-  if (![2, 3].includes(report.schema_version)) return <p className="map-note">Source evidence is unavailable in this older report. Run the comparison again to inspect call sites.</p>
-  const locations = report.symbol_locations.filter((item) => item.source === source && item.id === identifier)
-  const steps = connectionEvidence(report, source, identifiers)
-  const commit = report.resolved_commits[source]
-  return (
-    <section className="source-evidence" aria-label="Source evidence">
-      <h4>Why this connection?</h4>
-      <p>{source === 'base' ? 'Older version · before deletion' : 'Newer version'}{commit ? <> · commit <code title={commit}>{commit.slice(0, 10)}</code></> : ' · saved working-tree files'}</p>
-      {locations.length > 1 && <p>Multiple definitions share this name. Inspect each source location; the name alone does not identify one definition.</p>}
-      {locations.map((location) => <p key={`${location.path}:${location.line_start}:${location.line_end}`}>Selected definition:{' '}
-        <SourceLocation report={report} source={source} path={location.path} start={location.line_start} end={location.line_end}>
-          {location.path}:{location.line_start}–{location.line_end}
-        </SourceLocation>
-      </p>)}
-      {steps.length === 0
-        ? <p>Select a caller to see the source lines behind its connection.</p>
-        : <>
-          <p>Each step below names the code using a dependency first. Matches use source-level rules and can be imperfect.</p>
-          <ol className="call-evidence-list">{steps.slice(0, 4).map((step, index) => <CallStep key={index} report={report} source={source} step={step} />)}</ol>
-          {steps.length > 4 && <details className="more-results">
-            <summary>Show the remaining {steps.length - 4} connection steps</summary>
-            <ol className="call-evidence-list" start={5}>{steps.slice(4).map((step, index) => <CallStep key={index} report={report} source={source} step={step} />)}</ol>
-          </details>}
-        </>}
-      {!report.repository_url && <p>File locations are local; GitHub links are available for public GitHub analyses.</p>}
-    </section>
   )
 }

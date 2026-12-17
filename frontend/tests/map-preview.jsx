@@ -5,7 +5,7 @@ import '../src/styles.css'
 
 const empty = {
   base_commit: 'artificial-older', target_commit: 'artificial-newer',
-  changed_symbols: [{ id: 'service.py::changed', changed_lines: [2] }],
+  changed_symbols: [{ id: 'service.py::changed', path: 'service.py', changed_lines: [2] }],
   affected_symbols: [], affected_routes: [], related_tests: [],
   historical_impact: { affected_symbols: [], affected_routes: [], related_tests: [] },
   evidence_paths: [], analysis_errors: [],
@@ -37,7 +37,7 @@ function Preview() {
     <select id="scenario" value={scenario} onChange={(event) => setScenario(event.target.value)}>
       {Object.keys(cases).map((name) => <option key={name}>{name}</option>)}
     </select>
-    <Report key={scenario} report={cases[scenario]} initialView="map" />
+    <Report key={scenario} report={cases[scenario]} initialView="tests" />
   </main>
 }
 

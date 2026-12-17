@@ -6,7 +6,7 @@ import { renderComponent } from './renderComponent.js'
 
 function report(overrides = {}) {
   return {
-    changed_symbols: [{ id: 'auth.py::user' }],
+    changed_symbols: [{ id: 'auth.py::user', path: 'auth.py' }],
     affected_routes: [{ symbol_id: 'routes.py::me', method: 'GET', path: '/users/me', registration: 'registered' }],
     related_tests: ['tests/test_routes.py::TestRoutes.test_me', 'tests/test_routes.py::test_other'],
     evidence_paths: [{ source: 'target', symbols: ['auth.py::user', 'routes.py::me', 'tests/test_routes.py::TestRoutes.test_me'] }],
@@ -21,7 +21,7 @@ test('groups test files and links review actions to a real source-qualified chan
   const brief = buildReviewBrief(data)
   assert.equal(brief.target.tests.length, 1)
   assert.equal(brief.target.tests[0].path, 'tests/test_routes.py')
-  assert.deepEqual(brief.target.tests[0].focus, { source: 'target', rootKey: '["target","auth.py::user"]', identifier: 'tests/test_routes.py::TestRoutes.test_me' })
+  assert.deepEqual(brief.target.tests[0].focus, { source: 'target', root: 'auth.py::user', identifier: 'tests/test_routes.py::TestRoutes.test_me' })
   assert.deepEqual(brief.target.routes[0].roots, ['auth.py::user'])
   assert.equal(JSON.stringify(data), original)
 })
@@ -35,7 +35,7 @@ test('keeps historical files out of newer-version suggestions', () => {
   }))
   assert.deepEqual(brief.target.tests, [])
   assert.deepEqual(brief.target.routes, [])
-  assert.equal(brief.base.routes[0].focus.rootKey, '["base","auth.py::user"]')
+  assert.equal(brief.base.routes[0].focus.root, 'auth.py::user')
   assert.equal(brief.base.tests[0].path, 'tests/test_old.py')
   assert.equal(suggestedTestCommand(brief.target.tests.map((item) => item.path), 'powershell'), null)
 })
@@ -48,7 +48,7 @@ test('prefers direct changes in lists but follows useful code connections for ed
   assert.equal(brief.target.routes[0].symbol_id, 'routes.py::direct')
   assert.equal(brief.target.routes[0].focus.identifier, 'routes.py::direct')
   assert.equal(brief.target.tests[0].direct, true)
-  assert.equal(brief.target.tests[0].focus.rootKey, '["target","auth.py::user"]')
+  assert.equal(brief.target.tests[0].focus.root, 'auth.py::user')
 })
 
 test('a file shared by both snapshots remains eligible through its newer-version test', () => {
@@ -126,18 +126,19 @@ test('review focus opens the matching map item and its real dependency evidence'
     symbol_locations: [],
     call_sites: [{ source: 'target', caller_id: 'routes.py::me', callee_id: 'auth.py::user', path: 'routes.py', line: 5, line_end: 5, column: 12, resolution: 'import', relationship: 'fastapi_dependency', code: 'def me(user=Depends(user)):' }],
   }
-  const html = await renderComponent('/src/ImpactMap.jsx', 'default', { report: data, initialFocus: buildReviewBrief(data).target.routes[0].focus })
-  assert.match(html, /aria-label="Inspect me in routes.py" aria-pressed="true"/)
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report: data, focus: buildReviewBrief(data).target.routes[0].focus })
+  assert.match(html, /aria-pressed="true">Code in between</)
+  assert.match(html, /aria-label="Selected box"><button[^>]*>Close<\/button><h4><code>me\(\)<\/code>/)
+  assert.match(html, /Handles <code>GET \/users\/me<\/code>/)
   assert.match(html, /me<\/code> depends on <code>user/)
   assert.match(html, /Declared with Depends/)
-  assert.match(html, /Highlighted connection/)
-  assert.match(html, /class="map-list-reason">May use/)
+  assert.match(html, /aria-label="Code that uses the change"/)
 })
 
 test('historical review focus pins the older map and does not show target call evidence', async () => {
   const data = {
     ...report({
-      changed_symbols: [{ id: 'auth.py::user', change_type: 'deleted' }, { id: 'other.py::changed' }],
+      changed_symbols: [{ id: 'auth.py::user', path: 'auth.py', change_type: 'deleted' }, { id: 'other.py::changed', path: 'other.py' }],
       affected_routes: [], related_tests: [],
       historical_impact: { affected_routes: report().affected_routes, related_tests: [] },
       evidence_paths: [{ source: 'base', symbols: ['auth.py::user', 'routes.py::me'] }],
@@ -145,8 +146,8 @@ test('historical review focus pins the older map and does not show target call e
     resolved_commits: { base: 'a'.repeat(40), target: 'b'.repeat(40) }, symbol_locations: [],
     call_sites: [{ source: 'base', caller_id: 'routes.py::me', callee_id: 'auth.py::user', path: 'routes.py', line: 5, line_end: 5, column: 12, resolution: 'import', code: 'return OLD_user()' }, { source: 'target', caller_id: 'routes.py::me', callee_id: 'auth.py::user', path: 'routes.py', line: 6, line_end: 6, column: 12, resolution: 'import', code: 'return NEW_user()' }],
   }
-  const html = await renderComponent('/src/ImpactMap.jsx', 'default', { report: data, initialFocus: buildReviewBrief(data).base.routes[0].focus })
-  assert.match(html, /Older version · before deletion/)
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report: data, focus: buildReviewBrief(data).base.routes[0].focus })
+  assert.match(html, /From the older version, before the deletion/)
   assert.match(html, /OLD_user/)
   assert.doesNotMatch(html, /NEW_user/)
 })
