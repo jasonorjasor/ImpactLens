@@ -245,3 +245,12 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Always using a folder named `src`. Not chosen, because the imports already show where the code starts, whatever the folder is called.
 - Limitation. Most of the added suggestions only load the changed file, and they cover nearly the whole test suite in these libraries. Their tests call methods on objects, which the analyzer rarely follows. The CLI still uses only `--import-root`.
 - Evidence. Suggested test files went from 1 to 9 in Requests #7502, 2 to 24 in Flask #6096, 5 to 24 in Flask #5928, and 11 to 44 in Click #3924. Rich #4076, Typer #2029, and all nine pinned cases are identical. In 14 other projects, all seven with a `src` folder are now found (Jinja and Werkzeug were missed before), and none of the rest chooses a folder.
+
+## 2026-12-17: Follow functions that a package re-exports
+
+- Choice. A call such as `requests.get()` now leads to `requests/api.py::get`, through any number of `from .api import get` steps.
+- Reason. In five libraries used as development data, only about 10% of test calls to project code were followed. Re-exported functions were about a fifth of them, and the source states where each one lives.
+- Safety. The call stays unresolved when a package binds the name in more than one way, uses a wildcard import, or takes the name from outside the project.
+- Alternative. Starting with created objects (`Flask()`) and their methods, which are about half of these calls. They need more inference, so they come next.
+- Limitation. Functions with `@overload` definitions, such as `click.command`, are still unresolved. Six recent pull requests in these libraries gained nothing, because they change methods, not package-level functions.
+- Evidence. Followed test calls went from about 10% to 25%, estimated by a script. In the first frozen set, a failing test is in the top five for 18 of 23 mutations instead of 17, and no score got worse. The second set is identical. Eight of nine pinned cases are identical; `users-oauth-1485` gains one correct path, from `FastAPIUsers.get_oauth_router` to a test. Both sets were scored before, so they show no regression but are not a new held-out result.
