@@ -1,5 +1,7 @@
 """Tests for repository-level analysis."""
 
+import pytest
+
 from impactlens.analyzer import analyze_repository, analyze_sources
 
 
@@ -262,6 +264,45 @@ def test_wildcard_package_import_makes_submodule_link_uncertain(tmp_path):
         "routes.py": "from pkg import services\n\ndef a():\n    return services.create_user()\n",
     })
 
+    assert _call(analyze_repository(tmp_path), "routes.py")["callee_id"] is None
+
+
+REEXPORT = {
+    "pkg/__init__.py": "from .api import get\nfrom .api import send as post\nfrom .inner import deep\n",
+    "pkg/api.py": "def get():\n    return 1\n\ndef send():\n    return 2\n",
+    "pkg/inner/__init__.py": "from .core import deep\n",
+    "pkg/inner/core.py": "def deep():\n    return 3\n",
+}
+
+
+@pytest.mark.parametrize("source, callee", [
+    ("import pkg\n\ndef a():\n    return pkg.get()\n", "pkg/api.py::get"),
+    ("from pkg import get\n\ndef a():\n    return get()\n", "pkg/api.py::get"),
+    ("import pkg\n\ndef a():\n    return pkg.post()\n", "pkg/api.py::send"),
+    ("import pkg\n\ndef a():\n    return pkg.deep()\n", "pkg/inner/core.py::deep"),
+])
+def test_follows_a_function_that_a_package_reexports(tmp_path, source, callee):
+    _write_package(tmp_path, {**REEXPORT, "routes.py": source})
+    call = _call(analyze_repository(tmp_path), "routes.py")
+    assert (call["callee_id"], call["resolution"]) == (callee, "import")
+
+
+@pytest.mark.parametrize("initializer", [
+    "from .api import get\nget = object()\n",
+    "from .api import get\nfrom .other import *\n",
+    "try:\n    from .api import get\nexcept ImportError:\n    from .other import get\n",
+    "from .api import Client as get\n",
+    "from outside import get\n",
+    "from pkg import get\n",
+    "def load():\n    from .api import get\n    return get\n",
+])
+def test_an_uncertain_reexport_is_not_followed(tmp_path, initializer):
+    _write_package(tmp_path, {
+        "pkg/__init__.py": initializer,
+        "pkg/api.py": "def get():\n    return 1\n\nclass Client:\n    pass\n",
+        "pkg/other.py": "def get():\n    return 2\n",
+        "routes.py": "import pkg\n\ndef a():\n    return pkg.get()\n",
+    })
     assert _call(analyze_repository(tmp_path), "routes.py")["callee_id"] is None
 
 

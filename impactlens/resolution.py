@@ -72,6 +72,22 @@ def _imported_submodule(binding, files_by_module):
     return None
 
 
+def _exported_functions(module, name, functions, files_by_module):
+    """Functions called `name` in a module, or the one its `from .api import name` passes on."""
+    seen = set()
+    while (module, name) not in functions and (module, name) not in seen:
+        seen.add((module, name))
+        file = files_by_module.get(module)
+        if file is None or "*" in file["module_bindings"]:
+            return []
+        targets = file["module_bindings"].get(name, {None})
+        # Two possible sources, or any other assignment, leave the real one unknown.
+        if len(targets) != 1 or None in targets:
+            return []
+        module, _, name = next(iter(targets)).rpartition(".")
+    return functions.get((module, name), [])
+
+
 def typed_class_facts(tree, module, is_package):
     annotations = {}
     methods = {}
@@ -171,9 +187,8 @@ def resolve_files(files, module_counts):
                     target_module = _imported_submodule(binding, files_by_module)
                     target_name = parts[1]
 
-                candidates = functions_by_module_and_name.get(
-                    (target_module, target_name), []
-                )
+                candidates = _exported_functions(
+                    target_module, target_name, functions_by_module_and_name, typed_modules)
                 if len(candidates) == 1:
                     call["callee_id"] = candidates[0]
                     call["resolution"] = "import"
