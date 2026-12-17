@@ -5,10 +5,12 @@ python -m impactlens.github_summary REPOSITORY BASE_COMMIT HEAD_COMMIT [--import
 import argparse
 import sys
 
-from .analyzer import ImportRootError
-from .cli import describe_suggestion, is_test_identifier
-from .git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
+from .cli import describe_suggestion
+from .git_analyzer import analyze_change
+from .git_reader import AnalysisGitError, AnalysisTimeoutError
+from .pytest_facts import is_test_path
 from .request_budget import AnalysisLimitExceeded
+from .resolution import ImportRootError
 
 NOTE = (
     "> ImpactLens reads source code; it does not run tests. Suggestions come from calls it "
@@ -18,7 +20,7 @@ NOTE = (
 
 
 def _code(text):
-    return f"`{text.replace('`', "'")}`"
+    return "`" + text.replace("`", "'") + "`"
 
 
 def _short(commit):
@@ -46,7 +48,7 @@ def format_markdown(report, limit=10):
     traced = sum(1 for item in suggestions if item["reason"] != "import")
     callers = [
         symbol for symbol in report["affected_symbols"]
-        if symbol not in changed_ids and symbol not in report["related_tests"] and not is_test_identifier(symbol)
+        if symbol not in changed_ids and symbol not in report["related_tests"] and not is_test_path(symbol.split("::", 1)[0])
     ]
     paths = [path for path in report["evidence_paths"] if path["source"] == "target"]
 

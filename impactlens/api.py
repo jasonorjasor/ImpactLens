@@ -5,8 +5,8 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from .analyzer import ImportRootError, normalize_import_root
-from .git_analyzer import AnalysisGitError, AnalysisTimeoutError, analyze_change
+from .git_analyzer import analyze_change
+from .git_reader import AnalysisGitError, AnalysisTimeoutError
 from .github_pr import (
     PullRequestError, analyze_pull_request, fetch_pull_request, parse_pull_request_url, pull_request_ref,
 )
@@ -18,6 +18,7 @@ from .repository_loader import (
     open_repository,
 )
 from .request_budget import AnalysisLimitExceeded, RequestDeadlineExceeded, check_deadline, request_deadline
+from .resolution import ImportRootError, normalize_import_root
 
 
 app = FastAPI(title="ImpactLens API")

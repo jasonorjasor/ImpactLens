@@ -3,11 +3,12 @@
 import ast
 from collections import Counter
 
+from .request_budget import check_deadline
 from .scopes import scope_bindings
 
-from .request_budget import check_deadline
 
-
+CONSTRUCTORS = {"fastapi.FastAPI", "fastapi.APIRouter"}
+ANNOTATED = {"typing.Annotated", "typing_extensions.Annotated"}
 METHODS = {"delete", "get", "head", "options", "patch", "post", "put", "websocket"}
 
 
@@ -30,6 +31,21 @@ def _literal(node, default=""):
     return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
 
 
+def _argument(call, name):
+    """A call's single argument, given by position or by name."""
+    if call.args:
+        return call.args[0] if len(call.args) == 1 else None
+    return _keyword(call, name)
+
+
+def _has_unpacked_keywords(call):
+    return any(item.arg is None for item in call.keywords)
+
+
+def _is_prefix(text):
+    return text.startswith("/") and not text.endswith("/")
+
+
 def _bindings(tree, module):
     """Names bound exactly once at module level, mapped to the dotted name they import (None if not an import).
 
@@ -40,209 +56,262 @@ def _bindings(tree, module):
     return {name: target for name, target in events if counts[name] == 1}
 
 
-def _qualified(node, bindings):
-    name = _name(node)
-    if not name:
-        return None
+def _qualified_name(name, bindings):
+    """The dotted name behind a local one, for example fastapi.APIRouter for APIRouter."""
     root, *rest = name.split(".")
     target = bindings.get(root)
     return ".".join([target, *rest]) if target else None
 
 
-def declarations(tree, module, path):
-    bindings = _bindings(tree, module)
-    facts = {"bindings": bindings, "objects": {}, "routes": [], "includes": [], "dependencies": [], "warnings": []}
-    facts["function_names"] = {
-        statement.name for statement in tree.body
-        if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)) and statement.name in bindings
-    }
+def _qualified(node, bindings):
+    name = _name(node)
+    return _qualified_name(name, bindings) if name else None
 
-    def warn(node, message):
-        item = {"path": path, "line": node.lineno, "message": message}
-        if item not in facts["warnings"]:
-            facts["warnings"].append(item)
 
-    def dependency(node, caller):
-        if not isinstance(node, ast.Call) or _qualified(node.func, bindings) != "fastapi.Depends":
-            return False
-        target = node.args[0] if len(node.args) == 1 else _keyword(node, "dependency") if not node.args else None
-        if target is None or _name(target) is None or any(item.arg is None for item in node.keywords):
-            warn(node, "A FastAPI dependency could not be resolved: use an explicit function name in Depends().")
-        else:
-            facts["dependencies"].append({
-                "caller": caller, "callee": _name(target), "line": node.lineno,
-                "line_end": node.end_lineno, "column": node.col_offset,
-                "expression": ast.unparse(node), "relationship": "fastapi_dependency",
+class _ModuleReader:
+    """Collects the FastAPI declarations in one module."""
+
+    def __init__(self, tree, module, path):
+        self.tree = tree
+        self.path = path
+        self.bindings = _bindings(tree, module)
+        self.facts = {
+            "bindings": self.bindings, "objects": {}, "routes": [], "includes": [], "dependencies": [], "warnings": [],
+            "function_names": {
+                statement.name for statement in tree.body
+                if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)) and statement.name in self.bindings
+            },
+        }
+
+    def read(self):
+        for statement in self.tree.body:
+            check_deadline()
+            if (isinstance(statement, ast.Assign) and len(statement.targets) == 1
+                    and isinstance(statement.targets[0], ast.Name) and self.calls(statement.value, CONSTRUCTORS)):
+                self.read_object(statement)
+        for statement in self.tree.body:
+            check_deadline()
+            if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                self.read_routes(statement)
+                self.read_dependencies(statement)
+            elif isinstance(statement, ast.Expr) and self.is_include(statement.value):
+                self.read_include(statement.value)
+        self.read_unsupported_forms()
+        return self.facts
+
+    def warn(self, node, message):
+        item = {"path": self.path, "line": node.lineno, "message": message}
+        if item not in self.facts["warnings"]:
+            self.facts["warnings"].append(item)
+
+    def calls(self, node, names):
+        return isinstance(node, ast.Call) and _qualified(node.func, self.bindings) in names
+
+    def is_include(self, node):
+        return isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "include_router"
+
+    def read_object(self, statement):
+        name, call = statement.targets[0].id, statement.value
+        if name not in self.bindings:
+            self.warn(statement, "A reassigned FastAPI app or router was omitted from route registration analysis.")
+            return
+        kind = _qualified(call.func, self.bindings).rsplit(".", 1)[1]
+        prefix = _literal(_keyword(call, "prefix")) if kind == "APIRouter" else ""
+        if prefix is None or (prefix and not _is_prefix(prefix)) or _has_unpacked_keywords(call):
+            self.warn(call, "A FastAPI router has a dynamic or unsupported prefix/configuration; its full routes are unknown.")
+            prefix = None
+        self.facts["objects"][name] = {"kind": kind, "prefix": prefix}
+        if _keyword(call, "dependencies") is not None:
+            self.warn(call, "App- and router-level FastAPI dependencies are not traced yet; parameter dependencies are supported.")
+
+    def read_routes(self, function):
+        for decorator in function.decorator_list:
+            if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute):
+                continue
+            method = decorator.func.attr.lower()
+            owner = _name(decorator.func.value)
+            if method not in METHODS or not owner:
+                continue
+            route_path = _literal(decorator.args[0] if decorator.args else _keyword(decorator, "path"), default=None)
+            self.facts["routes"].append({
+                "qualname": function.name, "method": method.upper(), "path": route_path, "owner": owner, "node": decorator,
             })
-        return True
 
-    for statement in tree.body:
-        check_deadline()
-        if isinstance(statement, ast.Assign) and len(statement.targets) == 1 and isinstance(statement.targets[0], ast.Name):
-            name = statement.targets[0].id
-            value = statement.value
-            if isinstance(value, ast.Call):
-                constructor = _qualified(value.func, bindings)
-                if constructor in {"fastapi.FastAPI", "fastapi.APIRouter"}:
-                    if name not in bindings:
-                        warn(statement, "A reassigned FastAPI app or router was omitted from route registration analysis.")
-                        continue
-                    prefix = _literal(_keyword(value, "prefix")) if constructor.endswith("APIRouter") else ""
-                    if prefix is not None and prefix and (not prefix.startswith("/") or prefix.endswith("/")):
-                        prefix = None
-                    if prefix is None or any(item.arg is None for item in value.keywords):
-                        warn(value, "A FastAPI router has a dynamic or unsupported prefix/configuration; its full routes are unknown.")
-                        prefix = None
-                    facts["objects"][name] = {"kind": constructor.rsplit(".", 1)[1], "prefix": prefix}
-                    if _keyword(value, "dependencies") is not None:
-                        warn(value, "App- and router-level FastAPI dependencies are not traced yet; parameter dependencies are supported.")
+    def read_dependencies(self, function):
+        arguments = function.args
+        for default in [*arguments.defaults, *arguments.kw_defaults]:
+            self.read_dependency(default, function.name)
+        for argument in [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs]:
+            annotation = argument.annotation
+            if isinstance(annotation, ast.Subscript) and _qualified(annotation.value, self.bindings) in ANNOTATED:
+                elements = annotation.slice.elts if isinstance(annotation.slice, ast.Tuple) else []
+                for metadata in elements[1:]:
+                    self.read_dependency(metadata, function.name)
 
-    for statement in tree.body:
-        check_deadline()
-        if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            for decorator in statement.decorator_list:
-                if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute):
-                    continue
-                method = decorator.func.attr.lower()
-                if method not in METHODS:
-                    continue
-                owner = _name(decorator.func.value)
-                if not owner:
-                    continue
-                route_path = _literal(decorator.args[0] if decorator.args else _keyword(decorator, "path"), default=None)
-                facts["routes"].append({"qualname": statement.name, "method": method.upper(), "path": route_path, "owner": owner, "node": decorator})
-            arguments = statement.args
-            for default in [*arguments.defaults, *arguments.kw_defaults]:
-                dependency(default, statement.name)
-            for argument in [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs]:
-                annotation = argument.annotation
-                if isinstance(annotation, ast.Subscript) and _qualified(annotation.value, bindings) in {"typing.Annotated", "typing_extensions.Annotated"}:
-                    elements = annotation.slice.elts if isinstance(annotation.slice, ast.Tuple) else []
-                    for metadata in elements[1:]:
-                        dependency(metadata, statement.name)
-        elif isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Call):
-            call = statement.value
-            if isinstance(call.func, ast.Attribute) and call.func.attr == "include_router":
-                owner = _name(call.func.value)
-                child = call.args[0] if len(call.args) == 1 else _keyword(call, "router") if not call.args else None
-                prefix = _literal(_keyword(call, "prefix"))
-                if prefix and (not prefix.startswith("/") or prefix.endswith("/")):
-                    prefix = None
-                facts["includes"].append({"owner": owner, "child": _name(child), "prefix": prefix, "node": call})
-                if _keyword(call, "dependencies") is not None:
-                    warn(call, "include_router dependencies are not traced yet; parameter dependencies are supported.")
+    def read_dependency(self, node, caller):
+        if not self.calls(node, {"fastapi.Depends"}):
+            return
+        callee = _name(_argument(node, "dependency"))
+        if callee is None or _has_unpacked_keywords(node):
+            self.warn(node, "A FastAPI dependency could not be resolved: use an explicit function name in Depends().")
+            return
+        self.facts["dependencies"].append({
+            "caller": caller, "callee": callee, "line": node.lineno,
+            "line_end": node.end_lineno, "column": node.col_offset,
+            "expression": ast.unparse(node), "relationship": "fastapi_dependency",
+        })
 
-    # Flag recognizable Depends declarations outside the supported parameter forms.
-    handled = {(item["line"], item["column"]) for item in facts["dependencies"]}
-    included = {id(item["node"]) for item in facts["includes"]}
-    constructors = {id(statement.value) for statement in tree.body if isinstance(statement, ast.Assign)}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and _qualified(node.func, bindings) == "fastapi.Depends" and (node.lineno, node.col_offset) not in handled:
-            warn(node, "This Depends() declaration is outside the supported explicit top-level function parameter forms.")
-        if isinstance(node, ast.Call) and _qualified(node.func, bindings) in {"fastapi.FastAPI", "fastapi.APIRouter"} and id(node) not in constructors:
-            warn(node, "FastAPI app/router construction outside a simple module-level assignment is not supported.")
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "include_router" and id(node) not in included:
-            child = node.args[0] if node.args else _keyword(node, "router")
-            facts["includes"].append({"owner": _name(node.func.value), "child": _name(child), "prefix": None, "node": node})
-    return facts
+    def read_include(self, call):
+        prefix = _literal(_keyword(call, "prefix"))
+        if prefix and not _is_prefix(prefix):
+            prefix = None
+        self.facts["includes"].append({
+            "owner": _name(call.func.value), "child": _name(_argument(call, "router")), "prefix": prefix, "node": call,
+        })
+        if _keyword(call, "dependencies") is not None:
+            self.warn(call, "include_router dependencies are not traced yet; parameter dependencies are supported.")
+
+    def read_unsupported_forms(self):
+        """Flag recognizable declarations outside the forms read above."""
+        handled = {(item["line"], item["column"]) for item in self.facts["dependencies"]}
+        included = {id(item["node"]) for item in self.facts["includes"]}
+        constructors = {id(statement.value) for statement in self.tree.body if isinstance(statement, ast.Assign)}
+        for node in ast.walk(self.tree):
+            if self.calls(node, {"fastapi.Depends"}) and (node.lineno, node.col_offset) not in handled:
+                self.warn(node, "This Depends() declaration is outside the supported explicit top-level function parameter forms.")
+            if self.calls(node, CONSTRUCTORS) and id(node) not in constructors:
+                self.warn(node, "FastAPI app/router construction outside a simple module-level assignment is not supported.")
+            if self.is_include(node) and id(node) not in included:
+                child = node.args[0] if node.args else _keyword(node, "router")
+                self.facts["includes"].append({
+                    "owner": _name(node.func.value), "child": _name(child), "prefix": None, "node": node,
+                })
 
 
-def apply_fastapi(files, facts_by_path):
-    by_module = {}
-    for file in files:
-        by_module.setdefault(file["module"], []).append(file["path"])
+def declarations(tree, module, path):
+    return _ModuleReader(tree, module, path).read()
 
-    def object_ref(path, name):
+
+class _Application:
+    """Joins the declarations of every module into full routes and resolved dependencies."""
+
+    def __init__(self, files, facts_by_path):
+        self.files = files
+        self.facts = facts_by_path
+        self.warnings = []
+        self.paths_by_module = {}
+        for file in files:
+            self.paths_by_module.setdefault(file["module"], []).append(file["path"])
+
+    def warn(self, path, line, message):
+        item = {"path": path, "line": line, "message": message}
+        if item not in self.warnings:
+            self.warnings.append(item)
+
+    def find_object(self, path, name):
+        """The (path, name) where an app or router used in this file is defined."""
         if not name:
             return None
-        facts = facts_by_path[path]
+        facts = self.facts[path]
         if name in facts["objects"]:
             return path, name
-        root, *rest = name.split(".")
-        binding = facts["bindings"].get(root)
-        if not binding:
+        qualified = _qualified_name(name, facts["bindings"])
+        if not qualified:
             return None
-        qualified = ".".join([binding, *rest])
         module, _, attribute = qualified.rpartition(".")
-        paths = by_module.get(module, [])
-        if len(paths) == 1 and attribute in facts_by_path[paths[0]]["objects"]:
+        paths = self.paths_by_module.get(module, [])
+        if len(paths) == 1 and attribute in self.facts[paths[0]]["objects"]:
             return paths[0], attribute
         return None
 
-    warnings = []
+    def describe(self, reference):
+        path, name = reference
+        return self.facts[path]["objects"][name]
 
-    def warn(path, node, message):
-        item = {"path": path, "line": node.lineno, "message": message}
-        if item not in warnings:
-            warnings.append(item)
-
-    mounts = {}
-    blocked = set()
-    for path, facts in facts_by_path.items():
-        check_deadline()
-        warnings.extend(facts["warnings"])
-        for include in facts["includes"]:
-            parent = object_ref(path, include["owner"])
-            child = object_ref(path, include["child"])
-            if parent is None:
-                continue
-            if child is None:
-                warn(path, include["node"], "An included router could not be resolved; registered route coverage may be incomplete.")
-                continue
-            obj = facts_by_path[parent[0]]["objects"][parent[1]]
-            if obj["kind"] != "FastAPI":
-                blocked.add(child)
-                warn(path, include["node"], "Nested router registration is not supported yet; these full routes are unknown.")
-                continue
-            child_obj = facts_by_path[child[0]]["objects"][child[1]]
-            prefix = include["prefix"]
-            if child_obj["kind"] != "APIRouter" or prefix is None or any(item.arg is None for item in include["node"].keywords):
-                blocked.add(child)
-                warn(path, include["node"], "A router registration has unsupported configuration; these full routes are unknown.")
-                continue
-            mounts.setdefault(child, []).append((prefix, path, include["node"].lineno))
-
-    for file in files:
-        path = file["path"]
-        facts = facts_by_path[path]
-        file["routes"] = []
-        for route in facts["routes"]:
+    def read_mounts(self):
+        """Where each router is included, as {router: [(prefix, path, line)]}, and routers whose address is unknown."""
+        mounts = {}
+        blocked = set()
+        for path, facts in self.facts.items():
             check_deadline()
-            owner = object_ref(path, route["owner"])
+            self.warnings.extend(facts["warnings"])
+            for include in facts["includes"]:
+                parent = self.find_object(path, include["owner"])
+                child = self.find_object(path, include["child"])
+                line = include["node"].lineno
+                if parent is None:
+                    continue
+                if child is None:
+                    self.warn(path, line, "An included router could not be resolved; registered route coverage may be incomplete.")
+                elif self.describe(parent)["kind"] != "FastAPI":
+                    blocked.add(child)
+                    self.warn(path, line, "Nested router registration is not supported yet; these full routes are unknown.")
+                elif (self.describe(child)["kind"] != "APIRouter" or include["prefix"] is None
+                        or _has_unpacked_keywords(include["node"])):
+                    blocked.add(child)
+                    self.warn(path, line, "A router registration has unsupported configuration; these full routes are unknown.")
+                else:
+                    mounts.setdefault(child, []).append((include["prefix"], path, line))
+        return mounts, blocked
+
+    def registrations(self, path, route, owner, mounts, blocked):
+        """The (prefix, registration) pairs under which a route is reachable."""
+        if self.describe(owner)["kind"] == "FastAPI":
+            return [("", "registered")]
+        if not mounts.get(owner):
+            return [] if owner in blocked else [("", "declared")]
+        line = route["node"].lineno
+        result = []
+        for prefix, mount_path, mount_line in mounts[owner]:
+            if path == mount_path and line > mount_line:
+                self.warn(path, line, "A route declared after include_router was omitted from that registration.")
+            else:
+                result.append((prefix, "registered"))
+        return result
+
+    def file_routes(self, path, mounts, blocked):
+        routes = []
+        for route in self.facts[path]["routes"]:
+            check_deadline()
+            owner = self.find_object(path, route["owner"])
             if owner is None:
                 continue
-            obj = facts_by_path[owner[0]]["objects"][owner[1]]
+            line = route["node"].lineno
             if _keyword(route["node"], "dependencies") is not None:
-                warn(path, route["node"], "Decorator-level FastAPI dependencies are not traced yet; parameter dependencies are supported.")
-            if route["path"] is None or obj["prefix"] is None:
-                warn(path, route["node"], "A FastAPI route path or prefix is not a literal string; its full address was omitted.")
+                self.warn(path, line, "Decorator-level FastAPI dependencies are not traced yet; parameter dependencies are supported.")
+            own_prefix = self.describe(owner)["prefix"]
+            if route["path"] is None or own_prefix is None:
+                self.warn(path, line, "A FastAPI route path or prefix is not a literal string; its full address was omitted.")
                 continue
-            if obj["kind"] == "FastAPI":
-                registrations = [("", "registered")]
-            else:
-                registrations = []
-                for prefix, mount_path, line in mounts.get(owner, []):
-                    if path == mount_path and route["node"].lineno > line:
-                        warn(path, route["node"], "A route declared after include_router was omitted from that registration.")
-                    else:
-                        registrations.append((prefix, "registered"))
-                if not mounts.get(owner) and owner not in blocked:
-                    registrations = [("", "declared")]
-            for prefix, registration in registrations:
-                item = {"id": f"{path}::{route['qualname']}", "qualname": route["qualname"], "method": route["method"], "path": prefix + obj["prefix"] + route["path"], "registration": registration}
-                if item not in file["routes"]:
-                    file["routes"].append(item)
+            for prefix, registration in self.registrations(path, route, owner, mounts, blocked):
+                item = {
+                    "id": f"{path}::{route['qualname']}", "qualname": route["qualname"], "method": route["method"],
+                    "path": prefix + own_prefix + route["path"], "registration": registration,
+                }
+                if item not in routes:
+                    routes.append(item)
+        return routes
+
+    def check_dependencies(self, file):
+        """Keep a dependency link only when both names are bound once, so the link cannot be a guess."""
+        path = file["path"]
         for call in file["calls"]:
             if call.get("relationship") != "fastapi_dependency":
                 continue
             if call["callee_id"]:
                 target_path, target_name = call["callee_id"].split("::", 1)
                 root = call["callee"].split(".")[0]
-                if root not in facts["bindings"] or target_name not in facts_by_path[target_path]["function_names"]:
+                if root not in self.facts[path]["bindings"] or target_name not in self.facts[target_path]["function_names"]:
                     call["callee_id"] = None
                     call["resolution"] = "unresolved"
             if call["callee_id"] is None:
-                item = {"path": path, "line": call["line"], "message": f"FastAPI dependency {call['callee']} could not be matched to a unique Python function."}
-                if item not in warnings:
-                    warnings.append(item)
-    return warnings
+                self.warn(path, call["line"], f"FastAPI dependency {call['callee']} could not be matched to a unique Python function.")
+
+
+def apply_fastapi(files, facts_by_path):
+    application = _Application(files, facts_by_path)
+    mounts, blocked = application.read_mounts()
+    for file in files:
+        file["routes"] = application.file_routes(file["path"], mounts, blocked)
+        application.check_dependencies(file)
+    return application.warnings

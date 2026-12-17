@@ -11,10 +11,7 @@ def build_reverse_graph(calls):
     for call in calls:
         check_deadline()
         caller = call.get("caller_id", call.get("caller"))
-        if "callee_id" in call:
-            callee = call["callee_id"]
-        else:
-            callee = call.get("callee")
+        callee = call["callee_id"] if "callee_id" in call else call.get("callee")
 
         if caller is not None and callee is not None:
             reverse_graph.setdefault(callee, []).append(caller)
@@ -23,7 +20,6 @@ def build_reverse_graph(calls):
         check_deadline()
         reverse_graph[callee] = list(dict.fromkeys(callers))
     return reverse_graph
-
 
 
 def reachable_callers(changed_function, graph):

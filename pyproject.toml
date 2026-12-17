@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8,<9", "httpx>=0.27,<1"]
+test = ["pytest>=8,<9", "httpx>=0.27,<1", "ruff==0.16.7"]
 
 [project.scripts]
 impactlens = "impactlens.cli:main"
@@ -26,3 +26,27 @@ packages = ["impactlens"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "C90", "ERA", "S102", "S307", "SIM", "TID251", "UP"]
+ignore = ["B905", "SIM117"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"importlib".msg = "ImpactLens never loads the code it analyzes. Read the source with ast instead."
+"runpy".msg = "ImpactLens never runs the code it analyzes. Read the source with ast instead."
+"subprocess.run".msg = "Start Git through run_git_command, which applies the time and disk limits."
+"subprocess.Popen".msg = "Start Git through run_git_command, which applies the time and disk limits."
+
+[tool.ruff.lint.per-file-ignores]
+"impactlens/git_process.py" = ["TID251"]
+"benchmarks/**" = ["C901", "E501", "TID251"]
+"benchmarks/mutation/choose.py" = ["B023"]
+"tests/**" = ["E501", "TID251"]

@@ -7,6 +7,8 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
+from .git_analyzer import analyze_change
+from .git_reader import AnalysisGitError, resolve_commit, run_git
 from .request_budget import check_deadline, command_timeout
 
 
@@ -47,8 +49,7 @@ def parse_pull_request_url(value):
     if not match:
         raise PullRequestError(f"That is not a pull request link. Use the form {EXAMPLE}.")
     owner, repository, number = match.groups()
-    if repository.endswith(".git"):
-        repository = repository[:-4]
+    repository = repository.removesuffix(".git")
     if not owner or not repository or owner.startswith(".") or repository.startswith("."):
         raise PullRequestError(f"That is not a pull request link. Use the form {EXAMPLE}.")
     return owner, repository, int(number)
@@ -160,8 +161,6 @@ def pull_request_ref(number):
 
 
 def merge_base(repository, base_sha, head_sha):
-    from .git_analyzer import AnalysisGitError, resolve_commit, run_git
-
     try:
         commit = run_git(repository, "merge-base", base_sha, head_sha).strip()
     except AnalysisGitError as error:
@@ -175,16 +174,12 @@ def merge_base(repository, base_sha, head_sha):
 
 def changed_file_count(repository, base, target):
     """Files in the comparison, counted like GitHub's Files changed tab (a rename counts once)."""
-    from .git_analyzer import run_git
-
     output = run_git(repository, "diff", "--name-only", "--find-renames", "-z", base, target, binary=True)
     return sum(1 for path in output.split(b"\0") if path)
 
 
 def analyze_pull_request(repository, facts, *, import_root=None, detect_import_root=False):
     """Compare the pull request head with its merge base, as GitHub's Files changed tab does."""
-    from .git_analyzer import analyze_change
-
     base = merge_base(repository, facts["base_sha"], facts["head_sha"])
     report = analyze_change(repository, base, facts["head_sha"], import_root=import_root,
                             detect_import_root=detect_import_root)

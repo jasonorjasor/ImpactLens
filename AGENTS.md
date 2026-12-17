@@ -2,6 +2,7 @@
 
 - Help the project owner learn while building. Before a meaningful change, explain its purpose and why it is the next step. Afterward, explain what changed, how it works, verification, tradeoffs, and the next logical step.
 - Make scoped changes backed by evidence. Inspect existing behavior and tests first; do not optimize or expand the product based on guesses.
+- When a correction can be a lint rule or a test, add that instead of another sentence here. The rules are in `pyproject.toml`.
 - Keep code comments rare, short, and necessary. Keep the public README plain and concise.
 - Treat impact paths as possible effects of a code change, not proof of a runtime failure.
 - Record each meaningful decision in [docs/decisions.md](docs/decisions.md): the choice, reason, alternative, limitation, and evidence. Keep anything private (interview notes, personal plans) outside the repository; both files are public.
@@ -25,7 +26,7 @@ Milestones, each with its check:
 
 1. Reproduce the gap with a small failing test before changing analyzer behavior. Add a guard test for the nearest case that must stay unresolved.
 2. Make the smallest change that passes it.
-3. Run `python -m pytest -q`, and `npm test` in `frontend/` when the frontend or report shape changes.
+3. Run `python -m ruff check` and `python -m pytest -q`, and `npm test` in `frontend/` when the frontend or report shape changes.
 4. For analyzer changes, run every case in `benchmarks/pr_cases.json` before and after the change and compare changed symbols, paths, related tests, and call sites. Local checkouts need pull-request refs: `git fetch origin '+refs/pull/*/head:refs/remotes/pr/*'`.
 5. For refactors, save `python -m benchmarks.snapshot` output before and after on pinned repositories and cases. It must be identical, or the commit message explains each difference.
 6. Work on a branch per milestone and open a pull request, so CI and the ImpactLens summary run on it.
@@ -49,5 +50,5 @@ Milestones, each with its check:
 8. When a changed file stops parsing, the report lists it under files not analyzed but does not suggest the tests that import it. Suggest them with their own label, not as a former import.
 9. Working-tree comparisons skip a file name that is not valid UTF-8 without a message; commit comparisons list it under files not analyzed.
 10. Follow requests made with FastAPI's test client, such as `client.post("/login/access-token")`, to the route they reach. On template #2105 this connects `test_login.py` to `authenticate()`, which the map now shows as import-only. Match only when the method and full path resolve to one route; score on a newly frozen set.
-11. Remove the separate Call paths view once the map's Steps view is confirmed to cover it.
+11. Remove the separate Call paths view once the map's Code in between view is confirmed to cover it.
 12. Show changed lines outside functions (imports, constants, class fields). The map lists those files but not what changed in them.

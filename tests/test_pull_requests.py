@@ -327,7 +327,7 @@ def test_loader_does_not_pin_an_ssl_backend_that_breaks_later_fetches(monkeypatc
                                            fetch_refs=["refs/pull/7/head"]):
         pass
     assert not any("config" in command for command in commands)
-    assert ["fetch", "--no-tags", "origin", "+refs/pull/7/head:refs/pull/7/head"] == commands[1][3:]
+    assert commands[1][3:] == ["fetch", "--no-tags", "origin", "+refs/pull/7/head:refs/pull/7/head"]
 
 
 @pytest.mark.parametrize("path, body", [

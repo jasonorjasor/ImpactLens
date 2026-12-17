@@ -191,7 +191,7 @@ def test_link_limit_keeps_call_links_first(comparison, monkeypatch):
     repository, commit = comparison
     base = commit(SOURCES)
     head = commit({"pkg/service.py": SOURCES["pkg/service.py"].replace("return 2", "return 3")})
-    monkeypatch.setattr(git_analyzer, "MAX_TEST_LINKS", 1)
+    monkeypatch.setattr("impactlens.suggestions.MAX_TEST_LINKS", 1)
 
     report = git_analyzer.analyze_change(repository, base, head)
 

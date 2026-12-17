@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from impactlens.analyzer import build_reverse_graph, find_impact_paths
+from impactlens.graph import build_reverse_graph, find_impact_paths
 from impactlens.request_budget import AnalysisLimitExceeded, RequestDeadlineExceeded, TraversalBudget, request_deadline
 
 

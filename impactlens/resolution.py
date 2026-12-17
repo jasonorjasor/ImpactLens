@@ -15,10 +15,8 @@ def module_name(relative_path):
     return name[:-9] if name.endswith(".__init__") else name
 
 
-
 class ImportRootError(ValueError):
     pass
-
 
 
 def normalize_import_root(import_root):
@@ -31,8 +29,7 @@ def normalize_import_root(import_root):
     return path.as_posix() if path.parts else None
 
 
-
-def _module_names(source_by_path, import_root):
+def module_names(source_by_path, import_root):
     names = {}
     if import_root is None:
         return names
@@ -58,7 +55,6 @@ def _module_names(source_by_path, import_root):
     return names
 
 
-
 def _imported_submodule(binding, files_by_module):
     module = ".".join(part for part in (binding["resolved_module"], binding["name"]) if part)
     package = files_by_module.get(binding["resolved_module"])
@@ -75,8 +71,7 @@ def _imported_submodule(binding, files_by_module):
     return None
 
 
-
-def _typed_class_facts(tree, module, is_package):
+def typed_class_facts(tree, module, is_package):
     annotations = {}
     methods = {}
     writes = binding_counts(tree.body)
@@ -101,7 +96,6 @@ def _typed_class_facts(tree, module, is_package):
     return annotations, methods
 
 
-
 def _resolve_typed_call(call, file, modules):
     call["callee_id"] = None
     call["resolution"] = "unresolved"
@@ -121,8 +115,7 @@ def _resolve_typed_call(call, file, modules):
         call["resolution"] = "local" if target is file else "import"
 
 
-
-def _resolve_files(files, module_counts):
+def resolve_files(files, module_counts):
     files_by_module = {file["module"]: file for file in files}
     typed_modules = {module: file for module, file in files_by_module.items() if module_counts[module] == 1}
     functions_by_file_and_qualname = {}
@@ -188,3 +181,35 @@ def _resolve_files(files, module_counts):
                     call["resolution"] = "ambiguous" if candidates else "unresolved"
 
     return files
+
+
+def import_root_hint(files):
+    """Suggest a folder to use as the import root when more of the project's imports resolve from
+    inside it than from the repository root, for example `from app.crud import x` in a repository
+    that keeps the code in backend/app/."""
+    modules = {file["module"] for file in files}
+    packages = {module.rsplit(".", 1)[0] for module in modules if "." in module}
+    known = modules | packages
+    folders = {file["path"].split("/", 1)[0] for file in files if "/" in file["path"]}
+    counts = {}
+    examples = {}
+    resolved = 0
+    for file in files:
+        for item in file["imports"]:
+            module = item.get("resolved_module")
+            if not module:
+                continue
+            if module in known or module.split(".", 1)[0] in known:
+                resolved += 1
+                continue
+            for folder in folders:
+                if f"{folder}.{module}" in known:
+                    counts[folder] = counts.get(folder, 0) + 1
+                    examples.setdefault(folder, module)
+    if not counts:
+        return None
+    folder, imports = max(sorted(counts.items()), key=lambda item: item[1])
+    # Only when most of the project's own imports would resolve from that folder instead.
+    if imports < 3 or imports <= resolved:
+        return None
+    return {"folder": folder, "imports": imports, "example": examples[folder]}

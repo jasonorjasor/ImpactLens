@@ -40,10 +40,8 @@ class SymbolVisitor(ast.NodeVisitor):
         self._visit_symbol(node, "async_function")
 
 
-
 def _syntax_tree(source):
     return source if isinstance(source, ast.AST) else ast.parse(source)
-
 
 
 def extract_symbols(source):
@@ -51,7 +49,6 @@ def extract_symbols(source):
     visitor = SymbolVisitor()
     visitor.visit(tree)
     return visitor.symbols
-
 
 
 def extract_described_symbols(tree):
@@ -63,13 +60,11 @@ def extract_described_symbols(tree):
     ]
 
 
-
 def decode_python_source(source):
     if isinstance(source, str):
         return source
     encoding, _ = tokenize.detect_encoding(io.BytesIO(source).readline)
     return source.decode(encoding)
-
 
 
 class CallVisitor(ast.NodeVisitor):
@@ -146,13 +141,11 @@ class CallVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-
 def extract_calls(source):
     tree = _syntax_tree(source)
     visitor = CallVisitor()
     visitor.visit(tree)
     return visitor.calls
-
 
 
 def extract_imports(source):
@@ -182,7 +175,6 @@ def extract_imports(source):
                     )
 
     return imports
-
 
 
 def _typed_parameters(function):

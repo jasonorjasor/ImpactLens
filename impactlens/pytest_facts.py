@@ -6,29 +6,25 @@ from pathlib import Path
 from .scopes import binding_counts, binding_targets, function_locals
 
 
-def is_test_symbol(relative_path, symbol):
+def is_test_path(relative_path):
     path = Path(relative_path)
-    is_test_file = (
+    return (
         "tests" in path.parts
         or path.name.startswith("test_")
         or path.name.endswith("_test.py")
     )
-    return is_test_file and (
+
+
+def is_test_symbol(relative_path, symbol):
+    return is_test_path(relative_path) and (
         symbol["name"].startswith("test_")
         or (symbol["kind"] == "class" and symbol["name"].startswith("Test"))
     )
 
 
 FIXTURE_MODULES = {"pytest", "pytest_asyncio"}
-
-
 FIXTURE_DECORATORS = {f"{module}.fixture" for module in FIXTURE_MODULES}
 
-
-
-def pytest_fixture_qualnames(tree):
-    """Qualified names of functions whose decorator resolves to pytest's or pytest_asyncio's fixture."""
-    return set(pytest_fixtures(tree))
 
 
 def pytest_fixtures(tree):

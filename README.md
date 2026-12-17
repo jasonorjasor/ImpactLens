@@ -92,7 +92,7 @@ because they come from a reachability search that does not list every path.
 
 ## Install locally
 
-Install Git, Python, and Node.js. Python 3.14 and Node.js 22 are the verified container runtimes; the package requires Python 3.11 or newer, but older Python versions have not been checked in CI.
+Install Git, Python, and Node.js. Python 3.14 and Node.js 22 are the verified container runtimes; the package requires Python 3.11 or newer, but CI checks older versions only for syntax, not by running the tests.
 
 Clone the repository, then run from its folder:
 
@@ -110,8 +110,11 @@ Install frontend dependencies once from `frontend/` with `npm ci --cache .npm-ca
 From the project folder:
 
 ```powershell
+python -m ruff check
 python -m pytest -q
 ```
+
+The first command checks the code rules in `pyproject.toml`; CI runs both.
 
 For frontend report tests, run `npm test` from `frontend/`.
 
@@ -141,7 +144,7 @@ folder must exist in at least one of the compared versions. It applies to local
 and public GitHub comparisons and to `--working-tree`. Files outside the folder
 remain in the analysis, and source paths stay relative to the repository. If the
 chosen folder creates conflicting module names or top-level packages, the CLI
-reports the conflicting paths. The web form uses the repository root.
+reports the conflicting paths. The web app chooses a clear folder by itself.
 
 Compare the current files with `HEAD`:
 
@@ -233,9 +236,9 @@ npm run dev
 
 Open the local URL printed by Vite. The frontend sends analysis requests to the API through the development proxy.
 
-Results open in Map view when Python code changed. Select a change, then a caller to highlight a reported connection and inspect its details. Deleted code uses an older-version map. Large maps show a limited set of code items with expansion controls; Report view keeps the full reported paths available. On narrow screens, the map becomes a selectable relationship list.
+Results open on the test map. Select a changed file or function to see its tests, or **Code in between** to see the functions that connect them. Drag to move the map, and hold Ctrl and scroll to zoom. Call paths shows one changed function and its callers, and Report lists every reported path.
 
-The selected item's **Why this connection?** section shows call lines and how names were matched. Public GitHub analyses link to source at the exact analyzed commit. Local working-tree results show file locations without claiming a committed target snapshot.
+Select a test file to see the lines of code behind its connection. Public GitHub analyses link to source at the exact analyzed commit. Local working-tree results show file locations without claiming a committed target snapshot.
 
 To preview the built app with one server, build the frontend with `npm run build`, then run `python -m uvicorn impactlens.web:create_app --factory --workers 1` from the project folder. Outside a source checkout, set `IMPACTLENS_FRONTEND_DIST` to the built `frontend/dist` folder. Open `http://127.0.0.1:8000`. The built frontend and API share the same address; this command reports a clear error if the frontend has not been built. Keep one worker until a deployment host and shared capacity limit are chosen.
 
@@ -248,7 +251,7 @@ The Python code is the `impactlens` package:
 - `impactlens/resolution.py` turns imports and calls into the functions they refer to; `impactlens/graph.py` follows callers, imports, and conftest fixtures.
 - `impactlens/pytest_facts.py` decides which symbols are tests and which functions are fixtures.
 - `impactlens/fastapi_analysis.py` adds FastAPI routes and `Depends()` dependencies.
-- `impactlens/git_analyzer.py` connects the analysis to Git commits and ranks test suggestions.
+- `impactlens/git_analyzer.py` compares two versions and builds the report. `impactlens/git_reader.py` runs Git, `impactlens/changes.py` finds the changed lines and functions, and `impactlens/suggestions.py` ranks the test files.
 - `impactlens/cli.py` is the `impactlens` command; `cli.py` at the top level runs it from a source checkout.
 - `impactlens/github_summary.py` formats a report for pull request job summaries; `action.yml` runs it in GitHub Actions.
 - `impactlens/repository_loader.py`, `impactlens/git_process.py`, and `impactlens/request_budget.py` load repositories and enforce size and time limits.
