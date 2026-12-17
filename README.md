@@ -242,6 +242,8 @@ Select a test file to see the lines of code behind its connection. Public GitHub
 
 To preview the built app with one server, build the frontend with `npm run build`, then run `python -m uvicorn impactlens.web:create_app --factory --workers 1` from the project folder. Outside a source checkout, set `IMPACTLENS_FRONTEND_DIST` to the built `frontend/dist` folder. Open `http://127.0.0.1:8000`. The built frontend and API share the same address; this command reports a clear error if the frontend has not been built. Keep one worker until a deployment host and shared capacity limit are chosen.
 
+The demo site in `frontend/demo` shows saved reports for three public pull requests, so it needs no server. Run it with `npm run demo`. To refresh the saved reports, run `python frontend/demo/build_reports.py` from the project folder.
+
 ## Main files
 
 The Python code is the `impactlens` package:

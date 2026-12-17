@@ -2,10 +2,11 @@ FROM node:22-bookworm-slim AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
-COPY frontend/index.html frontend/vite.config.js ./
+COPY frontend/index.html frontend/vite.config.js frontend/vite.demo.config.js ./
 COPY frontend/src ./src
 COPY frontend/tests ./tests
-RUN npm test && npm run build
+COPY frontend/demo ./demo
+RUN npm test && npm run build && npm run build:demo
 
 FROM python:3.14-slim AS runtime
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
@@ -28,6 +29,7 @@ CMD ["sh", "-c", "exec python -m uvicorn impactlens.web:create_app --factory --h
 FROM runtime AS test
 USER root
 COPY tests ./tests
+COPY frontend/demo ./frontend/demo
 RUN python -m pip install --no-cache-dir '.[test]'
 USER impactlens
 CMD ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]

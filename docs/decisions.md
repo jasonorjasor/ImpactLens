@@ -213,3 +213,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Keeping both. Not chosen, because every change to the map would have to be made twice.
 - Limitation. A function that calls back to earlier code is no longer drawn with a returning arrow. Report still lists that path.
 - Evidence. For 356 changed functions in the pinned comparisons, the map contains every function and connection that Call paths showed. None of those reports has a returning call, so that case is covered only by tests. In a browser, all 35 report links on three real pull requests open the right box.
+
+## 2026-12-16: Add a static demo site
+
+- Choice. A page with three real pull requests, analyzed in advance and shown in the app's own map. A workflow publishes it to GitHub Pages when the frontend changes on `master`.
+- Reason. Trying ImpactLens meant installing it first. This is the first step toward milestone 4, where people open a link.
+- Alternative. Hosting the full app. Not chosen yet, because it costs money each month and runs Git on links that strangers paste.
+- Limitation. Visitors cannot analyze their own pull request there. The reports are saved files, so an analyzer change reaches the demo only after `build_reports.py` runs again. Tests check their format and the numbers in the descriptions, not that they are current.
+- Evidence. Served from a subfolder, as on GitHub Pages, all three examples open with no console errors, no overlapping boxes, and no sideways scrolling at 390 pixels.
