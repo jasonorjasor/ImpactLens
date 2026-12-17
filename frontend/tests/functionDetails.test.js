@@ -26,9 +26,28 @@ const lines = (change) => renderComponent('/src/FunctionDetails.jsx', 'ChangedLi
 test('the page says what the selected function is before it lists tests', async () => {
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport() })
   assert.match(html, /Check that a user may sign in\./)
-  assert.match(html, /def check\(user: User\) -&gt; bool/)
-  assert.match(html, /See what changed \(\+1 -1\)/)
   assert.ok(html.indexOf('Check that a user') < html.indexOf('No test file is connected'))
+})
+
+test('a small change is shown without a click, and a large one is not', async () => {
+  const open = (change) => renderComponent('/src/TestMap.jsx', 'default', { report: makeReport(change) })
+  const small = await open({ diff })
+  assert.match(small, /return None/)
+  assert.match(small, /return &quot;&lt;no&gt;&quot;/)
+  assert.doesNotMatch(small, /def check\(user\):/)
+  assert.match(small, /Show surrounding code</)
+
+  const large = await open({ diff: { ...diff, added: 30 } })
+  assert.doesNotMatch(large, /return None/)
+  assert.match(large, /See what changed \(\+30 -1\)/)
+  assert.match(await open({ diff: { added: 0, removed: 0, lines: [] } }), /See what changed \(code unchanged\)/)
+})
+
+test('the changed lines come with the signature only when they do not already show it', async () => {
+  const open = (change) => renderComponent('/src/TestMap.jsx', 'default', {
+    report: makeReport(change), focus: { source: 'target', root: 'app/auth.py::check', identifier: 'app/auth.py::check' } })
+  assert.doesNotMatch(await open({ diff }), /def check\(user: User\) -&gt; bool/)
+  assert.match(await open({ diff: { ...diff, lines: diff.lines.slice(1) } }), /def check\(user: User\) -&gt; bool/)
 })
 
 test('changed lines keep their numbers and signs, and source text stays text', async () => {

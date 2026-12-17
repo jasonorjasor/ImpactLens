@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  changeTargets, connectionLabel, defaultSelection, rankedTests, ringLayout, ringSlots, runFirstReason,
+  changeTargets, defaultSelection, rankedTests, ringLayout, ringSlots, runFirstReason, shortLabel,
 } from '../src/testMap.js'
 import { displayTitle, fileCountCheck, pullRequestLinkError, pullRequestLinks } from '../src/pullRequest.js'
 import { renderComponent } from './renderComponent.js'
@@ -65,9 +65,9 @@ test('ranks a selection like milestone 2: edited, then traced by steps, then imp
     [4, 'tests/test_a.py', 'import', 4],
   ])
   assert.equal(items[1].former, true)
-  assert.equal(connectionLabel(items[1]), 'Former call · 1 call step')
-  assert.equal(connectionLabel(items[2]), 'Traced call · 2 call steps')
-  assert.equal(connectionLabel(items[3]), 'Imports only · 2 imports')
+  assert.equal(shortLabel(items[1]), 'Called it before')
+  assert.equal(shortLabel(items[2]), 'Calls it indirectly')
+  assert.equal(shortLabel(items[3]), 'Only loads it indirectly')
 })
 
 test('a function selection keeps only its own call links plus its file imports', () => {
@@ -111,19 +111,40 @@ test('the map answers which test to run first and shows the call site behind it'
   const suggestions = makeReport().test_suggestions
   const report = makeReport({ test_suggestions: [suggestions[1], ...suggestions.slice(3)] })
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report })
-  assert.match(html, /Run first for/)
-  assert.match(html, /It reaches verify\(\) in 2 call steps\./)
+  assert.match(html, /Run first</)
+  assert.match(html, /It reaches verify\(\) through 1 other function\./)
   assert.match(html, /map-box is-test is-call/)
   assert.match(html, /map-box is-test is-import/)
-  assert.match(html, /\+1 more import-only/)
-  assert.match(html, /Across the whole comparison|Run first for verify\(\)/)
-  assert.match(html, /not on this map/)
-  assert.match(html, /tests\/test_login.py:5/)
-  assert.match(html, /assert login\(user\)/)
-  assert.match(html, /app\/views.py:7/)
-  assert.match(html, /pull request head|newer version/)
-  assert.match(html, /Calls the changed code/)
-  assert.match(html, /Only imports it/)
+  assert.match(html, /\+1 more that only load it/)
+  assert.match(html, /Calls the change</)
+  assert.match(html, /Only loads the file, a weaker link</)
+  assert.doesNotMatch(html, /assert login\(user\)/)
+
+  const opened = await renderComponent('/src/TestMap.jsx', 'default', {
+    report, focus: { source: 'target', root: 'app/auth.py::verify', identifier: 'tests/test_login.py::test_login' } })
+  assert.match(opened, /aria-expanded="true" title="tests\/test_login\.py"/)
+  for (const shown of [/tests\/test_login.py:5/, /assert login\(user\)/, /app\/views.py:7/]) assert.match(opened, shown)
+})
+
+test('a long list of tests starts with five and says how many there are', async () => {
+  const test_suggestions = Array.from({ length: 9 }, (_, index) => ({ path: `tests/test_${index}.py`, reason: 'call', distance: 1, source: 'target',
+    links: [call('app/auth.py::verify', ['app/auth.py::verify', `tests/test_${index}.py::test_it`])] }))
+  const report = makeReport({ test_suggestions })
+  const rows = (html) => html.slice(html.indexOf('class="ranked-tests"')).split('aria-expanded').length - 1
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report })
+  assert.equal(rows(html), 5)
+  assert.match(html, />Show all 9</)
+  // A test opened from the list view is never left in the folded part.
+  const opened = await renderComponent('/src/TestMap.jsx', 'default', {
+    report, focus: { source: 'target', root: 'app/auth.py::verify', identifier: 'tests/test_8.py::test_it' } })
+  assert.equal(rows(opened), 9)
+})
+
+test('a change with one function needs no list to choose from', async () => {
+  const { changed_symbols: [verify] } = makeReport()
+  const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport({ changed_python_files: ['app/auth.py'], changed_symbols: [verify] }) })
+  assert.doesNotMatch(html, /aria-label="Changed code"/)
+  assert.match(html, /verify\(\)/)
 })
 
 test('the report shows the compared pull request commits and an import root hint', async () => {
@@ -158,13 +179,13 @@ test('an import found only before a deletion is labeled as a former import with 
   })
   const [item] = rankedTests(report, changeTargets(report)[0])
   assert.equal(item.former, true)
-  assert.equal(connectionLabel(item), 'Former import · 1 import')
-  const html = await renderComponent('/src/TestMap.jsx', 'default', { report })
+  assert.equal(shortLabel(item), 'Loaded it before')
+  const html = await renderComponent('/src/TestMap.jsx', 'TestEvidence', { report, item, selection: changeTargets(report)[0] })
   assert.match(html, /<strong>Former import\.<\/strong>/)
   assert.doesNotMatch(html, /so its tests may use the changed code/)
   assert.match(html, /Source: older version · commit <a href="https:\/\/github.com\/owner\/repo\/commit\/a{40}"/)
   assert.match(html, /blob\/a{40}\/app\/legacy.py#L1/)
-  assert.match(html, /ring-edge is-import is-former/)
+  assert.match(await renderComponent('/src/TestMap.jsx', 'default', { report }), /ring-edge is-import is-former/)
 })
 
 test('the suggested command quotes test paths that contain spaces', async () => {
@@ -188,10 +209,10 @@ test('a whole-file selection shows a current call before a shorter call to delet
 
   const [item] = rankedTests(report, file)
   assert.equal(item.former, false)
-  assert.equal(connectionLabel(item), 'Traced call · 2 call steps')
+  assert.equal(shortLabel(item), 'Calls it indirectly')
 
   const old = file.functions.find((item) => item.changeType === 'deleted')
-  assert.equal(connectionLabel(rankedTests(report, old)[0]), 'Former call · 1 call step')
+  assert.equal(shortLabel(rankedTests(report, old)[0]), 'Called it before')
 })
 
 test('the run-first box says why the first test file ranks first', () => {
@@ -202,21 +223,21 @@ test('the run-first box says why the first test file ranks first', () => {
 
   // Edited, but connected only by an import: say so, and name the closest test that does call it.
   assert.deepEqual(reason(verify), {
-    text: 'Edited in this pull request. No call to verify() was found; it only imports the changed file.',
+    text: 'First because this pull request also edits it. No call to verify() was found; it only loads the changed file.',
     closestCall: { path: 'tests/test_login.py', rank: 2, distance: 2 },
   })
   assert.deepEqual(reason(testFile), { text: 'This pull request changes this test file.', closestCall: null })
   assert.deepEqual(reason(old, makeReport({ test_suggestions: [report.test_suggestions[2]] })), {
-    text: 'Before this pull request, it reached old(), which is now deleted, in 1 call step.', closestCall: null,
+    text: 'Before this pull request, it reached old(), which is now deleted.', closestCall: null,
   })
 
   const traced = makeReport({ test_suggestions: [report.test_suggestions[1]] })
-  assert.deepEqual(reason(verify, traced), { text: 'It reaches verify() in 2 call steps.', closestCall: null })
+  assert.deepEqual(reason(verify, traced), { text: 'It reaches verify() through 1 other function.', closestCall: null })
   const editedCall = makeReport({ test_suggestions: [{ ...report.test_suggestions[1], reason: 'edited' }] })
-  assert.equal(reason(verify, editedCall).text, 'Edited in this pull request. It reaches verify() in 2 call steps.')
+  assert.equal(reason(verify, editedCall).text, 'First because this pull request also edits it. It reaches verify() through 1 other function.')
   const importOnly = makeReport({ test_suggestions: [report.test_suggestions[3]] })
-  assert.equal(reason(verify, importOnly).text, 'No call to verify() was found; it only imports the changed file through other files.')
-  assert.equal(reason(file, importOnly).text, 'No call to code in auth.py was found; it only imports the changed file through other files.')
+  assert.equal(reason(verify, importOnly).text, 'No call to verify() was found; it only loads the changed file through other files.')
+  assert.equal(reason(file, importOnly).text, 'No call to code in auth.py was found; it only loads the changed file through other files.')
 })
 
 test('a former call is not offered as the closest call', () => {
@@ -233,20 +254,25 @@ test('the run-first box shows the reason and the closest call', async () => {
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport({
     changed_python_files: ['app/auth.py'], changed_symbols: [verify],
     test_suggestions: suggestions.filter((item) => item.path !== 'tests/test_old.py') }) })
-  assert.match(html, /No call to verify\(\) was found; it only imports the changed file\./)
-  assert.match(html, /Closest test that calls it: <code>tests\/test_login\.py<\/code> \(rank 2, 2 call steps\)\./)
+  assert.match(html, /No call to verify\(\) was found; it only loads the changed file\./)
+  assert.match(html, /Closest test that calls it: <code>test_login\.py<\/code>, number 2\./)
   assert.doesNotMatch(html, /edited and imports only/)
 })
 
-test('every changed file and function is a visible button with its test file count', async () => {
+test('every changed file and function is a visible button, and one without tests says so', async () => {
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport() })
   assert.doesNotMatch(html, /<select id="changed-target"/)
   const list = html.slice(html.indexOf('aria-label="Changed code"'), html.indexOf('class="test-map-main"'))
   assert.match(list, /<button[^>]*aria-pressed="(?:true|false)"[^>]*title="app\/auth\.py"/)
   assert.match(list, /verify\(\)/)
   assert.match(list, /old\(\)[\s\S]*?deleted/)
-  assert.match(list, /\d+ test files?</)
+  assert.doesNotMatch(list, /no tests found/)
   assert.equal(list.split('aria-pressed="true"').length - 1, 1)
+
+  const bare = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport({
+    changed_python_files: [...makeReport().changed_python_files, 'app/mail.py'] }) })
+  assert.equal(bare.split('no tests found').length - 1, 1)
+  assert.match(bare, /title="app\/mail\.py"[\s\S]{0,120}no tests found/)
 })
 
 test('map boxes never overlap, whatever the number of test files', () => {

@@ -17,14 +17,13 @@ export default function Demo({ example, report, error }) {
         <a className="demo-source" href={REPOSITORY}>Source code</a>
       </header>
       <div className="intro">
-        <h1>Which tests does this pull request need?</h1>
-        <p>ImpactLens reads a Python pull request and maps the tests connected to it, with the lines of code in between. These are real pull requests, analyzed in advance. To analyze your own, <a href={`${REPOSITORY}#install-locally`}>run it on your computer</a>.</p>
+        <h1>See what a Python change affects</h1>
+        <p><span className="map-hint">The change is in the middle, with its tests around it. </span>Run test 1 first. <a href={`${REPOSITORY}#install-locally`}>Map your own</a></p>
       </div>
       <nav className="demo-examples" aria-label="Example pull requests">
         {examples.map((item) => (
           <a key={item.id} href={`#${item.id}`} aria-current={item.id === example.id ? 'true' : undefined}>
-            <strong>{item.title}</strong>
-            <span>{item.summary}</span>
+            {item.title}
           </a>
         ))}
       </nav>

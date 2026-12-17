@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { changeTargets, rankedTests, WHOLE_CHANGE } from '../src/testMap.js'
-import { bringIntoView, connectedTo, edgePath, fitView, focusedStart, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
+import { besideCard, bringIntoView, connectedTo, edgePath, fitView, focusedStart, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
 import { renderComponent } from './renderComponent.js'
 
 const call = (changed, chain, source = 'target') => ({ kind: 'call', changed, distance: chain.length - 1, source, chain })
@@ -213,7 +213,7 @@ test('the saved image contains every box and escapes names', () => {
 test('the map offers its views, zoom controls, and a whole change choice', async () => {
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport() })
   assert.match(html, /aria-pressed="true">Tests<\/button>/)
-  assert.match(html, /aria-pressed="false">Code in between<\/button>/)
+  assert.match(html, /aria-pressed="false">How they connect<\/button>/)
   for (const label of ['Zoom in', 'Zoom out']) assert.match(html, new RegExp(`aria-label="${label}"`))
   assert.match(html, /Save image/)
   assert.match(html, /Whole comparison/)
@@ -246,6 +246,24 @@ test('a link from the report opens its test, its changed function, or code beyon
 test('opening a box moves the view only when the box is outside it', () => {
   const view = { x: 0, y: 0, k: 1 }
   const box = { x: 100, y: 100, width: 50, height: 20 }
-  assert.equal(bringIntoView(view, box, 400, 300), view)
-  assert.deepEqual(bringIntoView(view, { ...box, x: 900 }, 400, 300), { x: -700, y: 50, k: 1 })
+  assert.equal(bringIntoView(view, box, { right: 400, height: 300 }), view)
+  const far = { ...box, x: 900 }
+  const moved = bringIntoView(view, far, { right: 400, height: 300 })
+  assert.equal(far.x + far.width / 2 + moved.x, 388)
+  assert.equal(moved.y, view.y)
+})
+
+test('the card for a box never covers that box', () => {
+  const selection = { kind: 'function', key: 'change', id: 'app/auth.py::verify', name: 'verify', path: 'app/auth.py' }
+  const items = Array.from({ length: 14 }, (_, index) => ({
+    path: `tests/test_${index}.py`, rank: index + 1, connection: index < 6 ? 'call' : 'import', distance: 1, group: index < 6 ? 1 : 2 }))
+  const scene = ringScene(selection, items)
+  const [width, height, card] = [900, 470, 380]
+  const view = fitView(scene, width, height)
+  for (const node of scene.nodes.filter((item) => item.kind === 'test')) {
+    const placed = besideCard(view, node, card, width, height)
+    const left = node.x * placed.view.k + placed.view.x - (node.width * placed.view.k) / 2
+    const right = left + node.width * placed.view.k
+    assert.ok(placed.onLeft ? left >= 10 + card && right <= width : left >= 0 && right <= width - card - 10, node.title)
+  }
 })

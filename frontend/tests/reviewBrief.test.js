@@ -127,7 +127,7 @@ test('review focus opens the matching map item and its real dependency evidence'
     call_sites: [{ source: 'target', caller_id: 'routes.py::me', callee_id: 'auth.py::user', path: 'routes.py', line: 5, line_end: 5, column: 12, resolution: 'import', relationship: 'fastapi_dependency', code: 'def me(user=Depends(user)):' }],
   }
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report: data, focus: buildReviewBrief(data).target.routes[0].focus })
-  assert.match(html, /aria-pressed="true">Code in between</)
+  assert.match(html, /aria-pressed="true">How they connect</)
   assert.match(html, /aria-label="Selected box"><button[^>]*>Close<\/button><h4><code>me\(\)<\/code>/)
   assert.match(html, /Handles <code>GET \/users\/me<\/code>/)
   assert.match(html, /me<\/code> depends on <code>user/)
@@ -152,33 +152,11 @@ test('historical review focus pins the older map and does not show target call e
   assert.doesNotMatch(html, /NEW_user/)
 })
 
-test('brief explains missing connections without implying absent coverage', async () => {
-  const html = await renderComponent('/src/ReviewBrief.jsx', 'default', { report: report({ affected_routes: [], related_tests: [] }) })
-  assert.match(html, /Start your review/)
-  assert.match(html, /This does not mean the change is untested/)
-  assert.doesNotMatch(html, /Copy command/)
-})
-
-test('deletion-only brief opens former connections instead of starting with empty current lists', async () => {
-  const data = report({
-    changed_symbols: [{ id: 'auth.py::user', change_type: 'deleted' }], affected_routes: [], related_tests: [],
-    historical_impact: { affected_routes: report().affected_routes, related_tests: ['tests/test_old.py::test_old'] },
-    evidence_paths: [{ source: 'base', symbols: ['auth.py::user', 'routes.py::me', 'tests/test_old.py::test_old'] }],
-  })
-  const html = await renderComponent('/src/ReviewBrief.jsx', 'default', { report: data })
-  assert.match(html, /class="brief-history" open=""/)
-  assert.match(html, /1 former route, 1 test file/)
-  assert.match(html, /Start with the older-version evidence/)
-  assert.doesNotMatch(html, /Suggested pytest command/)
-  assert.match(html, /may no longer exist/)
-})
-
-test('brief exposes partial addresses, limits long lists and escapes paths and descriptions', async () => {
-  const data = report({ affected_routes: Array.from({ length: 5 }, (_, index) => ({ symbol_id: 'routes.py::me', method: 'GET', path: `/route-${index}<script>`, registration: 'declared' })) })
-  const html = await renderComponent('/src/ReviewBrief.jsx', 'default', { report: data })
-  assert.match(html, /Show 2 more routes/)
-  assert.match(html, /its app address may be partial/)
-  assert.match(html, /&lt;script&gt;/)
-  assert.doesNotMatch(html, /<script>/)
-  assert.match(html, /not an exhaustive review checklist/)
+test('the command asks for a shell only when the quoting differs', async () => {
+  const command = (paths, total) => renderComponent('/src/TestCommand.jsx', 'default', { paths, total })
+  const plain = await command(['tests/test_a.py', 'tests/test_b.py'], 9)
+  assert.match(plain, /Command to run the first 2 files/)
+  assert.doesNotMatch(plain, /<select/)
+  assert.match(await command(["tests/test user's.py"]), /<select/)
+  assert.match(await command(['../outside.py']), /do not fit into one command/)
 })

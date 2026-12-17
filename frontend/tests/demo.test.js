@@ -11,18 +11,16 @@ test('every demo example opens on its own pull request and map', async () => {
     const report = read(`public/reports/${example.id}.json`)
     const html = await renderComponent('/demo/Demo.jsx', 'default', { example, report })
     assert.match(html, /aria-label="Test map"/)
-    assert.match(html, /Run first for/)
+    assert.match(html, /Run first</)
     assert.ok(html.includes(`href="${example.url}/files"`), example.id)
     assert.ok(html.includes(`href="#${example.id}" aria-current="true"`), example.id)
   }
 })
 
-test('the numbers in the demo descriptions match the saved reports', () => {
-  for (const { id, title, summary } of examples) {
+test('the numbers in the demo titles match the saved reports', () => {
+  for (const { id, title } of examples) {
     const report = read(`public/reports/${id}.json`)
-    const [, functions] = summary.match(/(\d+) functions changed/) || []
     const [, files] = title.match(/(\d+) test files/) || []
-    if (functions) assert.equal(report.changed_symbols.length, Number(functions), id)
     if (files) assert.equal(report.test_suggestions.length, Number(files), id)
   }
 })

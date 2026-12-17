@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { bringIntoView, connectedTo, edgePath, fitView, nameLength, shortName, zoomAt } from './mapScene.js'
+import { besideCard, bringIntoView, connectedTo, edgePath, fitView, nameLength, shortName, zoomAt } from './mapScene.js'
 
 const START = { width: 940, height: 470 }
 const DRAG_DISTANCE = 4
@@ -25,7 +25,7 @@ function NodeContent({ node }) {
 }
 
 /** Draws a scene that can be dragged, zoomed, and explored one box at a time. */
-export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSelect, controls, actions, children, tall }) {
+export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSelect, controls, options, children, tall }) {
   const panel = useRef(null)
   const frame = useRef(null)
   const size = useRef(START)
@@ -34,6 +34,8 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
   const [view, setView] = useState(() => fitView(scene, START.width, START.height, READABLE))
   const [dragging, setDragging] = useState(false)
   const [hovered, setHovered] = useState(null)
+  const [cardOnLeft, setCardOnLeft] = useState(false)
+  const drawn = useRef(null)
   const nodes = useMemo(() => new Map(scene.nodes.map((node) => [node.key, node])), [scene])
   const current = useRef(null)
   current.current = { scene, openAt }
@@ -41,11 +43,16 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
   function open() {
     moved.current = false
     const { width, height } = size.current
-    const start = fitView(current.current.scene, width, height, READABLE)
+    showCard(fitView(current.current.scene, width, height, READABLE))
+  }
+  function showCard(from) {
+    const { width, height } = size.current
     const node = current.current.scene.nodes.find((item) => item.key === current.current.openAt)
-    // The card covers part of the map, so keep the box it describes beside it.
-    const free = frame.current?.querySelector('.map-card')?.offsetLeft ?? width
-    setView(node ? bringIntoView(start, node, free > node.width * start.k ? free : width, height) : start)
+    const card = frame.current?.querySelector('.map-card')
+    if (!node || !card) { setView(from); return }
+    const placed = besideCard(from, node, card.offsetWidth, width, height)
+    setCardOnLeft(placed.onLeft)
+    setView(placed.view)
   }
   function fit() {
     moved.current = true
@@ -62,9 +69,13 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
 
   useLayoutEffect(() => {
     if (frame.current) size.current = { width: frame.current.clientWidth, height: frame.current.clientHeight }
+    const sameMap = drawn.current === `${sceneKey} ${tall}`
+    drawn.current = `${sceneKey} ${tall}`
+    if (sameMap) { showCard(view); return }
     setHovered(null)
     open()
-  }, [sceneKey, tall])
+  }, [sceneKey, tall, openAt])
+  useEffect(() => { if (openAt) frame.current?.querySelector('.map-card')?.scrollIntoView({ block: 'nearest' }) }, [openAt])
   useEffect(() => { if (tall) panel.current?.scrollIntoView({ block: 'start' }) }, [tall])
 
   useEffect(() => {
@@ -87,6 +98,7 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
   }, [])
 
   function startDrag(event) {
+    panel.current.querySelector('.map-menu').open = false
     if (event.button !== 0 || event.target.closest('.map-card')) return
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false }
   }
@@ -127,7 +139,7 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
   }
   function reveal(node) {
     moved.current = true
-    setView((before) => bringIntoView(before, node, size.current.width, size.current.height))
+    setView((before) => bringIntoView(before, node, { right: size.current.width, height: size.current.height }))
   }
 
   const focus = useMemo(() => (hovered && nodes.has(hovered) ? connectedTo(scene, hovered) : null), [scene, nodes, hovered])
@@ -139,13 +151,12 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
         {controls}
         <div className="map-buttons">
           <button type="button" aria-label="Zoom out" onClick={() => zoom(0.8)}>-</button>
-          <span className="map-zoom">{Math.round(view.k * 100)}%</span>
           <button type="button" aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
           <button type="button" onClick={fit}>Fit</button>
-          {actions}
+          <details className="map-menu"><summary>Options</summary><div>{options}</div></details>
         </div>
       </div>
-      <div className={`map-frame ${dragging ? 'is-dragging' : ''} ${tall ? 'is-tall' : ''}`} ref={frame} tabIndex={0} role="group"
+      <div className={`map-frame ${dragging ? 'is-dragging' : ''} ${tall ? 'is-tall' : ''} ${cardOnLeft ? 'has-card-left' : ''}`} ref={frame} tabIndex={0} role="group"
         aria-label="Map. Use the arrow keys to move, plus and minus to zoom, and 0 to fit."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={key}>
         <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>

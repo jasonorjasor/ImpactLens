@@ -1,19 +1,15 @@
 # ImpactLens
 
-ImpactLens reads a Python change and tells you which tests to run and what else the
-change can affect, with the lines of code that connect them.
+You changed one Python function. What else uses it, and which tests should you run first?
 
-**Measured on changes it had never seen.** On 30 mutations in three outside projects,
-frozen before scoring, its ranked suggestions included every test file that failed:
-40 of 40 failing results, across 22 distinct test files (some failed under more than
-one change). For 23 of the 25 changes that broke a test, a failing file was among the first five
-suggestions (16 of 18 without a project whose suite has only three test files). About
-one in five suggested files runs the changed code, so read the list as ranked, not
-minimal. [Benchmark details](benchmarks/mutation/set2/README.md)
+ImpactLens reads the change and draws a map: the changed function, the tests connected
+to it, and the line of code behind each connection. It helps most in a codebase you do
+not know well, or one where the full test suite is slow. In a small project, just run
+every test.
 
 **[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)**: three real pull requests, already analyzed. Nothing to install.
 
-[![The test map for a pull request: the changed function, the code in between, and the tests ranked in the order to run them](docs/demo/test-map.png)](https://jasonorjasor.github.io/ImpactLens/)
+[![The map for a one-line change: the changed function in the middle, with the connected tests around it, numbered in the order to run them](docs/demo/test-map.png)](https://jasonorjasor.github.io/ImpactLens/)
 
 An earlier version of the map is shown in this [74-second video](https://www.youtube.com/watch?v=Vh1nYdAHHyE). [Download the MP4](docs/demo/ImpactLens-Map-Demo.mp4) · [Caption file](docs/demo/ImpactLens-Map-Demo.srt)
 
@@ -29,13 +25,27 @@ An earlier version of the map is shown in this [74-second video](https://www.you
 In the web app, paste a public GitHub pull request link (or compare two commits).
 ImpactLens compares the pull request head with its merge base, as GitHub's Files changed
 tab does, and shows both commits so you can check. The test map starts on one changed
-function or file: edited and traced test files sit on the inner ring with solid lines,
-files that only import the change sit on a dashed outer ring, and rank 1 is the file to
-run first. Select a test file to see the call sites and commit behind the connection, or
-the import chain for an import-only file. If the Python code lives in a subfolder such
+function or file. Solid lines lead to tests that call the change, dashed lines to tests
+that only load the changed file, and number 1 is the file to run first. Select a test file to
+see the calls or imports that connect it. If the Python code lives in a subfolder such
 as `backend/` and most imports need it, ImpactLens uses that folder and says so. Set the
 import root yourself under Advanced, or enter `.` to keep the repository root.
 Suggestions do not establish complete coverage.
+
+## How well it works
+
+The benchmark breaks one function on purpose, runs the tests to see which fail, and checks
+whether ImpactLens suggested them. The three outside projects and their 30 changes were
+fixed before scoring, so nothing was tuned to them.
+
+- **It found every test file that failed**: 40 of 40 failing results, across 22 distinct
+  test files.
+- **A failing file was usually near the top**: among the first five suggestions for 23 of
+  the 25 changes that broke a test (16 of 18 without a project that has only three test files).
+- **It also suggests files you do not need**: about one in five suggested files runs the
+  changed code, so read the list as ranked, not minimal.
+
+[Benchmark details](benchmarks/mutation/set2/README.md)
 
 ## Learn more
 
@@ -238,9 +248,9 @@ npm run dev
 
 Open the local URL printed by Vite. The frontend sends analysis requests to the API through the development proxy.
 
-Results open on the test map. Select a changed file or function to see its tests, or **Code in between** to see the functions that connect them. Drag to move the map, and hold Ctrl and scroll to zoom. Report lists every reported path.
+Results open on the test map. Select a changed file or function to see its tests, or **How they connect** to see the functions and files in between. Select a box to see the lines of code behind its connection. Drag to move the map, and hold Ctrl and scroll to zoom. **List** shows the same results as text, with affected routes and every call path.
 
-Select a test file to see the lines of code behind its connection. Public GitHub analyses link to source at the exact analyzed commit. Local working-tree results show file locations without claiming a committed target snapshot.
+Public GitHub analyses link to source at the exact analyzed commit. Local working-tree results show file locations without claiming a committed target snapshot.
 
 To preview the built app with one server, build the frontend with `npm run build`, then run `python -m uvicorn impactlens.web:create_app --factory --workers 1` from the project folder. Outside a source checkout, set `IMPACTLENS_FRONTEND_DIST` to the built `frontend/dist` folder. Open `http://127.0.0.1:8000`. The built frontend and API share the same address; this command reports a clear error if the frontend has not been built. Keep one worker until a deployment host and shared capacity limit are chosen.
 
