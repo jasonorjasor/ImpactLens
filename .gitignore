@@ -9,6 +9,7 @@ lesson*.py
 .pytest-temp-loader/
 frontend/node_modules/
 frontend/dist/
+frontend/dist-demo/
 frontend/.npm-cache/
 /.npm-cache/
 /package-lock.json
