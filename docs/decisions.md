@@ -221,3 +221,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Hosting the full app. Not chosen yet, because it costs money each month and runs Git on links that strangers paste.
 - Limitation. Visitors cannot analyze their own pull request there. The reports are saved files, so an analyzer change reaches the demo only after `build_reports.py` runs again. Tests check their format and the numbers in the descriptions, not that they are current.
 - Evidence. Served from a subfolder, as on GitHub Pages, all three examples open with no console errors, no overlapping boxes, and no sideways scrolling at 390 pixels.
+
+## 2026-12-16: Say each thing once
+
+- Choice. The result page shows one map, one list of tests, and one short reason. Evidence opens where it is selected: in the map, or under the test's row. Less-used map controls moved under Options. Report is now List, with each test file, route, and function in one place.
+- Reason. The page felt cluttered. The same tests appeared in the map, in a list, in an evidence panel, and three more times in Report, and the map began below most of the first screen. This supports milestone 3, where someone new reads the page alone.
+- Alternative. Hiding import-only tests by default. Not chosen, because some failing tests in the benchmarks are connected only that way.
+- Limitation. Line numbers of changed code and the exact commit of current evidence are no longer written out; the source links still open that commit. The limits of the analysis moved below the result. No new reader has tried the page yet.
+- Evidence. On the demo's first example, the page went from 453 to about 290 words, and the map starts at 440 pixels instead of 690. On five pull requests, 680 map views have no overlapping boxes, and all 46 links from List to the map show the right box.

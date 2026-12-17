@@ -25,7 +25,7 @@ function NodeContent({ node }) {
 }
 
 /** Draws a scene that can be dragged, zoomed, and explored one box at a time. */
-export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSelect, controls, actions, children, tall }) {
+export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSelect, controls, options, children, tall }) {
   const panel = useRef(null)
   const frame = useRef(null)
   const size = useRef(START)
@@ -87,6 +87,7 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
   }, [])
 
   function startDrag(event) {
+    panel.current.querySelector('.map-menu').open = false
     if (event.button !== 0 || event.target.closest('.map-card')) return
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false }
   }
@@ -139,10 +140,9 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
         {controls}
         <div className="map-buttons">
           <button type="button" aria-label="Zoom out" onClick={() => zoom(0.8)}>-</button>
-          <span className="map-zoom">{Math.round(view.k * 100)}%</span>
           <button type="button" aria-label="Zoom in" onClick={() => zoom(1.25)}>+</button>
           <button type="button" onClick={fit}>Fit</button>
-          {actions}
+          <details className="map-menu"><summary>Options</summary><div>{options}</div></details>
         </div>
       </div>
       <div className={`map-frame ${dragging ? 'is-dragging' : ''} ${tall ? 'is-tall' : ''}`} ref={frame} tabIndex={0} role="group"

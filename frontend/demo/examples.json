@@ -2,19 +2,16 @@
   {
     "id": "login-timing",
     "url": "https://github.com/fastapi/full-stack-fastapi-template/pull/2105",
-    "title": "A security fix to login",
-    "summary": "5 functions changed in FastAPI's project template"
+    "title": "A security fix to login"
   },
   {
     "id": "one-line",
     "url": "https://github.com/fastapi-users/fastapi-users/pull/1369",
-    "title": "One line, 18 test files",
-    "summary": "A date fix in FastAPI Users"
+    "title": "One line, 18 test files"
   },
   {
     "id": "user-update",
     "url": "https://github.com/fastapi/full-stack-fastapi-template/pull/689",
-    "title": "A refactor of user updates",
-    "summary": "8 functions changed in FastAPI's project template"
+    "title": "A refactor of user updates"
   }
 ]

@@ -238,9 +238,9 @@ npm run dev
 
 Open the local URL printed by Vite. The frontend sends analysis requests to the API through the development proxy.
 
-Results open on the test map. Select a changed file or function to see its tests, or **Code in between** to see the functions that connect them. Drag to move the map, and hold Ctrl and scroll to zoom. Report lists every reported path.
+Results open on the test map. Select a changed file or function to see its tests, or **Code in between** to see the functions that connect them. Select a box to see the lines of code behind its connection. Drag to move the map, and hold Ctrl and scroll to zoom. **List** shows the same results as text, with affected routes and every call path.
 
-Select a test file to see the lines of code behind its connection. Public GitHub analyses link to source at the exact analyzed commit. Local working-tree results show file locations without claiming a committed target snapshot.
+Public GitHub analyses link to source at the exact analyzed commit. Local working-tree results show file locations without claiming a committed target snapshot.
 
 To preview the built app with one server, build the frontend with `npm run build`, then run `python -m uvicorn impactlens.web:create_app --factory --workers 1` from the project folder. Outside a source checkout, set `IMPACTLENS_FRONTEND_DIST` to the built `frontend/dist` folder. Open `http://127.0.0.1:8000`. The built frontend and API share the same address; this command reports a clear error if the frontend has not been built. Keep one worker until a deployment host and shared capacity limit are chosen.
 

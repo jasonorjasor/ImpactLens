@@ -5,7 +5,7 @@ export const OUTER_LIMIT = 8
 /** Selects everything the comparison changed instead of one file or function. */
 export const WHOLE_CHANGE = { key: 'all', kind: 'all' }
 
-function isTestPath(path) {
+export function isTestPath(path) {
   const parts = path.split('/')
   const file = parts.at(-1)
   return parts.includes('tests') || parts.includes('test') || file.startsWith('test_') || file.endsWith('_test.py') || file === 'conftest.py'
@@ -164,18 +164,6 @@ export function shortLabel(item) {
   return item.edited ? `Edited · ${text.toLowerCase()}` : text
 }
 
-export function connectionLabel(item) {
-  if (item.connection === 'call') {
-    const steps = item.distance === 1 ? '1 call step' : `${item.distance} call steps`
-    return item.former ? `Former call · ${steps}` : `Traced call · ${steps}`
-  }
-  if (item.connection === 'import') {
-    const imports = item.distance === 1 ? '1 import' : `${item.distance} imports`
-    return item.former ? `Former import · ${imports}` : `Imports only · ${imports}`
-  }
-  return 'Edited · contains the change'
-}
-
 export function selectionLabel(selection) {
   if (selection.kind === 'all') return selection.label || 'the whole change'
   return selection.kind === 'file' ? selection.path : `${selection.name}()`
@@ -195,7 +183,7 @@ export function runFirstReason(items, selection, changeName) {
   if (first.connection === 'call') {
     text = first.former
       ? `Before this ${changeName}, it reached ${symbolLabel(first.call.changed).name}(), which is now deleted, in ${steps}.`
-      : `It reaches ${code} in ${steps}.`
+      : first.distance === 1 ? `It calls ${code} directly.` : `It reaches ${code} in ${steps}.`
   } else {
     text = first.former
       ? `Before this ${changeName}, it imported a file that is now deleted or moved${indirectly}.`

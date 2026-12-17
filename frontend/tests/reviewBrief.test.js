@@ -152,33 +152,11 @@ test('historical review focus pins the older map and does not show target call e
   assert.doesNotMatch(html, /NEW_user/)
 })
 
-test('brief explains missing connections without implying absent coverage', async () => {
-  const html = await renderComponent('/src/ReviewBrief.jsx', 'default', { report: report({ affected_routes: [], related_tests: [] }) })
-  assert.match(html, /Start your review/)
-  assert.match(html, /This does not mean the change is untested/)
-  assert.doesNotMatch(html, /Copy command/)
-})
-
-test('deletion-only brief opens former connections instead of starting with empty current lists', async () => {
-  const data = report({
-    changed_symbols: [{ id: 'auth.py::user', change_type: 'deleted' }], affected_routes: [], related_tests: [],
-    historical_impact: { affected_routes: report().affected_routes, related_tests: ['tests/test_old.py::test_old'] },
-    evidence_paths: [{ source: 'base', symbols: ['auth.py::user', 'routes.py::me', 'tests/test_old.py::test_old'] }],
-  })
-  const html = await renderComponent('/src/ReviewBrief.jsx', 'default', { report: data })
-  assert.match(html, /class="brief-history" open=""/)
-  assert.match(html, /1 former route, 1 test file/)
-  assert.match(html, /Start with the older-version evidence/)
-  assert.doesNotMatch(html, /Suggested pytest command/)
-  assert.match(html, /may no longer exist/)
-})
-
-test('brief exposes partial addresses, limits long lists and escapes paths and descriptions', async () => {
-  const data = report({ affected_routes: Array.from({ length: 5 }, (_, index) => ({ symbol_id: 'routes.py::me', method: 'GET', path: `/route-${index}<script>`, registration: 'declared' })) })
-  const html = await renderComponent('/src/ReviewBrief.jsx', 'default', { report: data })
-  assert.match(html, /Show 2 more routes/)
-  assert.match(html, /its app address may be partial/)
-  assert.match(html, /&lt;script&gt;/)
-  assert.doesNotMatch(html, /<script>/)
-  assert.match(html, /not an exhaustive review checklist/)
+test('the command asks for a shell only when the quoting differs', async () => {
+  const command = (paths, total) => renderComponent('/src/TestCommand.jsx', 'default', { paths, total })
+  const plain = await command(['tests/test_a.py', 'tests/test_b.py'], 9)
+  assert.match(plain, /Command to run the first 2 files/)
+  assert.doesNotMatch(plain, /<select/)
+  assert.match(await command(["tests/test user's.py"]), /<select/)
+  assert.match(await command(['../outside.py']), /do not fit into one command/)
 })

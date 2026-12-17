@@ -3,14 +3,15 @@ import { SourceLocation } from './SourceEvidence.jsx'
 
 const SIGNS = { added: '+', removed: '-', same: ' ' }
 
-/** The author's own description and the signature. Nothing here is generated. */
-export function FunctionAbout({ report, source, id }) {
-  const location = findLocation(report, source, id)
-  if (!location?.signature) return null
-  return <div className="function-about">
-    {location.description && <p>{location.description}</p>}
-    <code className="function-signature">{location.signature}</code>
-  </div>
+/** The author's own description of a function. Nothing here is generated. */
+export function FunctionDescription({ report, source, id }) {
+  const description = findLocation(report, source, id)?.description
+  return description ? <p className="function-description">{description}</p> : null
+}
+
+export function FunctionSignature({ report, source, id }) {
+  const signature = findLocation(report, source, id)?.signature
+  return signature ? <code className="function-signature">{signature}</code> : null
 }
 
 /** The web addresses a function handles. */

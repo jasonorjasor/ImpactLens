@@ -32,124 +32,108 @@ test('shows unresolved framework limitations and distinguishes unregistered rout
     analysis_warnings: [{ source: 'target', path: 'main.py', line: 3, message: 'A dynamic prefix <unknown> was omitted.' }],
   }))
   assert.match(html, /Routes or dependencies may be missing/)
-  assert.match(html, /Analysis limitations/)
+  assert.match(html, /Not fully traced/)
   assert.match(html, /main.py:3/)
   assert.match(html, /dynamic prefix &lt;unknown&gt;/)
-  assert.match(html, /Declared on a router; app registration was not found/)
+  assert.match(html, /No app registration was found, so this may be part of the address/)
   assert.doesNotMatch(html, /Files not analyzed/)
 })
 
-test('distinguishes direct changes from reached routes and tests', async () => {
+test('lists each route, test file, and caller once, with the reason it is there', async () => {
   const html = await render(makeReport({
-    changed_symbols: [
-      { id: 'api.py::direct_route', changed_lines: [2] },
-      { id: 'tests/test_api.py::test_direct', changed_lines: [4] },
-    ],
-    affected_symbols: ['api.py::direct_route', 'service.py::caller'],
+    changed_symbols: [{ id: 'api.py::direct_route' }, { id: 'tests/test_api.py::test_direct', change_type: 'added' }],
+    affected_symbols: ['api.py::direct_route', 'service.py::caller', 'tests/test_api.py::test_reached'],
     affected_routes: [
       { symbol_id: 'api.py::direct_route', method: 'GET', path: '/direct' },
       { symbol_id: 'api.py::reached_route', method: 'GET', path: '/reached' },
     ],
     related_tests: ['tests/test_api.py::test_direct', 'tests/test_api.py::test_reached'],
+    test_suggestions: [{ path: 'tests/test_api.py', reason: 'edited', distance: 0, source: 'target' }],
     evidence_paths: [
       { source: 'target', symbols: ['api.py::direct_route', 'api.py::reached_route'] },
       { source: 'target', symbols: ['api.py::direct_route', 'tests/test_api.py::test_reached'] },
     ],
   }))
 
-  assert.match(html, /<h3>Routes to review<\/h3><span class="count">2<\/span>/)
-  assert.match(html, /Why listed:<\/strong> Its Python code changed in this comparison/)
-  assert.match(html, /Why listed:<\/strong> May use .*direct_route/)
-  assert.match(html, /why-listed--compact/)
-  assert.match(html, /<h3>Additional tests to review<\/h3><span class="count">1<\/span>/)
-  assert.match(html, /<h3>Other code callers<\/h3><span class="count">1<\/span>/)
-  assert.equal(html.split('test_direct</code>').length - 1, 1)
-  assert.match(html, /<h3>Possible caller paths<\/h3><span class="count">2<\/span>/)
-  assert.match(html, /<h4>Changed code:/)
-  assert.match(html, /Used by<\/span>/)
-  assert.match(html, /direct_route<\/code>.*in <code>api.py<\/code>/)
+  assert.match(html, /<h3>Test files to run<\/h3><span class="count">1<\/span>/)
+  assert.equal(html.split('<code>tests/test_api.py</code> <button').length - 1, 1)
+  assert.match(html, /2 test functions<\/summary>/)
+  assert.match(html, /<h3>Routes that may be affected<\/h3><span class="count">2<\/span>/)
+  assert.match(html, /Its code was changed\./)
+  assert.match(html, /May use <code title="api.py::direct_route">direct_route<\/code>/)
+  assert.match(html, /<h3>Other code that may use the change<\/h3><span class="count">1<\/span>/)
+  assert.match(html, /test_direct<\/code>.*<span class="tag">added<\/span>/)
+  assert.match(html, /aria-label="Show GET \/reached on the map"/)
+  assert.match(html, /<summary>All call paths \(2\)<\/summary>/)
 })
 
 test('keeps a deleted route visible when it has no caller path', async () => {
   const html = await render(makeReport({
     changed_symbols: [{ id: 'api.py::old_route', change_type: 'deleted', changed_lines: [] }],
     historical_impact: {
-      affected_symbols: [],
+      affected_symbols: [], related_tests: [],
       affected_routes: [{ symbol_id: 'api.py::old_route', method: 'GET', path: '/old' }],
-      related_tests: [],
     },
   }))
-
-  assert.match(html, /<h3>Routes in the older version<\/h3><span class="count">1<\/span>/)
-  assert.match(html, /Why listed:<\/strong> Its Python code was deleted in this comparison/)
-  assert.match(html, /<h3>Possible caller paths<\/h3><span class="count">0<\/span>/)
-  assert.match(html, /No caller paths found\./)
+  assert.match(html, /<details class="report-more" open="">/)
+  assert.match(html, /<h3>Former routes<\/h3><span class="count">1<\/span>/)
+  assert.match(html, /Its code was deleted\./)
+  assert.doesNotMatch(html, /All call paths/)
 })
 
-test('lists directly changed tests only once', async () => {
+test('keeps connections from the older version apart from current ones', async () => {
   const html = await render(makeReport({
-    changed_symbols: [{ id: 'tests/test_api.py::test_direct', changed_lines: [4] }],
-    related_tests: ['tests/test_api.py::test_direct'],
-  }))
-
-  assert.match(html, /<h3>Additional tests to review<\/h3><span class="count">0<\/span>/)
-  assert.match(html, /The linked tests were edited in this commit and appear under Changes above\./)
-  assert.equal(html.split('test_direct<\/code>').length - 1, 1)
-})
-
-test('shows older-version caller steps and keeps exact line numbers expandable', async () => {
-  const html = await render(makeReport({
-    changed_symbols: [{
-      id: 'service.py::old_function', change_type: 'deleted', changed_lines: [], removed_lines: [8, 9],
-    }],
+    changed_symbols: [{ id: 'service.py::old_function', change_type: 'deleted' }, { id: 'service.py::changed' }],
+    test_suggestions: [{ path: 'tests/test_now.py', reason: 'call', distance: 1, source: 'target' }],
+    historical_impact: { affected_symbols: ['api.py::former_caller'], affected_routes: [], related_tests: ['tests/test_old.py::test_old'] },
     evidence_paths: [
-      { source: 'target', symbols: ['service.py::new_function', 'api.py::new_route'] },
-      { source: 'base', symbols: ['service.py::old_function', 'api.py::route'] },
+      { source: 'target', symbols: ['service.py::changed', 'api.py::new_route'] },
+      { source: 'base', symbols: ['service.py::old_function', 'tests/test_old.py::test_old'] },
     ],
   }))
-
-  assert.match(html, /<summary>Show line numbers<\/summary>/)
-  assert.match(html, /Older version, removed lines: 8, 9/)
-  assert.match(html, /Older version, before deletion/)
-  assert.match(html, /<h4>Deleted code:/)
-  assert.match(html, /Used by<\/span>/)
-  assert.ok(html.indexOf('path-source">Older version, before deletion') < html.indexOf('path-source">Newer version'))
+  const history = html.indexOf('What used the deleted code')
+  assert.match(html, /may no longer exist/)
+  assert.match(html, /<details class="report-more"><summary>What used the deleted code/)
+  for (const name of ['tests/test_old.py', 'former_caller']) assert.ok(html.indexOf(name) > history, name)
+  assert.ok(html.indexOf('tests/test_now.py') < history)
+  assert.match(html, /Used <code title="service.py::old_function">/)
+  assert.ok(html.indexOf('Deleted code: ') < html.indexOf('Changed code: '))
 })
 
-test('shows every changed root and keeps extra paths from each root available', async () => {
-  const evidence_paths = Array.from({ length: 6 }, (_, index) => ({
-    source: 'target', symbols: ['service.py::changed', `tests/test_service.py::test_${index}`],
-  }))
-  evidence_paths.push({
-    source: 'target', symbols: ['service.py::other_change', 'api.py::route'],
-  })
-  const html = await render(makeReport({
-    changed_symbols: [
-      { id: 'service.py::changed', change_type: 'modified' },
-      { id: 'service.py::other_change', change_type: 'modified' },
-    ],
-    evidence_paths,
-  }))
-
-  assert.match(html, /<h3>Possible caller paths<\/h3><span class="count">7<\/span>/)
-  assert.match(html, /<summary>Show 5 more paths from this code<\/summary>/)
-  assert.match(html, /other_change/)
+test('every call path stays available, grouped by the changed function', async () => {
+  const evidence_paths = Array.from({ length: 6 }, (_, index) => ({ source: 'target', symbols: ['service.py::changed', `tests/test_service.py::test_${index}`] }))
+  evidence_paths.push({ source: 'target', symbols: ['service.py::other_change', 'api.py::middle', 'api.py::route'] })
+  const html = await render(makeReport({ changed_symbols: [{ id: 'service.py::changed' }, { id: 'service.py::other_change' }], evidence_paths }))
+  assert.match(html, /<summary>All call paths \(7\)<\/summary>/)
   assert.equal(html.split('class="path-group"').length - 1, 2)
-  assert.ok(html.indexOf('test_0') < html.indexOf('<details class="more-results">'))
-  assert.ok(html.indexOf('test_1') > html.indexOf('<details class="more-results">'))
+  for (let index = 0; index < 6; index += 1) assert.match(html, new RegExp(`test_${index}<`))
+  assert.match(html, /middle<\/code><\/span><span> → <code title="api.py::route">route/)
 })
 
-test('keeps additional tests available without making the report too long', async () => {
-  const related_tests = Array.from({ length: 6 }, (_, index) => `tests/test_service.py::test_${index}`)
+test('a linked test file is listed even when the ranking does not include it', async () => {
   const html = await render(makeReport({
-    changed_symbols: [{ id: 'service.py::changed', change_type: 'modified' }],
-    related_tests,
+    changed_symbols: [{ id: 'service.py::changed' }],
+    related_tests: Array.from({ length: 7 }, (_, index) => `tests/test_${index}.py::test_work`),
   }))
+  assert.match(html, /<h3>Test files to run<\/h3><span class="count">7<\/span>/)
+  assert.match(html, /<summary>Show 2 more test files<\/summary>/)
+  assert.ok(html.indexOf('tests/test_6.py') > html.indexOf('Show 2 more test files'))
+})
 
-  assert.match(html, /<h3>Additional tests to review<\/h3><span class="count">6<\/span>/)
-  assert.match(html, /<summary>Show 2 more tests<\/summary>/)
-  assert.ok(html.indexOf('test_3') < html.indexOf('<summary>Show 2 more tests'))
-  assert.ok(html.indexOf('test_4') > html.indexOf('<summary>Show 2 more tests'))
+test('says that an unconnected change may still be tested', async () => {
+  const html = await render(makeReport({ changed_symbols: [{ id: 'service.py::changed' }] }))
+  assert.match(html, /No test file was linked to this change\. That does not mean it is untested\./)
+  assert.doesNotMatch(html, /Command to run|Routes that may be affected|All call paths|What used the deleted code/)
+})
+
+test('long route lists fold and source text is escaped', async () => {
+  const html = await render(makeReport({
+    changed_symbols: [{ id: 'routes.py::me' }],
+    affected_routes: Array.from({ length: 7 }, (_, index) => ({ symbol_id: 'routes.py::me', method: 'GET', path: `/route-${index}<script>`, registration: 'declared' })),
+  }))
+  assert.match(html, /Show 2 more routes/)
+  assert.match(html, /&lt;script&gt;/)
+  assert.doesNotMatch(html, /<script>/)
 })
 
 test('gives a concise result when only non-Python files changed', async () => {
@@ -157,11 +141,10 @@ test('gives a concise result when only non-Python files changed', async () => {
 
   assert.match(html, /No changed Python functions or methods detected/)
   assert.match(html, /Class attributes, module-level code, documentation, and non-Python files can change without appearing here/)
-  assert.doesNotMatch(html, /Possible effects in the newer version/)
-  assert.doesNotMatch(html, /Possible caller paths/)
+  assert.doesNotMatch(html, /Test files to run|All call paths/)
 })
 
-test('keeps incomplete-analysis evidence visible before the map and provides the Report view', async () => {
+test('keeps incomplete-analysis evidence visible before the map and provides the List view', async () => {
   const html = await render(makeReport({
     changed_symbols: [{ id: 'service.py::changed', path: 'service.py', changed_lines: [2] }],
     evidence_paths: [{ source: 'target', symbols: ['service.py::changed', 'api.py::caller'] }],
@@ -170,8 +153,7 @@ test('keeps incomplete-analysis evidence visible before the map and provides the
   assert.match(html, /Results may be incomplete/)
   assert.match(html, /broken.py/)
   assert.ok(html.indexOf('Results may be incomplete') < html.indexOf('aria-label="Test map"'))
-  assert.ok(html.indexOf('Results may be incomplete') < html.indexOf('aria-label="Result view"'))
-  assert.match(html, /aria-pressed="false">Report<\/button>/)
+  assert.match(html, /aria-pressed="false">List<\/button>/)
 })
 
 test('does not offer an empty map for a documentation-only comparison', async () => {
@@ -179,7 +161,6 @@ test('does not offer an empty map for a documentation-only comparison', async ()
   assert.match(html, /No changed Python functions or methods detected/)
   assert.doesNotMatch(html, /aria-label="Test map"/)
   assert.doesNotMatch(html, /aria-label="Result view"/)
-  assert.doesNotMatch(html, /Start your review/)
 })
 
 test('says when impact paths stopped at the tracing limit', async () => {
@@ -203,12 +184,12 @@ test('lists ranked test files with the reason for each', async () => {
     ],
   }))
   assert.match(html, /Test files to run/)
-  assert.match(html, /reaches the change in 1 call step/)
-  assert.match(html, /imports the changed code through/)
+  assert.match(html, /Calls the changed code/)
+  assert.match(html, /Only imports the changed code, through helpers\.py/)
   assert.ok(html.indexOf('tests/test_direct.py') < html.indexOf('tests/test_module.py'))
 })
 
-test('the report lists test files when only module-level code changed', async () => {
+test('the list shows test files when only module-level code changed', async () => {
   const html = await render(makeReport({
     changed_python_files: ['settings.py'],
     test_suggestions: [{ path: 'tests/test_settings.py', reason: 'import', distance: 1, via: ['settings.py', 'tests/test_settings.py'], source: 'target' }],
@@ -216,31 +197,30 @@ test('the report lists test files when only module-level code changed', async ()
   assert.match(html, /No changed Python functions or methods detected/)
   assert.match(html, /Test files to run/)
   assert.match(html, /tests\/test_settings\.py/)
-  assert.doesNotMatch(html, /Start your review/)
 
   const documentation = await render(makeReport())
   assert.doesNotMatch(documentation, /Test files to run/)
 })
 
-test('the Report button says how many routes it lists, and only when there are some', async () => {
+test('the List button says how many routes it lists, and only when there are some', async () => {
   const changed = { changed_symbols: [{ id: 'service.py::work', path: 'service.py', changed_lines: [2] }] }
   const tests = { test_suggestions: [{ path: 'tests/test_work.py', reason: 'call', distance: 1, tests: ['test_work'], source: 'target' }] }
   const route = { affected_routes: [{ symbol_id: 'service.py::work', method: 'GET', path: '/work' }] }
 
-  assert.match(await render(makeReport({ ...changed, ...tests })), />Report<\/button>/)
-  assert.match(await render(makeReport({ ...changed, ...tests, ...route })), />Report \(1 route\)<\/button>/)
+  assert.match(await render(makeReport({ ...changed, ...tests })), />List<\/button>/)
+  assert.match(await render(makeReport({ ...changed, ...tests, ...route })), />List \(1 route\)<\/button>/)
 
   const unconnected = await render(makeReport({ ...changed, changed_python_files: ['service.py'] }), 'tests')
   assert.match(unconnected, /No test file is connected to work\(\)\. That does not mean it is untested\./)
 })
 
-test('the map comes before the closed details, which keep the limits of the analysis', async () => {
+test('the map comes first, followed by what its links mean and the limits of the analysis', async () => {
   const html = await render(makeReport({
     changed_python_files: ['service.py'], changed_symbols: [{ id: 'service.py::work', path: 'service.py', changed_lines: [2] }],
     analysis_warnings: [{ source: 'target', path: 'main.py', line: 3, message: 'dynamic prefix' }],
   }), 'tests')
   assert.match(html, /A link means a test may be affected, not that it fails\./)
   assert.match(html, /<details class="report-details"><summary>Details and limits · 1 FastAPI declaration not fully traced/)
-  assert.ok(html.indexOf('report-details') < html.indexOf('aria-label="Test map"'))
-
+  assert.ok(html.indexOf('aria-label="Test map"') < html.indexOf('A link means'))
+  assert.ok(html.indexOf('A link means') < html.indexOf('report-details'))
 })
