@@ -2,6 +2,7 @@
 
 import ast
 import sys
+from functools import partial
 from pathlib import PurePosixPath
 
 from .parsing import extract_imports
@@ -72,10 +73,10 @@ def _imported_submodule(binding, files_by_module):
     return None
 
 
-def _exported_functions(module, name, functions, files_by_module):
-    """Functions called `name` in a module, or the one its `from .api import name` passes on."""
+def _exported(module, name, definitions, files_by_module):
+    """Definitions called `name` in a module, or the one its `from .api import name` passes on."""
     seen = set()
-    while (module, name) not in functions and (module, name) not in seen:
+    while (module, name) not in definitions and (module, name) not in seen:
         seen.add((module, name))
         file = files_by_module.get(module)
         if file is None or "*" in file["module_bindings"]:
@@ -85,7 +86,7 @@ def _exported_functions(module, name, functions, files_by_module):
         if len(targets) != 1 or None in targets:
             return []
         module, _, name = next(iter(targets)).rpartition(".")
-    return functions.get((module, name), [])
+    return definitions.get((module, name), [])
 
 
 def typed_class_facts(tree, module, is_package):
@@ -126,7 +127,31 @@ def _resolve_typed_call(call, file, modules):
         if reexport is not None:
             module, class_name = reexport
             target = modules.get(module)
-    method = call["callee"].split(".")[-1]
+    _resolve_method(call, file, target, class_name, call["callee"].split(".")[-1])
+
+
+def _import_target(parts, imports_by_local_name, files_by_module):
+    binding = imports_by_local_name.get(parts[0])
+    if binding is None or len(parts) > 2:
+        return None, None
+    if len(parts) == 1:
+        return (binding["resolved_module"], binding["name"]) if binding["name"] else (None, None)
+    if binding["name"] is None:
+        return binding["resolved_module"], parts[1]
+    return _imported_submodule(binding, files_by_module), parts[1]
+
+
+def _created_class(file, expression, imports_by_local_name, files_by_module, classes, typed_modules):
+    """The class whose call `expression(...)` creates an object, as (file, class name)."""
+    parts = expression.split(".")
+    module, name = _import_target(parts, imports_by_local_name, files_by_module)
+    if module is None and len(parts) == 1 and parts[0] not in imports_by_local_name:
+        module, name = file["module"], parts[0]
+    found = _exported(module, name, classes, typed_modules)
+    return found[0] if len(found) == 1 else (None, None)
+
+
+def _resolve_method(call, file, target, class_name, method):
     if target and method in target["class_methods"].get(class_name, ()):
         call["callee_id"] = f"{target['path']}::{class_name}.{method}"
         call["resolution"] = "local" if target is file else "import"
@@ -135,6 +160,10 @@ def _resolve_typed_call(call, file, modules):
 def resolve_files(files, module_counts):
     files_by_module = {file["module"]: file for file in files}
     typed_modules = {module: file for module, file in files_by_module.items() if module_counts[module] == 1}
+    classes = {
+        (module, class_name): [(file, class_name)]
+        for module, file in typed_modules.items() for class_name in file["class_methods"]
+    }
     functions_by_file_and_qualname = {}
     for file in files:
         check_deadline()
@@ -157,9 +186,18 @@ def resolve_files(files, module_counts):
             item["local_name"]: item for item in file["imports"]
         }
 
+        created_class = partial(
+            _created_class, file, imports_by_local_name=imports_by_local_name,
+            files_by_module=files_by_module, classes=classes, typed_modules=typed_modules)
+
         for call in file["calls"]:
             if "receiver_annotation" in call:
                 _resolve_typed_call(call, file, typed_modules)
+                continue
+            if "receiver_constructor" in call:
+                call["callee_id"] = None
+                call["resolution"] = "unresolved"
+                _resolve_method(call, file, *created_class(call["receiver_constructor"]), call["callee"].split(".")[-1])
                 continue
             local_ids = functions_by_file_and_qualname.get(
                 (call["path"], call["callee"])
@@ -172,29 +210,17 @@ def resolve_files(files, module_counts):
                 call["callee_id"] = None
                 call["resolution"] = "ambiguous"
             else:
-                parts = call["callee"].split(".")
-                binding = imports_by_local_name.get(parts[0])
-                target_module = None
-                target_name = None
-
-                if len(parts) == 1 and binding and binding["name"]:
-                    target_module = binding["resolved_module"]
-                    target_name = binding["name"]
-                elif len(parts) == 2 and binding and binding["name"] is None:
-                    target_module = binding["resolved_module"]
-                    target_name = parts[1]
-                elif len(parts) == 2 and binding:
-                    target_module = _imported_submodule(binding, files_by_module)
-                    target_name = parts[1]
-
-                candidates = _exported_functions(
-                    target_module, target_name, functions_by_module_and_name, typed_modules)
+                target_module, target_name = _import_target(
+                    call["callee"].split("."), imports_by_local_name, files_by_module)
+                candidates = _exported(target_module, target_name, functions_by_module_and_name, typed_modules)
                 if len(candidates) == 1:
                     call["callee_id"] = candidates[0]
                     call["resolution"] = "import"
                 else:
                     call["callee_id"] = None
                     call["resolution"] = "ambiguous" if candidates else "unresolved"
+                    if not candidates:
+                        _resolve_method(call, file, *created_class(call["callee"]), "__init__")
 
     return files
 

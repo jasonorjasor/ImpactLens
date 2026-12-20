@@ -33,6 +33,22 @@ def test_typed_receiver_suggests_only_the_test_for_the_changed_class(comparison)
     )
 
 
+def test_method_on_a_created_object_suggests_its_test(comparison):
+    from impactlens.api import AnalyzeResponse
+
+    repository, commit = comparison
+    app = "class App:\n    def run(self):\n        return 1\n"
+    base = commit({
+        "app.py": app,
+        "tests/test_app.py": "from app import App\n\ndef test_run():\n    app = App()\n    assert app.run() == 1\n",
+    })
+    head = commit({"app.py": app.replace("return 1", "return 2")})
+    report = analyze_change(repository, base, head)
+    assert report["related_tests"] == ["tests/test_app.py::test_run"]
+    site, = AnalyzeResponse.model_validate(report).call_sites
+    assert (site.line, site.expression, site.receiver_constructor, site.receiver_line) == (5, "app.run", "App", 4)
+
+
 def run_git(repository, *arguments):
     return subprocess.run(
         ["git", "-C", str(repository), *arguments],

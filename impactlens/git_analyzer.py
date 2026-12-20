@@ -128,8 +128,9 @@ def source_evidence(reports, paths, changed, extra_paths=()):
                             "expression", "resolution", "code", "code_truncated",
                         )
                     }}
-                    if call.get("receiver_annotation"):
-                        site["receiver_annotation"] = call["receiver_annotation"]
+                    for key in ("receiver_annotation", "receiver_constructor", "receiver_line"):
+                        if call.get(key):
+                            site[key] = call[key]
                     sites.append(site)
     return locations, sites
 

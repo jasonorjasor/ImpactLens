@@ -133,6 +133,8 @@ class CallSite(APIModel):
     code_truncated: bool
     relationship: Literal["call", "fastapi_dependency"]
     receiver_annotation: str | None = None
+    receiver_constructor: str | None = None
+    receiver_line: int | None = Field(default=None, ge=1)
 
 
 class TestLink(APIModel):

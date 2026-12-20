@@ -35,6 +35,14 @@ test('shows the parameter annotation used to match a method call', async () => {
   assert.match(html, /return transport\.work\(\)/)
 })
 
+test('shows the line that created the object whose method is called', async () => {
+  const data = report()
+  data.schema_version = 3
+  data.call_sites[0] = { ...data.call_sites[0], relationship: 'call', expression: 'app.run', receiver_constructor: 'App', receiver_line: 3, code: 'return app.run()' }
+  const html = await render(data, ids)
+  assert.match(html, /Matched by <code>app = App\(\.\.\.\)<\/code> on line 3/)
+})
+
 test('schema 3 labels dependency declarations without presenting them as direct calls', async () => {
   const data = report()
   data.schema_version = 3

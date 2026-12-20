@@ -67,6 +67,12 @@ Dynamic calls such as `getattr`, runtime-selected callbacks, monkey-patching, an
 A call to a function that a package passes on, such as `requests.get()` from
 `requests/api.py`, is followed when the package imports that name exactly once.
 
+Creating an object, such as `App("x")`, leads to `App.__init__`. After
+`app = App("x")`, a call such as `app.run()` in the same function leads to
+`App.run`. This is skipped when `app` is assigned more than once, is a parameter,
+or has that method replaced in the function. Methods inherited from a parent
+class, objects stored at module level, and pytest fixtures are not followed yet.
+
 For a module-level function such as `def test_login(transport: BearerTransport)`,
 ImpactLens can match `transport.get_login_response()` to a method defined on the
 named class. This handles direct class imports, aliases, and one explicit package
@@ -77,7 +83,7 @@ Suggested test files are ranked in three groups: edited test files, tests that
 reach the change through resolved calls (fewest call steps first), and test files
 that only load the changed file through imports or a requested `conftest.py`
 fixture (fewest imports first). The import group is a safety net: when a call
-cannot be resolved, for example a method on an object, the test file still appears.
+cannot be resolved, for example a method on a pytest fixture, the test file still appears.
 ImpactLens does not infer endpoint coverage from HTTP test requests.
 The web app and the GitHub Action choose a clear import root automatically. In the CLI,
 set it with `--import-root`.
