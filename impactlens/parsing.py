@@ -75,12 +75,15 @@ class CallVisitor(ast.NodeVisitor):
         self.class_scope = []
         self.calls = []
         self.typed_parameters = {}
+        self.local_objects = {}
         self.body_start = (0, 0)
 
     def _visit_function(self, node):
         previous_function = self.current_function
         previous_parameters, previous_start = self.typed_parameters, self.body_start
+        previous_objects = self.local_objects
         self.typed_parameters = _typed_parameters(node) if not self.scope else {}
+        self.local_objects = _local_objects(node)
         self.body_start = (node.body[0].lineno, node.body[0].col_offset)
         self.scope.append(node.name)
         self.current_function = ".".join(self.scope)
@@ -90,19 +93,23 @@ class CallVisitor(ast.NodeVisitor):
         self.scope.pop()
         self.current_function = previous_function
         self.typed_parameters, self.body_start = previous_parameters, previous_start
+        self.local_objects = previous_objects
 
     def visit_Lambda(self, node):
-        previous_parameters = self.typed_parameters
-        self.typed_parameters = {}
+        previous = self.typed_parameters, self.local_objects
+        self.typed_parameters, self.local_objects = {}, {}
         self.generic_visit(node)
-        self.typed_parameters = previous_parameters
+        self.typed_parameters, self.local_objects = previous
 
     def visit_ClassDef(self, node):
+        previous_objects = self.local_objects
+        self.local_objects = {}
         self.scope.append(node.name)
         self.class_scope.append(".".join(self.scope))
         self.generic_visit(node)
         self.class_scope.pop()
         self.scope.pop()
+        self.local_objects = previous_objects
 
     def visit_FunctionDef(self, node):
         self._visit_function(node)
@@ -136,6 +143,11 @@ class CallVisitor(ast.NodeVisitor):
                 receiver = node.func.value.id
                 if receiver in self.typed_parameters:
                     call["receiver_annotation"] = self.typed_parameters[receiver]
+            if isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+                created = self.local_objects.get(node.func.value.id)
+                if created and node.func.attr not in created["replaced"]:
+                    call["receiver_constructor"] = created["constructor"]
+                    call["receiver_line"] = created["line"]
             self.calls.append(call)
 
         self.generic_visit(node)
@@ -175,6 +187,51 @@ def extract_imports(source):
                     )
 
     return imports
+
+
+def _dotted_name(node):
+    if isinstance(node, ast.Attribute):
+        return _dotted_name(node.value)
+    return isinstance(node, ast.Name)
+
+
+def _local_objects(function):
+    """Names a function assigns once, to a new object: `app = Flask(...)`."""
+    writes = binding_counts(function.body)
+    args = function.args
+    parameters = {arg.arg for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg) if arg}
+    local_names = parameters | set(writes)
+    shared = set()
+    replaced = {}
+    for node in ast.walk(function):
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            shared.update(node.names)
+        elif (isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del))
+              and isinstance(node.value, ast.Name)):
+            replaced.setdefault(node.value.id, set()).add(node.attr)
+        elif (isinstance(node, ast.Call) and len(node.args) >= 2 and isinstance(node.args[0], ast.Name)
+              and isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str)):
+            # Calls such as setattr and monkeypatch.setattr name the object, then the attribute they replace.
+            replaced.setdefault(node.args[0].id, set()).add(node.args[1].value)
+
+    objects = {}
+    to_visit = list(function.body)
+    while to_visit:
+        node = to_visit.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        to_visit.extend(ast.iter_child_nodes(node))
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+        if (len(targets) != 1 or not isinstance(targets[0], ast.Name)
+                or not isinstance(node.value, ast.Call) or not _dotted_name(node.value.func)):
+            continue
+        name = targets[0].id
+        constructor = ast.unparse(node.value.func)
+        if (writes[name] == 1 and name not in parameters and name not in shared
+                and constructor.split(".")[0] not in local_names):
+            objects[name] = {"constructor": constructor, "line": node.lineno,
+                             "replaced": replaced.get(name, set()) | replaced.get(constructor, set())}
+    return objects
 
 
 def _typed_parameters(function):

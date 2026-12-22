@@ -118,6 +118,8 @@ def format_call_sites(report, limit):
         match = f"{site['resolution']} match"
         if site.get("receiver_annotation"):
             match = f"parameter annotation {site['receiver_annotation']}"
+        elif site.get("receiver_constructor"):
+            match = f"object created by {site['receiver_constructor']}(...) on line {site['receiver_line']}"
         lines.append(
             f"- [{site['source']} {commit}] {site['caller_id']} {relation} {site['callee_id']} "
             f"at {site['path']}:{site['line']} (column {site['column']}; {match})"

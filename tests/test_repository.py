@@ -306,6 +306,76 @@ def test_an_uncertain_reexport_is_not_followed(tmp_path, initializer):
     assert _call(analyze_repository(tmp_path), "routes.py")["callee_id"] is None
 
 
+OBJECTS = {
+    "pkg/__init__.py": "from .app import App\n",
+    "pkg/app.py": (
+        "class App:\n    def __init__(self, name):\n        self.name = name\n\n"
+        "    def run(self):\n        return 1\n\n"
+        "class Child(App):\n    pass\n\n"
+        "def make():\n    return App('x')\n"
+    ),
+}
+
+
+def _calls_to(report, path, expression):
+    file = next(file for file in report["files"] if file["path"] == path)
+    return [call["callee_id"] for call in file["calls"] if call["expression"] == expression]
+
+
+@pytest.mark.parametrize("source, expression, callee", [
+    ("from pkg import App\n\ndef test_a():\n    App('x')\n", "App", "pkg/app.py::App.__init__"),
+    ("import pkg\n\ndef test_a():\n    pkg.App('x')\n", "pkg.App", "pkg/app.py::App.__init__"),
+    ("class Local:\n    def __init__(self):\n        pass\n\ndef test_a():\n    Local()\n",
+     "Local", "test_a.py::Local.__init__"),
+    ("from pkg import App\n\ndef test_a():\n    app = App('x')\n    app.run()\n",
+     "app.run", "pkg/app.py::App.run"),
+    ("import pkg\n\ndef test_a():\n    app = pkg.App('x')\n    if app:\n        app.run()\n",
+     "app.run", "pkg/app.py::App.run"),
+    ("from pkg import App\n\nclass TestApp:\n    def test_a(self):\n        app = App('x')\n        app.run()\n",
+     "app.run", "pkg/app.py::App.run"),
+])
+def test_follows_a_created_object_to_its_class(tmp_path, source, expression, callee):
+    _write_package(tmp_path, {**OBJECTS, "test_a.py": source})
+    assert _calls_to(analyze_repository(tmp_path), "test_a.py", expression) == [callee]
+
+
+@pytest.mark.parametrize("body", [
+    "    app = App('x')\n    app = make()\n    app.run()\n",
+    "    app = App('x')\n    del app\n    app = make()\n    app.run()\n",
+    "    global app\n    app = App('x')\n    app.run()\n",
+    "    app = App('x')\n    def swap():\n        nonlocal app\n        app = make()\n    swap()\n    app.run()\n",
+    "    app = App('x')\n    app.run = make\n    app.run()\n",
+    "    app = App('x')\n    setattr(app, 'run', make)\n    app.run()\n",
+    "    setattr(App, 'run', make)\n    app = App('x')\n    app.run()\n",
+    "    app = make()\n    app.run()\n",
+    "    app = Child()\n    app.run()\n",
+    "    with App('x') as app:\n        app.run()\n",
+    "    app = App('x')\n    check = lambda app: app.run()\n",
+])
+def test_an_uncertain_object_is_not_followed(tmp_path, body):
+    _write_package(tmp_path, {**OBJECTS, "test_a.py": "from pkg import App, Child, make\n\ndef test_a():\n" + body})
+    assert _calls_to(analyze_repository(tmp_path), "test_a.py", "app.run") == [None]
+
+
+def test_an_object_named_by_a_parameter_is_not_followed(tmp_path):
+    _write_package(tmp_path, {**OBJECTS, "test_a.py": (
+        "from pkg import App\n\n"
+        "def test_a(app):\n    app.run()\n\n"
+        "def test_b(App):\n    app = App('x')\n    app.run()\n"
+    )})
+    assert _calls_to(analyze_repository(tmp_path), "test_a.py", "app.run") == [None, None]
+
+
+def test_a_class_without_its_own_init_or_with_a_decorator_is_not_followed(tmp_path):
+    _write_package(tmp_path, {**OBJECTS, "pkg/data.py": (
+        "import dataclasses\n\n"
+        "@dataclasses.dataclass\nclass Point:\n    def __init__(self):\n        pass\n"
+    ), "test_a.py": "from pkg.app import Child\nfrom pkg.data import Point\n\ndef test_a():\n    Child()\n    Point()\n"})
+    report = analyze_repository(tmp_path)
+    assert _calls_to(report, "test_a.py", "Child") == [None]
+    assert _calls_to(report, "test_a.py", "Point") == [None]
+
+
 def test_pytest_fixtures_named_like_tests_are_not_tests(tmp_path):
     _write_package(tmp_path, {
         "tests/test_app.py": (
