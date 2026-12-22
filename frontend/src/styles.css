@@ -328,11 +328,11 @@ button, .map-canvas-panel, .map-bar button, .map-menu > summary, .change-title b
 .zone-label.tone-1 { background: var(--middle); }
 .ring-edge.is-call, .legend-line.is-call { stroke: var(--change); border-color: var(--change); }
 .ring-edge.is-call { stroke-width: 2.5; }
-.ring-edge.is-import { stroke: #8792aa; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.ring-edge.is-import { stroke: #9aa6c0; stroke-width: 1.25; stroke-dasharray: 2 5; stroke-linecap: round; }
 .ring-edge.is-import.is-former { stroke: #7b8a84; stroke-dasharray: 2 4; }
 .ring-edge.is-import.is-selected { stroke: #4c5872; stroke-width: 2.5; }
 .legend-line { display: inline-block; width: 24px; border-top: 3px solid; }
-.legend-line.is-import { border-top: 2px dashed #8792aa; }
+.legend-line.is-import { border-top: 2px dotted #7685a6; }
 .map-box { border-color: #8792aa; border-radius: 9px; box-shadow: 0 1px 3px rgb(20 33 61 / 14%); }
 .map-box.is-test { padding-left: 34px; }
 .map-box .ring-rank { left: 8px; top: 8px; width: 20px; height: 20px; }
@@ -367,4 +367,18 @@ button.map-box:is(.is-change, .is-target):hover:not(:disabled) { background: #15
 @media (max-width: 600px) { .ranked-zone > ol > li > button { display: block; } }
 @media (prefers-reduced-motion: no-preference) {
   .map-box { transition: opacity .12s, box-shadow .12s; }
+  .zone.is-near, .ripple { animation: spread .5s cubic-bezier(.2, .8, .3, 1) backwards; }
+  .ripple { animation-delay: .1s; }
+  .ripple + .ripple { animation-delay: .2s; }
+  .ring-edge { animation: appear .3s .3s backwards; }
+  .map-box:not(.is-change, .is-target) { animation: appear .3s .2s backwards; }
+  @keyframes spread { from { transform: scale(.45); opacity: 0; } }
+  @keyframes appear { from { opacity: 0; } }
 }
+.brand { display: inline-flex; align-items: center; gap: 9px; }
+.site-header { align-items: center; }
+.ripple { fill: none; stroke: #fff; stroke-width: 2; }
+.map-box.is-name-only { display: flex; flex-direction: column; justify-content: center; }
+.map-box.is-name-only .ring-rank { top: 50%; transform: translateY(-50%); }
+.map-box.is-name-only code { line-height: 17px; }
+.map-box.is-code:not(.is-changed) { border-color: #b9c6e6; background: #f7f9ff; box-shadow: none; }

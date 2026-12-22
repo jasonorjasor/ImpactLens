@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { changeTargets, rankedTests, WHOLE_CHANGE } from '../src/testMap.js'
-import { besideCard, bringIntoView, connectedTo, edgePath, fitView, focusedStart, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
+import { besideCard, bringIntoView, connectedTo, edgePath, fitView, focusedStart, nameLines, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
 import { renderComponent } from './renderComponent.js'
 
 const call = (changed, chain, source = 'target') => ({ kind: 'call', changed, distance: chain.length - 1, source, chain })
@@ -131,6 +131,13 @@ test('long names keep their end, which is what tells similar test files apart', 
   const short = shortName('test_authentication_strategy_database.py', 30)
   assert.ok(short.length <= 30)
   assert.match(short, /^test_auth.*….*_database\.py$/)
+})
+
+test('a file name wraps after an underscore instead of losing its middle', () => {
+  const lines = (name) => nameLines({ name, width: 210 })
+  assert.deepEqual(lines('test_manager.py'), ['test_manager.py'])
+  assert.deepEqual(lines('test_authentication_strategy_jwt.py'), ['test_authentication_', 'strategy_jwt.py'])
+  assert.ok(lines(`test_${'x'.repeat(80)}.py`).every((line) => line.length <= 22))
 })
 
 test('the steps map draws the code between a change and its tests, and other code that uses it', () => {

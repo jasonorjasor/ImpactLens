@@ -39,6 +39,7 @@ function testNode(item, x = 0, y = 0, width = TEST.width) {
   return {
     key: `test:${item.path}`, kind: 'test', x, y, width, height: TEST.height, item, rank: item.rank, title: item.path,
     name: fileName(item.path), detail: shortLabel(item), connection: item.connection, edited: item.edited,
+    former: item.former,
   }
 }
 
@@ -66,10 +67,15 @@ function zoneAround(key, nodes, label, tone, span) {
   return [{ key, shape: 'rect', left, top, right, bottom, label, tone, labelX: (left + right) / 2, labelY: top + ZONE_HEAD / 2 }]
 }
 
+/** In a labelled far zone the label already says how the test is linked, so its box shows only the name. */
+function nameOnly(nodes) {
+  return nodes.map((node) => (node.kind === 'test' && node.item.group === 2 && !node.former ? { ...node, lines: nameLines(node) } : node))
+}
+
 /** The far zone is larger than the frame, so it reads as the ground around the near one. */
 function ringZones(inner, outer) {
   return [
-    ...(outer.length ? [{ key: 'far', shape: 'ellipse', rx: 720, ry: 310, label: FAR_LABEL, tone: 2, labelX: 0, labelY: -232 }] : []),
+    ...(outer.length ? [{ key: 'far', shape: 'ellipse', rx: 1800, ry: 900, label: FAR_LABEL, tone: 2, labelX: 0, labelY: -232 }] : []),
     ...(inner.length ? [{ key: 'near', shape: 'ellipse', rx: 420, ry: 156, label: NEAR_LABEL, tone: 0, labelX: 0, labelY: -156 }] : []),
   ]
 }
@@ -87,7 +93,8 @@ export function ringScene(selection, items, { expanded = false } = {}) {
   if (layout.innerHidden) nodes.push({ key: 'more:inner', kind: 'more', x: 0, y: rings ? 178 : 166, ...MORE, name: `+${layout.innerHidden} more edited or calling it` })
   if (layout.outerHidden) nodes.push({ key: 'more:outer', kind: 'more', x: 0, y: 212, ...MORE, name: `+${layout.outerHidden} more that only load it` })
   return {
-    shape: rings ? 'radial' : 'flow', nodes,
+    shape: rings ? 'radial' : 'flow', nodes: nameOnly(nodes),
+    ripples: rings && outer.length ? [{ rx: 535, ry: 212 }, { rx: 660, ry: 272 }] : [],
     zones: rings ? ringZones(inner, outer) : [
       ...zoneAround('far', tests.filter((node) => node.x < 0), FAR_LABEL, 2), ...zoneAround('near', tests.filter((node) => node.x > 0), NEAR_LABEL, 0)],
     hidden: layout.innerHidden + layout.outerHidden,
@@ -252,7 +259,7 @@ export function overviewScene(report, targets, items, { expanded = false } = {})
   const edges = files.flatMap((target) => links.get(target.key).map((item) => ({
     key: `${target.key}>test:${item.path}`, from: target.key, to: `test:${item.path}`, kind: item.connection, former: item.former,
   }))).filter((edge) => shown.has(edge.from) && shown.has(edge.to))
-  return { shape: 'flow', zones, nodes, edges, hidden }
+  return { shape: 'flow', zones, nodes: nameOnly(nodes), edges, hidden }
 }
 
 /** The boxes and lines on every route from the change through this box to its tests. */
@@ -368,6 +375,15 @@ export function shortName(name, length = 28) {
   return `${name.slice(0, length - 1 - end)}…${name.slice(-end)}`
 }
 
+/** The whole file name on one or two lines, broken after an underscore; only a very long one is shortened. */
+export function nameLines(node) {
+  const length = Math.floor((node.width - 46) / 7.3)
+  if (node.name.length <= length) return [node.name]
+  const cut = node.name.lastIndexOf('_', length - 1) + 1
+  const first = cut > 5 ? node.name.slice(0, cut) : node.name.slice(0, length)
+  return [first, shortName(node.name.slice(first.length), length)]
+}
+
 /** How many characters of the small label font fit in a box. */
 export function nameLength(node) {
   return Math.floor((node.width - (node.kind === 'test' ? 46 : 24)) / 6.1)
@@ -383,7 +399,7 @@ function svgText(x, y, value, size, color, extra = '') {
 }
 
 const COLORS = {
-  ink: '#14213d', muted: '#4c5872', change: '#1a44c2', first: '#ffd043', firstBorder: '#a97800', call: '#1a44c2', import: '#8792aa', former: '#6b7280',
+  ink: '#14213d', muted: '#4c5872', change: '#1a44c2', first: '#ffd043', firstBorder: '#a97800', call: '#1a44c2', import: '#9aa6c0', former: '#6b7280',
   zones: ['#cfdcfd', '#e1e9fe', '#f0f4ff'],
 }
 
@@ -402,9 +418,15 @@ function svgNode(node) {
   const first = isTest && node.rank === 1
   const start = x + (isTest ? 34 : 12)
   const target = node.kind === 'target'
+  const plain = node.kind === 'code' && !node.changed
   const strong = node.changed || (isTest && node.connection !== 'import')
-  const frame = first ? box(COLORS.first, COLORS.firstBorder) : target ? box(COLORS.change, COLORS.change) : box('#fff', strong ? COLORS.call : COLORS.import)
+  const frame = first ? box(COLORS.first, COLORS.firstBorder) : target ? box(COLORS.change, COLORS.change) : plain ? box('#f7f9ff', '#b9c6e6') : box('#fff', strong ? COLORS.call : COLORS.import)
   const rank = isTest ? `<circle cx="${x + 18}" cy="${y + 18}" r="10" fill="${first ? COLORS.ink : '#e3e8f3'}"/>${svgText(x + 18, y + 22, node.rank, 11, first ? '#fff' : COLORS.ink, `${CENTERED} font-weight="600"`)}` : ''
+  if (node.lines) {
+    const top = y + node.height / 2 + (node.lines.length > 1 ? -4 : 5)
+    return frame + rank.replaceAll(`cy="${y + 18}"`, `cy="${node.y}"`).replaceAll(`y="${y + 22}"`, `y="${node.y + 4}"`)
+      + node.lines.map((line, index) => svgText(start, top + index * 17, line, 13, COLORS.ink, MONO)).join('')
+  }
   return frame + rank + svgText(start, y + 21, shortName(node.name, nameLength(node)), node.name.length > 20 ? 11 : 13, target ? '#fff' : COLORS.ink, MONO)
     + svgText(start, y + 38, shortName(node.route || node.detail || '', nameLength(node) + 4), 11, target ? '#fff' : first ? COLORS.ink : COLORS.muted)
 }
@@ -433,7 +455,9 @@ export function sceneToSvg(scene, title) {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${left} ${top} ${width} ${height}" font-family="Segoe UI, Helvetica, Arial, sans-serif">`,
     `<rect x="${left}" y="${top}" width="${width}" height="${height}" fill="#fff"/>`,
-    ...scene.zones.map(svgZone),
+    ...scene.zones.filter((zone) => zone.key === 'far').map(svgZone),
+    ...(scene.ripples || []).map((ring) => `<ellipse rx="${ring.rx}" ry="${ring.ry}" fill="none" stroke="#fff" stroke-width="2"/>`),
+    ...scene.zones.filter((zone) => zone.key !== 'far').map(svgZone),
     svgText(left + 24, top + 30, title, 16, COLORS.ink, 'font-weight="600"'),
     ...scene.edges.map((edge) => svgEdge(scene, edge, nodes)),
     ...scene.zones.map((zone) => svgText(zone.labelX, zone.labelY + 4, zone.label, 13, COLORS.ink, `${CENTERED} font-weight="600"`)),
