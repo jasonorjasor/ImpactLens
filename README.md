@@ -70,13 +70,15 @@ A call to a function that a package passes on, such as `requests.get()` from
 Creating an object, such as `App("x")`, leads to `App.__init__`. After
 `app = App("x")`, a call such as `app.run()` in the same function leads to
 `App.run`. This is skipped when `app` is assigned more than once, is a parameter,
-or has that method replaced in the function. Methods inherited from a parent
-class, objects stored at module level, and pytest fixtures are not followed yet.
+or has that method replaced in the function. A method that the class inherits
+leads to the parent class that defines it, unless a parent before it comes from
+outside the project. Methods changed by a decorator, objects stored at module
+level, and pytest fixtures are not followed yet.
 
 For a module-level function such as `def test_login(transport: BearerTransport)`,
 ImpactLens can match `transport.get_login_response()` to a method defined on the
 named class. This handles direct class imports, aliases, and one explicit package
-re-export. Reassigned names, complex annotations, inherited methods, and runtime
+re-export. Reassigned names, complex annotations, and runtime
 dispatch can still leave connections unresolved.
 
 Suggested test files are ranked in three groups: edited test files, tests that
