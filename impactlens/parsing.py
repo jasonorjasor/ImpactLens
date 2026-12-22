@@ -148,6 +148,9 @@ class CallVisitor(ast.NodeVisitor):
                 if created and node.func.attr not in created["replaced"]:
                     call["receiver_constructor"] = created["constructor"]
                     call["receiver_line"] = created["line"]
+            if (self.class_scope and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Call)
+                    and ast.unparse(node.func.value) == "super()"):
+                call["super_of"] = self.class_scope[-1]
             self.calls.append(call)
 
         self.generic_visit(node)

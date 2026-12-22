@@ -348,7 +348,6 @@ def test_follows_a_created_object_to_its_class(tmp_path, source, expression, cal
     "    app = App('x')\n    setattr(app, 'run', make)\n    app.run()\n",
     "    setattr(App, 'run', make)\n    app = App('x')\n    app.run()\n",
     "    app = make()\n    app.run()\n",
-    "    app = Child()\n    app.run()\n",
     "    with App('x') as app:\n        app.run()\n",
     "    app = App('x')\n    check = lambda app: app.run()\n",
 ])
@@ -366,14 +365,56 @@ def test_an_object_named_by_a_parameter_is_not_followed(tmp_path):
     assert _calls_to(analyze_repository(tmp_path), "test_a.py", "app.run") == [None, None]
 
 
-def test_a_class_without_its_own_init_or_with_a_decorator_is_not_followed(tmp_path):
-    _write_package(tmp_path, {**OBJECTS, "pkg/data.py": (
-        "import dataclasses\n\n"
-        "@dataclasses.dataclass\nclass Point:\n    def __init__(self):\n        pass\n"
-    ), "test_a.py": "from pkg.app import Child\nfrom pkg.data import Point\n\ndef test_a():\n    Child()\n    Point()\n"})
-    report = analyze_repository(tmp_path)
-    assert _calls_to(report, "test_a.py", "Child") == [None]
-    assert _calls_to(report, "test_a.py", "Point") == [None]
+def test_a_decorated_class_is_not_followed(tmp_path):
+    _write_package(tmp_path, {"data.py": (
+        "import dataclasses\n\n@dataclasses.dataclass\nclass Point:\n    def __init__(self):\n        pass\n"
+    ), "test_a.py": "from data import Point\n\ndef test_a():\n    Point()\n"})
+    assert _calls_to(analyze_repository(tmp_path), "test_a.py", "Point") == [None]
+
+
+INHERITED = {
+    "pkg/__init__.py": "from .app import App\n",
+    "pkg/base.py": (
+        "class Base:\n    def __init__(self):\n        pass\n\n    def run(self):\n        return 1\n\n"
+        "class Mixin:\n    def run(self):\n        return 2\n"
+    ),
+    "pkg/app.py": "from .base import Base\n\nclass App(Base):\n    def start(self):\n        return self.run()\n",
+}
+
+
+@pytest.mark.parametrize("source, expression, callee", [
+    ("from pkg import App\n\ndef test_a():\n    app = App()\n    app.run()\n", "app.run", "Base.run"),
+    ("from pkg import App\n\ndef test_a():\n    App()\n", "App", "Base.__init__"),
+    ("from pkg import App\n\ndef test_a(app: App):\n    app.run()\n", "app.run", "Base.run"),
+    ("from pkg import App\n\nclass Child(App):\n    def go(self):\n        self.run()\n", "self.run", "Base.run"),
+    ("from pkg import App\n\nclass Child(App):\n    def run(self):\n        super().run()\n", "super().run", "Base.run"),
+    ("from pkg.base import Base, Mixin\n\nclass Child(Mixin, Base):\n    pass\n\ndef test_a():\n    child = Child()\n    child.run()\n",
+     "child.run", "Mixin.run"),
+    ("import pkg.base as b\n\nclass Left(b.Base):\n    pass\n\nclass Right(b.Base):\n    def run(self):\n        return 3\n\n"
+     "class Child(Left, Right):\n    pass\n\ndef test_a():\n    child = Child()\n    child.run()\n", "child.run", "Right.run"),
+])
+def test_follows_a_method_to_the_parent_class_that_defines_it(tmp_path, source, expression, callee):
+    _write_package(tmp_path, {**INHERITED, "test_a.py": source})
+    path = "test_a.py" if callee.startswith("Right") else "pkg/base.py"
+    assert _calls_to(analyze_repository(tmp_path), "test_a.py", expression) == [f"{path}::{callee}"]
+
+
+@pytest.mark.parametrize("child", [
+    "class Child(App):\n    run = print\n",
+    "class Child(App):\n    @property\n    def run(self):\n        return print\n",
+    "class Child(App):\n    def __init__(self):\n        self.run = print\n",
+    "class Child(TestCase, App):\n    pass\n",
+    "class Child(make(), App):\n    pass\n",
+    "class Child(Child):\n    pass\n",
+    "class Middle(App):\n    run = print\n\nclass Child(Middle):\n    pass\n",
+    "@make\nclass Middle(App):\n    pass\n\nclass Child(Middle):\n    pass\n",
+])
+def test_an_uncertain_inherited_method_is_not_followed(tmp_path, child):
+    _write_package(tmp_path, {**INHERITED, "test_a.py": (
+        "from unittest import TestCase\nfrom pkg import App\n\ndef make(*names):\n    return App\n\n" + child
+        + "\ndef test_a():\n    child = Child()\n    child.run()\n"
+    )})
+    assert _calls_to(analyze_repository(tmp_path), "test_a.py", "child.run") == [None]
 
 
 def test_pytest_fixtures_named_like_tests_are_not_tests(tmp_path):
