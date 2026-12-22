@@ -1,3 +1,4 @@
+import Brand from './Brand.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { requestAnalysis } from './api.js'
 import PullRequestHeading, { PullRequestCommits } from './PullRequestSummary.jsx'
@@ -162,7 +163,7 @@ export default function App() {
   return (
     <main className="page">
       <header className="site-header">
-        <strong>ImpactLens</strong>
+        <Brand />
         <span className="brand-subtitle">Python change analysis</span>
         {report && <button type="button" className="header-action" aria-expanded={editing} onClick={toggleForm}>{editing ? 'Cancel' : 'New analysis'}</button>}
       </header>

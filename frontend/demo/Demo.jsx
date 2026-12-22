@@ -1,3 +1,4 @@
+import Brand from '../src/Brand.jsx'
 import { Report } from '../src/App.jsx'
 import examples from './examples.json'
 
@@ -12,7 +13,7 @@ export default function Demo({ example, report, error }) {
   return (
     <main className="page">
       <header className="site-header">
-        <strong>ImpactLens</strong>
+        <Brand />
         <span className="brand-subtitle">Python change analysis</span>
         <a className="demo-source" href={REPOSITORY}>Source code</a>
       </header>
