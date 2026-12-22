@@ -1,8 +1,11 @@
-.demo-source { margin-left: auto; color: #174a9c; font-size: 14px; text-underline-offset: 3px; }
-.intro a { color: #174a9c; text-underline-offset: 3px; }
+.demo-source { margin-left: auto; color: #1a44c2; font-size: 14px; text-underline-offset: 3px; }
+.intro a { color: #1a44c2; text-underline-offset: 3px; }
 .demo-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-.demo-examples a { padding: 6px 14px; border: 1px solid #bbb; border-radius: 4px; color: #242424; font-size: 14px; font-weight: 600; text-decoration: none; }
-.demo-examples a:hover { background: #f5f5f5; }
-.demo-examples a:focus-visible { outline: 2px solid #245fc7; outline-offset: 3px; }
-.demo-examples a[aria-current] { border-color: #242424; background: #242424; color: #fff; }
+.demo-examples a { padding: 6px 14px; border: 1px solid #b9c2d4; border-radius: 4px; color: #14213d; font-size: 14px; font-weight: 600; text-decoration: none; }
+.demo-examples a:hover { background: #eef2fb; }
+.demo-examples a:focus-visible { outline: 2px solid #1a44c2; outline-offset: 3px; }
+.demo-examples a[aria-current] { border-color: #14213d; background: #14213d; color: #fff; }
 @media (max-width: 600px) { .map-hint { display: none; } }
+.demo-top { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px; margin: 18px 0 16px; }
+.demo-top .intro { margin: 0; }
+.demo-top .demo-examples { margin: 0; }

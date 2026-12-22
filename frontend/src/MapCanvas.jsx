@@ -161,10 +161,13 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={key}>
         <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
           <svg width="1" height="1" aria-hidden="true" className={scene.edges.length > MANY_LINES && !focus ? 'is-busy' : undefined}>
-            {scene.rings.map((ring) => <ellipse key={ring.rx} rx={ring.rx} ry={ring.ry} className={`ring ${ring.dashed ? 'ring-outer' : ''}`} />)}
+            {scene.zones.map((zone) => (zone.shape === 'ellipse'
+              ? <ellipse key={zone.key} rx={zone.rx} ry={zone.ry} className={`zone tone-${zone.tone}`} />
+              : <rect key={zone.key} x={zone.left} y={zone.top} width={zone.right - zone.left} height={zone.bottom - zone.top} rx="16" className={`zone tone-${zone.tone}`} />))}
             {scene.edges.map((edge) => <path key={edge.key} d={edgePath(scene, nodes.get(edge.from), nodes.get(edge.to))}
               className={`ring-edge is-${edge.kind} ${edge.former ? 'is-former' : ''} ${path.has(edge.key) ? 'is-selected' : ''} ${focus && !focus.edges.has(edge.key) ? 'is-dim' : ''}`} />)}
           </svg>
+          {scene.zones.map((zone) => <span key={zone.key} className={`zone-label tone-${zone.tone}`} style={{ left: zone.labelX, top: zone.labelY }}>{zone.label}</span>)}
           {scene.nodes.map((node) => {
             const props = {
               className: nodeClass(node, { selected: node.key === selectedKey, dim: focus && !focus.nodes.has(node.key) }),

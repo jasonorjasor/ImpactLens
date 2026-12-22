@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChangedLines, FunctionDescription, FunctionRoutes, FunctionSignature, isSmallChange } from './FunctionDetails.jsx'
 import { findChange, findLocation, findLocations } from './functionFacts.js'
 import MapCanvas from './MapCanvas.jsx'
-import { focusedStart, overviewScene, ringScene, sceneToSvg, STEP_LIMIT, stepsScene } from './mapScene.js'
+import { FAR_LABEL, focusedStart, NEAR_LABEL, overviewScene, ringScene, sceneToSvg, STEP_LIMIT, stepsScene } from './mapScene.js'
 import TestCommand from './TestCommand.jsx'
 import { CallStep, SourceLocation } from './SourceEvidence.jsx'
 import { connectionEvidence, symbolLabel } from './connections.js'
@@ -258,10 +258,11 @@ function RankedList({ report, items, selection, openPath, onToggle }) {
   return (
     <section className="ranked-tests" aria-label="Ranked test files">
       <h3>Test files to run <span className="count">{items.length}</span></h3>
-      <ol>
-        {visible.map((item) => {
+      {[[NEAR_LABEL, 'near', visible.filter((item) => item.group < 2)], [FAR_LABEL, 'far', visible.filter((item) => item.group === 2)]].map(([label, zone, group]) => group.length > 0 && <div key={zone} className={`ranked-zone is-${zone}`}>
+        <h4>{label}</h4>
+        <ol>{group.map((item) => {
           const open = item.path === openPath
-          return <li key={item.path}>
+          return <li key={item.path} className={item.rank === 1 ? 'is-first' : undefined}>
             <button type="button" aria-expanded={open} title={item.path} onClick={() => onToggle(open ? null : item.path)}>
               <span className="ring-rank">{item.rank}</span>
               <span className="ranked-name"><code>{fileName(item.path)}</code> <span className="ranked-folder">{folderName(item.path)}</span></span>
@@ -269,8 +270,8 @@ function RankedList({ report, items, selection, openPath, onToggle }) {
             </button>
             {open && <TestEvidence report={report} item={item} selection={selection} />}
           </li>
-        })}
-      </ol>
+        })}</ol>
+      </div>)}
       {visible.length < items.length && <button type="button" className="map-link" onClick={() => setAll(true)}>Show all {items.length}</button>}
       {items.length > 0 && <TestCommand paths={(strong.length ? strong : items).map((item) => item.path)} total={items.length} />}
     </section>
@@ -310,7 +311,6 @@ export default function TestMap({ report, focus }) {
   if (!selection) return null
   const isWhole = selection.kind === 'all'
   const isSteps = !isWhole && mode === 'steps'
-  const tests = scene.nodes.filter((node) => node.kind === 'test')
   const onlyChange = targets.length === 1 && targets[0].functions.length < 2
   const importCount = items.filter((item) => item.group === 2).length
   const reason = runFirstReason(items, selection, changeName)
@@ -347,6 +347,7 @@ export default function TestMap({ report, focus }) {
     <section className={`test-map ${tall || onlyChange ? 'is-wide' : ''}`} aria-label="Test map">
       {!onlyChange && <TargetPicker targets={ordered} whole={whole} selection={selection} untested={untested} onSelect={choose} />}
       <div className="test-map-main">
+        <div className={`change-brief ${showChange || isWhole ? 'is-stacked' : ''}`}>
         {!isWhole && <div className="change-header" ref={header}>
           <div className="change-title">
             <h3><code>{selection.kind === 'file' ? selection.name : `${selection.name}()`}</code> <span>{selection.kind === 'file' ? folderName(selection.path) : <SourceLocation report={report} source={selection.source} path={change.path} start={change.line_start} end={change.line_end}>{change.path}:{change.line_start}</SourceLocation>}</span></h3>
@@ -362,10 +363,11 @@ export default function TestMap({ report, focus }) {
         </div>}
         <div className="run-first" role="status">
           {items[0]
-            ? <p><span className="run-first-label">Run first</span> <code>{items[0].path}</code></p>
+            ? <p><span className="run-first-label">Run first</span> <code title={items[0].path}>{fileName(items[0].path)}</code> <span className="run-first-folder">{folderName(items[0].path)}</span></p>
             : <p>{`No test file is connected to ${selectionLabel(selection)}. That does not mean it is untested.`}</p>}
           {reason && <p className="run-first-reason">{reason.text}
             {reason.closestCall && <> Closest test that calls it: <code>{fileName(reason.closestCall.path)}</code>, number {reason.closestCall.rank}.</>}</p>}
+        </div>
         </div>
         <MapCanvas scene={scene} sceneKey={[selection.key, mode, expanded, stepLimit, showImports].join()} tall={tall}
           openAt={card?.key} selectedKey={card ? card.key : !isWhole && items[0] ? `test:${openPath || items[0].path}` : null} onSelect={openBox}
@@ -386,7 +388,6 @@ export default function TestMap({ report, focus }) {
         <div className="ring-legend">
           {scene.edges.some((edge) => edge.kind === 'call') && <span><i className="legend-line is-call" /> Calls the change</span>}
           {scene.edges.some((edge) => edge.kind === 'import') && <span><i className="legend-line is-import" /> Only loads the file, a weaker link</span>}
-          {tests.some((node) => node.edited) && <span><i className="legend-box is-edited" /> Edited in this {changeName}</span>}
           <span>Select a box to see why it is here</span>
         </div>
         {isSteps && scene.hidden > 0 && <p className="ring-hidden">{scene.hidden} more {scene.hidden === 1 ? 'box is' : 'boxes are'} not drawn. <button type="button" className="map-link" onClick={() => setStepLimit(stepLimit + STEP_LIMIT)}>Show more</button></p>}

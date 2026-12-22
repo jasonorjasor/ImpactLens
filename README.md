@@ -9,7 +9,7 @@ every test.
 
 **[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)**: three real pull requests, already analyzed. Nothing to install.
 
-[![The map for a one-line change: the changed function in the middle, with the connected tests around it, numbered in the order to run them](docs/demo/test-map.png)](https://jasonorjasor.github.io/ImpactLens/)
+[![The map for a one-line change: the changed function in the middle, the tests to run first in a dark zone around it, and weaker links further out](docs/demo/test-map.png)](https://jasonorjasor.github.io/ImpactLens/)
 
 An earlier version of the map is shown in this [74-second video](https://www.youtube.com/watch?v=Vh1nYdAHHyE). [Download the MP4](docs/demo/ImpactLens-Map-Demo.mp4) · [Caption file](docs/demo/ImpactLens-Map-Demo.srt)
 

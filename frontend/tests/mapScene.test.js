@@ -101,6 +101,24 @@ test('the ring map places any number of test files without overlaps', () => {
   }
 })
 
+test('each test file sits in the zone that says how it is linked', () => {
+  const change = changeTargets(makeReport())[0].functions[0]
+  const inside = (zone, x, y) => (zone.shape === 'ellipse' ? (x / zone.rx) ** 2 + (y / zone.ry) ** 2 <= 1
+    : x >= zone.left && x <= zone.right && y >= zone.top && y <= zone.bottom)
+  for (const [inner, outer] of [[1, 0], [0, 3], [2, 7], [6, 8], [9, 30], [20, 0]]) {
+    for (const expanded of [false, true]) {
+      const scene = ringScene(change, testItems(inner, outer), { expanded })
+      const zone = (key) => scene.zones.find((item) => item.key === key)
+      for (const node of scene.nodes.filter((item) => item.kind === 'test')) {
+        const corners = [-1, 1].flatMap((dx) => [-1, 1].map((dy) => [node.x + (dx * node.width) / 2, node.y + (dy * node.height) / 2]))
+        const near = node.connection === 'call'
+        assert.ok(corners.every(([x, y]) => inside(zone(near ? 'near' : 'far'), x, y)), `${node.key} is outside its zone (${inner}/${outer})`)
+        if (!near && zone('near')) assert.ok(corners.every(([x, y]) => !inside(zone('near'), x, y)), `${node.key} touches the near zone (${inner}/${outer})`)
+      }
+    }
+  }
+})
+
 test('a line never passes behind a test file it does not connect to', () => {
   const selection = verify(makeReport())
   for (let inner = 0; inner <= 7; inner += 1) {
