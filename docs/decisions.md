@@ -289,3 +289,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Turn every dictionary, such as files and calls, into a class, with separate layers for each part. That is a large rewrite of a small project and would not change what a reader sees.
 - Limitation. Files, calls, and routes are still dictionaries, and the report keeps its field names, so the web page did not change.
 - Evidence. Full output is byte-for-byte identical before and after on six repositories and on nine pinned pull requests, each with and without import root detection. A test fails if another module writes symbol IDs by hand.
+
+## 2026-12-23: Read "How they connect" from the top
+
+- Choice. In the steps view, every column starts at the top: first the route to the test to run first, in a straight line, then calls, then imports. Boxes and columns are narrower, so a test three steps away fits beside the list of changes at about 85% of full size or more. A long map opens at a readable size from the top, in a taller frame, and Fit still shows all of it. A method shows its own name first and its class below, and a test that only loads the file shows just its full name.
+- Reason. The view shrank to fit. A three-step route was drawn at about 70%, and a map with many boxes opened in the middle with its column labels cut off.
+- Alternative. Keep the columns centered on the change. This was tried first: the route was straight, but long maps still lost their labels.
+- Limitation. A map with many boxes continues below the frame and has to be dragged. Where many lines leave one box, they still bunch together. No new reader has tried it.
+- Evidence. New tests cover the order, the straight route, the readable size, and the visible labels. All map views of five pull requests were checked in a browser for overlapping boxes, sideways scrolling, and console errors.

@@ -160,6 +160,49 @@ test('the steps map draws the code between a change and its tests, and other cod
   assert.ok(x('code:target:app/views.py::login') < x('test:tests/test_login.py'))
 })
 
+test('the steps map reads from the top: the route to the first test, then calls, then imports', () => {
+  const report = makeReport({ evidence_paths: Array.from({ length: 5 }, (_, i) => ({
+    source: 'target', symbols: ['app/auth.py::verify', `app/many.py::caller_${i}`] })) })
+  report.test_suggestions = report.test_suggestions.filter((item) => item.reason === 'call')
+  const selection = verify(report)
+  const items = rankedTests(report, selection)
+  const scene = stepsScene(report, selection, items)
+  const first = scene.nodes.find((node) => node.rank === 1)
+  const route = [first.key]
+  while (route[0] !== 'change') route.unshift(scene.edges.find((edge) => edge.to === route[0]).from)
+  assert.ok(route.length > 2)
+  assert.deepEqual(route.map((key) => scene.nodes.find((node) => node.key === key).y), route.map(() => 0))
+  const y = (key) => scene.nodes.find((node) => node.key === key).y
+  assert.ok(scene.nodes.every((node) => node.y >= 0))
+  const [weak] = stepsScene(makeReport(), selection, rankedTests(makeReport(), selection)).nodes.filter((node) => node.key === 'file:target:app/views.py')
+  assert.ok(weak.y > y('code:target:app/views.py::login'))
+  assert.deepEqual(overlaps(scene), [])
+})
+
+test('a test three steps away is still easy to read beside the list of changes', () => {
+  const chain = ['app/auth.py::verify', 'app/a.py::one', 'app/b.py::two', 'tests/test_far.py::test_far']
+  const report = makeReport({ evidence_paths: [], related_tests: [chain.at(-1)], test_suggestions: [{
+    path: 'tests/test_far.py', reason: 'call', distance: 3, source: 'target',
+    links: [{ kind: 'call', changed: chain[0], distance: 3, source: 'target', chain }] }] })
+  const selection = verify(report)
+  const scene = stepsScene(report, selection, rankedTests(report, selection))
+  assert.ok(fitView(scene, 910, 470).k > 0.85)
+})
+
+test('a long steps map opens at the top with its labels, and Fit still shows all of it', () => {
+  const report = makeReport({ evidence_paths: Array.from({ length: 30 }, (_, i) => ({
+    source: 'target', symbols: ['app/auth.py::verify', `app/many.py::Helper.caller_${i}`] })) })
+  const selection = verify(report)
+  const scene = stepsScene(report, selection, rankedTests(report, selection))
+  const view = fitView(scene, 910, 640, 0.65)
+  assert.ok(view.k >= 0.85)
+  assert.ok(scene.zones.every((zone) => zone.labelY * view.k + view.y > 0))
+  const all = fitView(scene, 910, 640)
+  assert.ok(scene.nodes.every((node) => (node.y + node.height / 2) * all.k + all.y <= 640))
+  const method = scene.nodes.find((node) => node.title === 'app/many.py::Helper.caller_1')
+  assert.deepEqual([method.name, method.detail], ['caller_1()', 'Helper in many.py'])
+})
+
 test('a whole-file steps map starts from the changed function that each call reaches', () => {
   const report = makeReport()
   const file = changeTargets(report)[0]

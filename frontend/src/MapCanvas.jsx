@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { besideCard, bringIntoView, connectedTo, edgePath, fitView, nameLength, shortName, zoomAt } from './mapScene.js'
+import { besideCard, bringIntoView, connectedTo, edgePath, fitView, frameHeight, nameLength, shortName, zoomAt } from './mapScene.js'
 
 const START = { width: 940, height: 470 }
 const DRAG_DISTANCE = 4
@@ -23,7 +23,7 @@ function NodeContent({ node }) {
   return <>
     {node.kind === 'change' && <span className="map-box-label">{node.label}</span>}
     {node.rank && <span className="ring-rank">{node.rank}</span>}
-    <code className={node.kind !== 'change' && node.name.length > 20 ? 'is-long' : undefined}>{shortName(node.name, node.kind === 'change' ? 30 : nameLength(node))}</code>
+    <code className={node.kind !== 'change' && node.name.length > 20 ? 'is-long' : undefined}>{shortName(node.name, nameLength(node))}</code>
     <span className="map-box-detail">{node.route ? <strong>{node.route}</strong> : node.detail}</span>
   </>
 }
@@ -167,7 +167,7 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
           <details className="map-menu"><summary>Options</summary><div>{options}</div></details>
         </div>
       </div>
-      <div className={`map-frame ${dragging ? 'is-dragging' : ''} ${tall ? 'is-tall' : ''} ${cardOnLeft ? 'has-card-left' : ''}`} ref={frame} tabIndex={0} role="group"
+      <div className={`map-frame ${dragging ? 'is-dragging' : ''} ${tall ? 'is-tall' : ''} ${cardOnLeft ? 'has-card-left' : ''}`} ref={frame} tabIndex={0} role="group" style={{ height: tall ? undefined : frameHeight(scene) }}
         aria-label="Map. Use the arrow keys to move, plus and minus to zoom, and 0 to fit."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={key}>
         <div className="map-world" key={sceneKey} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
