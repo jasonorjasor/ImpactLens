@@ -3,6 +3,7 @@
 import ast
 from collections import Counter
 
+from .domain import split_symbol_id, symbol_id
 from .request_budget import check_deadline
 from .scopes import scope_bindings
 
@@ -285,7 +286,7 @@ class _Application:
                 continue
             for prefix, registration in self.registrations(path, route, owner, mounts, blocked):
                 item = {
-                    "id": f"{path}::{route['qualname']}", "qualname": route["qualname"], "method": route["method"],
+                    "id": symbol_id(path, route["qualname"]), "qualname": route["qualname"], "method": route["method"],
                     "path": prefix + own_prefix + route["path"], "registration": registration,
                 }
                 if item not in routes:
@@ -299,7 +300,7 @@ class _Application:
             if call.get("relationship") != "fastapi_dependency":
                 continue
             if call["callee_id"]:
-                target_path, target_name = call["callee_id"].split("::", 1)
+                target_path, target_name = split_symbol_id(call["callee_id"])
                 root = call["callee"].split(".")[0]
                 if root not in self.facts[path]["bindings"] or target_name not in self.facts[target_path]["function_names"]:
                     call["callee_id"] = None

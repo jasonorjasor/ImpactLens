@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from . import function_details
+from .domain import symbol_id
 from .function_details import source_lines
 from .git_reader import run_git
 from .parsing import decode_python_source, extract_symbols
@@ -233,7 +234,7 @@ def changed_symbols(repository, base_commit, target_commit=None):
 
         for name, (symbol, added_lines, removed_lines) in _touched_functions(ranges, old.functions or {}, new.functions).items():
             changed = {
-                "id": f"{path}::{name}",
+                "id": symbol_id(path, name),
                 "path": path,
                 "qualname": name,
                 "line_start": symbol["line_start"],
@@ -246,7 +247,7 @@ def changed_symbols(repository, base_commit, target_commit=None):
             if change_type:
                 changed["change_type"] = change_type
             if change_type == "renamed":
-                changed["previous_id"] = f"{previous_path}::{name}"
+                changed["previous_id"] = symbol_id(previous_path, name)
             if old.functions is not None and diff_lines < function_details.MAX_REPORT_DIFF_LINES:
                 diff = function_details.function_diff(
                     old.lines, old.functions.get(name), new.lines, new.functions.get(name))

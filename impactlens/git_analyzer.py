@@ -5,8 +5,9 @@ from pathlib import Path
 
 from .analyzer import analyze_repository, analyze_sources
 from .changes import changed_python_line_ranges, changed_symbols, python_file_changes
+from .domain import Version
 from .git_reader import resolve_commit, run_git
-from .graph import build_reverse_graph, find_impact_paths, reachable_callers
+from .graph import find_impact_paths, reachable_callers
 from .request_budget import AnalysisLimitExceeded, TraversalBudget, check_deadline
 from .resolution import ImportRootError, import_root_hint, normalize_import_root
 from .suggestions import suggest_tests
@@ -96,7 +97,7 @@ def summarize_impact(report, changed_ids, affected_symbols):
     }
 
 
-def source_evidence(reports, paths, changed, extra_paths=()):
+def source_evidence(versions, paths, changed, extra_paths=()):
     edges = set()
     identifiers = {
         (_symbol_source(symbol), symbol["id"])
@@ -109,8 +110,8 @@ def source_evidence(reports, paths, changed, extra_paths=()):
 
     locations = []
     sites = []
-    for source, report in reports.items():
-        for file in report["files"]:
+    for source, version in versions.items():
+        for file in version.files:
             check_deadline()
             for symbol in file["symbols"]:
                 if (source, symbol["id"]) in identifiers:
@@ -162,7 +163,7 @@ def _symbol_source(symbol):
     return "base" if symbol.get("change_type") == "deleted" else "target"
 
 
-def _trace_callers(changed, graphs):
+def _trace_callers(changed, versions):
     """Follow callers of every changed function, adding ``impact_paths`` to each one.
 
     Returns the unique paths, the affected symbols per version, and the limit that stopped the listing, if any.
@@ -178,7 +179,7 @@ def _trace_callers(changed, graphs):
         found = []
         if evidence_limit is None:
             try:
-                find_impact_paths(symbol["id"], graphs[source], budget, found)
+                find_impact_paths(symbol["id"], versions[source].callers, budget, found)
             except AnalysisLimitExceeded as error:
                 evidence_limit = {"resource": error.resource, "limit": error.limit}
         symbol["impact_paths"] = [{"source": source, "symbols": path} for path in found if len(path) > 1]
@@ -191,7 +192,7 @@ def _trace_callers(changed, graphs):
         # Paths stopped early, but reachability is complete: keep every affected symbol and test.
         for symbol in changed:
             source = _symbol_source(symbol)
-            affected[source].update(dict.fromkeys(reachable_callers(symbol["id"], graphs[source])))
+            affected[source].update(dict.fromkeys(reachable_callers(symbol["id"], versions[source].callers)))
     return evidence_paths, {source: list(symbols) for source, symbols in affected.items()}, evidence_limit
 
 
@@ -237,28 +238,26 @@ def analyze_change(repository, base_commit, target_commit=None, *, import_root=N
     if detect_import_root and import_root is None:
         return _analyze_with_detected_root(repository, base_commit, target_commit)
     commits = _comparison(repository, base_commit, target_commit, import_root)
-    versions = (repository, commits["base"], commits["target"])
+    comparison = (repository, commits["base"], commits["target"])
 
-    changed = changed_symbols(*versions)
+    changed = changed_symbols(*comparison)
     changed_ids = {"base": [], "target": []}
     for symbol in changed:
         changed_ids[_symbol_source(symbol)].append(symbol["id"])
-    changed_paths = set(changed_python_line_ranges(*versions))
-    deleted, renamed, _ = python_file_changes(*versions)
+    changed_paths = set(changed_python_line_ranges(*comparison))
+    deleted, renamed, _ = python_file_changes(*comparison)
     removed_paths = changed_paths & (deleted | set(renamed.values()))
 
     reports = {"target": analyze_commit(repository, commits["target"], import_root=import_root)}
     if removed_paths or changed_ids["base"]:
         reports["base"] = analyze_commit(repository, commits["base"], import_root=import_root)
-    graphs = {
-        source: build_reverse_graph([call for file in report["files"] for call in file["calls"]])
-        for source, report in reports.items()
-    }
-    evidence_paths, affected, evidence_limit = _trace_callers(changed, graphs)
-    test_suggestions, links_limit = suggest_tests(reports, graphs, changed_ids, changed_paths, removed_paths)
+    touched = {"target": changed_paths, "base": removed_paths}
+    versions = {source: Version(source, report, changed_ids[source], touched[source]) for source, report in reports.items()}
+    evidence_paths, affected, evidence_limit = _trace_callers(changed, versions)
+    test_suggestions, links_limit = suggest_tests(versions)
     chains = [{"source": link["source"], "symbols": link["chain"]}
               for item in test_suggestions for link in item["links"] if link["kind"] == "call"]
-    locations, sites = source_evidence(reports, evidence_paths, changed, chains)
+    locations, sites = source_evidence(versions, evidence_paths, changed, chains)
     errors, warnings = _analysis_problems(reports, changed_ids["base"])
     return {
         "schema_version": 3,
