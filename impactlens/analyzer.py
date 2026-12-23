@@ -49,7 +49,7 @@ def analyze_sources(source_by_path, *, import_root=None):
             ]
             calls = extract_calls(tree)
             imports = extract_imports(tree)
-            type_names, class_methods = typed_class_facts(tree, module, is_package)
+            type_names, class_methods, class_parents = typed_class_facts(tree, module, is_package)
             framework_module = f"{module}.__init__" if is_package and module else module
             facts = declarations(tree, framework_module, relative_path)
             framework_facts[relative_path] = facts
@@ -96,6 +96,7 @@ def analyze_sources(source_by_path, *, import_root=None):
                 "module_bindings": binding_targets(tree.body, module, is_package),
                 "type_names": type_names,
                 "class_methods": class_methods,
+                "class_parents": class_parents,
                 "symbols": symbols,
                 "functions": functions,
                 "calls": calls,

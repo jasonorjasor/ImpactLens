@@ -272,3 +272,12 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Always use lanes instead of a circle. The circle was kept because the project owner likes it and it shows distance from the change at a glance. Red and orange were avoided because they suggest a failing test.
 - Limitation. An edited test file is in the first zone even when it only loads the changed file; its box says so. This has not been tried with a new user.
 - Evidence. The map now starts 342 pixels from the top instead of 496 and fits on that screen in the one-line example. 680 map views on five pull requests have no overlapping boxes, no sideways page scroll, and no console errors. A test checks that every test file lies inside its own zone.
+
+## 2026-12-21: Follow inherited methods to the class that defines them
+
+- Choice. When a class does not define a method itself, the call leads to the first parent class that does, in Python's own method resolution order. This covers `app.run()`, `self.run()`, `super().run()`, typed parameters, and an inherited `__init__`.
+- Reason. Requests and Flask define much of their behavior in parent classes, so changes there had no traced callers.
+- Safety. The search stops, and the call stays unresolved, at a parent class from outside the project, a decorated or redefined class, or a class that binds the name in another way (`run = other`, a property, `self.run = ...`).
+- Alternative. Search parent classes by method name alone, without an order. With several parents that can choose the wrong one.
+- Limitation. A method with a project decorator, such as Flask's `@setupmethod`, is still not followed, so Flask gained nothing. A `super()` call uses the order of the class it is written in, which can differ for a mixin. None of the six recent pull requests gained tests.
+- Evidence. In the first frozen set, traced suggestions that ran the changed code grow from 4 to 12, and mutations with a failing test traced from 4 to 6 of 23. Ten new traced suggestions did not run it: six lead to an error raised only in a rare case, and four are cloud tests skipped because their packages were not installed. The top-five score stays at 20 of 23, and the second set is identical. All nine pinned cases are identical. Followed test calls in Requests go from 94% to 96%. Both sets were scored before, so this is not a new held-out result.

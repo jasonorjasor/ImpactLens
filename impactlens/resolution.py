@@ -2,7 +2,6 @@
 
 import ast
 import sys
-from functools import partial
 from pathlib import PurePosixPath
 
 from .parsing import extract_imports
@@ -89,12 +88,28 @@ def _exported(module, name, definitions, files_by_module):
     return definitions.get((module, name), [])
 
 
+def _base_name(base):
+    if isinstance(base, ast.Subscript):
+        base = base.value
+    name = ast.unparse(base)
+    return name if all(part.isidentifier() for part in name.split(".")) else None
+
+
+def _instance_attributes(statement):
+    return {
+        node.attr for node in ast.walk(statement)
+        if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store)
+        and isinstance(node.value, ast.Name) and node.value.id in {"self", "cls"}
+    }
+
+
 def typed_class_facts(tree, module, is_package):
     annotations = {}
     methods = {}
+    parents = {}
     writes = binding_counts(tree.body)
     if writes["*"]:
-        return annotations, methods
+        return annotations, methods, parents
     for statement in tree.body:
         if isinstance(statement, ast.ClassDef) and not statement.decorator_list and writes[statement.name] == 1:
             annotations[statement.name] = (module, statement.name)
@@ -106,28 +121,16 @@ def typed_class_facts(tree, module, is_package):
                         and not writes[decorator.id] and not class_writes[decorator.id]
                         for decorator in member.decorator_list)
             }
+            parents[statement.name] = {
+                "bases": [_base_name(base) for base in statement.bases],
+                "bound": set(class_writes) | _instance_attributes(statement),
+            }
         elif isinstance(statement, ast.ImportFrom):
             for binding in extract_imports(statement):
                 if writes[binding["local_name"]] == 1:
                     target_module = resolve_import_module(binding["module"], module, is_package)
                     annotations[binding["local_name"]] = (target_module, binding["name"])
-    return annotations, methods
-
-
-def _resolve_typed_call(call, file, modules):
-    call["callee_id"] = None
-    call["resolution"] = "unresolved"
-    binding = file["type_names"].get(call["receiver_annotation"])
-    if binding is None:
-        return
-    module, class_name = binding
-    target = modules.get(module)
-    if target and target["is_package"] and class_name not in target["class_methods"]:
-        reexport = target["type_names"].get(class_name)
-        if reexport is not None:
-            module, class_name = reexport
-            target = modules.get(module)
-    _resolve_method(call, file, target, class_name, call["callee"].split(".")[-1])
+    return annotations, methods, parents
 
 
 def _import_target(parts, imports_by_local_name, files_by_module):
@@ -141,29 +144,98 @@ def _import_target(parts, imports_by_local_name, files_by_module):
     return _imported_submodule(binding, files_by_module), parts[1]
 
 
-def _created_class(file, expression, imports_by_local_name, files_by_module, classes, typed_modules):
-    """The class whose call `expression(...)` creates an object, as (file, class name)."""
-    parts = expression.split(".")
-    module, name = _import_target(parts, imports_by_local_name, files_by_module)
-    if module is None and len(parts) == 1 and parts[0] not in imports_by_local_name:
-        module, name = file["module"], parts[0]
-    found = _exported(module, name, classes, typed_modules)
-    return found[0] if len(found) == 1 else (None, None)
+class _Classes:
+    """Finds the class a name stands for, and the class that defines one of its methods."""
 
+    def __init__(self, files, files_by_module, typed_modules):
+        self.files_by_module = files_by_module
+        self.typed_modules = typed_modules
+        self.keys = {
+            (module, name): [(module, name)] for module, file in typed_modules.items() for name in file["class_methods"]
+        }
+        self.imports = {
+            file["path"]: {item["local_name"]: item for item in file["imports"]} for file in files
+        }
+        self.orders = {}
 
-def _resolve_method(call, file, target, class_name, method):
-    if target and method in target["class_methods"].get(class_name, ()):
-        call["callee_id"] = f"{target['path']}::{class_name}.{method}"
-        call["resolution"] = "local" if target is file else "import"
+    def named(self, file, expression):
+        """The class that `expression` names in this file."""
+        parts = expression.split(".")
+        imports = self.imports[file["path"]]
+        module, name = _import_target(parts, imports, self.files_by_module)
+        if module is None and len(parts) == 1 and parts[0] not in imports:
+            module, name = file["module"], parts[0]
+        found = _exported(module, name, self.keys, self.typed_modules)
+        return found[0] if len(found) == 1 else None
+
+    def annotated(self, file, annotation):
+        binding = file["type_names"].get(annotation)
+        found = _exported(*binding, self.keys, self.typed_modules) if binding else []
+        return found[0] if len(found) == 1 else None
+
+    def order(self, key, active=()):
+        """Python's method resolution order, ending with None where a parent class is unknown."""
+        if key in self.orders:
+            return self.orders[key]
+        if key in active:
+            return [None]
+        file = self.typed_modules[key[0]]
+        bases = [base and self.named(file, base) for base in file["class_parents"][key[1]]["bases"] if base != "object"]
+        orders = [self.order(base, (*active, key)) if base else [None] for base in bases] + [bases]
+        result = [key]
+        while orders := [order for order in orders if order]:
+            following = next((order[0] for order in orders if not any(order[0] in other[1:] for other in orders)), None)
+            result.append(following)
+            if following is None:
+                break
+            orders = [order[1:] if order[0] == following else order for order in orders]
+        if not active:
+            self.orders[key] = result
+        return result
+
+    def own(self, file, name):
+        """A class defined at the top of this file, which `self.method()` calls are named after."""
+        return (file["module"], name) if self.typed_modules.get(file["module"]) is file and name in file["class_methods"] else None
+
+    def resolve_receiver(self, call, file):
+        method = call["callee"].rpartition(".")[2]
+        if "receiver_annotation" in call:
+            self.resolve(call, file, self.annotated(file, call["receiver_annotation"]), method)
+        elif "receiver_constructor" in call:
+            self.resolve(call, file, self.named(file, call["receiver_constructor"]), method)
+        else:
+            self.resolve(call, file, self.own(file, call["super_of"]), method, skip=1)
+
+    def resolve_name(self, call, file):
+        """An inherited `Class.method()`, or `Class()`, which runs the class's __init__."""
+        owner, _, method = call["callee"].rpartition(".")
+        if key := self.own(file, owner):
+            self.resolve(call, file, key, method)
+        else:
+            self.resolve(call, file, self.named(file, call["callee"]), "__init__")
+
+    def resolve(self, call, file, key, method, *, skip=0):
+        """Point the call at the first class in the order that defines the method."""
+        for module, name in self._known(key, skip):
+            target = self.typed_modules[module]
+            if method in target["class_methods"][name]:
+                call["callee_id"] = f"{target['path']}::{name}.{method}"
+                call["resolution"] = "local" if target is file else "import"
+                return
+            if method in target["class_parents"][name]["bound"]:
+                return
+
+    def _known(self, key, skip):
+        for item in (self.order(key) if key else [])[skip:]:
+            if item is None:
+                return
+            yield item
 
 
 def resolve_files(files, module_counts):
     files_by_module = {file["module"]: file for file in files}
     typed_modules = {module: file for module, file in files_by_module.items() if module_counts[module] == 1}
-    classes = {
-        (module, class_name): [(file, class_name)]
-        for module, file in typed_modules.items() for class_name in file["class_methods"]
-    }
+    classes = _Classes(files, files_by_module, typed_modules)
     functions_by_file_and_qualname = {}
     for file in files:
         check_deadline()
@@ -182,22 +254,11 @@ def resolve_files(files, module_counts):
 
     for file in files:
         check_deadline()
-        imports_by_local_name = {
-            item["local_name"]: item for item in file["imports"]
-        }
-
-        created_class = partial(
-            _created_class, file, imports_by_local_name=imports_by_local_name,
-            files_by_module=files_by_module, classes=classes, typed_modules=typed_modules)
-
         for call in file["calls"]:
-            if "receiver_annotation" in call:
-                _resolve_typed_call(call, file, typed_modules)
-                continue
-            if "receiver_constructor" in call:
-                call["callee_id"] = None
-                call["resolution"] = "unresolved"
-                _resolve_method(call, file, *created_class(call["receiver_constructor"]), call["callee"].split(".")[-1])
+            call["callee_id"] = None
+            call["resolution"] = "unresolved"
+            if any(key in call for key in ("receiver_annotation", "receiver_constructor", "super_of")):
+                classes.resolve_receiver(call, file)
                 continue
             local_ids = functions_by_file_and_qualname.get(
                 (call["path"], call["callee"])
@@ -211,7 +272,7 @@ def resolve_files(files, module_counts):
                 call["resolution"] = "ambiguous"
             else:
                 target_module, target_name = _import_target(
-                    call["callee"].split("."), imports_by_local_name, files_by_module)
+                    call["callee"].split("."), classes.imports[file["path"]], files_by_module)
                 candidates = _exported(target_module, target_name, functions_by_module_and_name, typed_modules)
                 if len(candidates) == 1:
                     call["callee_id"] = candidates[0]
@@ -220,7 +281,7 @@ def resolve_files(files, module_counts):
                     call["callee_id"] = None
                     call["resolution"] = "ambiguous" if candidates else "unresolved"
                     if not candidates:
-                        _resolve_method(call, file, *created_class(call["callee"]), "__init__")
+                        classes.resolve_name(call, file)
 
     return files
 
