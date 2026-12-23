@@ -313,3 +313,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative: a screen recording with narration. Not chosen, because each change to the map would need a new take, and small interface text is hard to read in a README. A video service was not needed.
 - Limitation: the video restyles the map on a dark background and leaves out most of the interface. The app window in it uses screenshots, which need retaking when the app changes. It shows one small pull request, not a large one. The video and loop add about 15 MB to the repository, and each new version adds as much again.
 - Evidence: all 2,760 frames were drawn and decoded again at 1920 by 1080, 60 frames a second. A frame-to-frame comparison found one sudden change, the intended flash at 9.4 seconds. "23 of 25" is the second held-out benchmark result. No one new to the project has watched it yet.
+
+## 2026-12-23: Give links to the demo page a preview picture
+
+- Choice: `frontend/demo/index.html` names a title, a description, and `preview.png`, a crop of the real map, for sites that show link previews.
+- Reason: LinkedIn showed a gray box for the project, because the page named no picture.
+- Alternative: upload a picture on LinkedIn only. Not chosen, because every other place the link is shared would still show no picture.
+- Limitation: the picture is a saved file, so it needs replacing when the map changes. Sites keep old previews for a while.
+- Evidence: a new test failed first, then passed. It checks that the named picture exists.
