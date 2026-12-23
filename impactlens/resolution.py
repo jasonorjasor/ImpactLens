@@ -4,6 +4,7 @@ import ast
 import sys
 from pathlib import PurePosixPath
 
+from .domain import symbol_id
 from .parsing import extract_imports
 from .request_budget import check_deadline
 from .scopes import binding_counts, resolve_import_module
@@ -219,7 +220,7 @@ class _Classes:
         for module, name in self._known(key, skip):
             target = self.typed_modules[module]
             if method in target["class_methods"][name]:
-                call["callee_id"] = f"{target['path']}::{name}.{method}"
+                call["callee_id"] = symbol_id(target["path"], f"{name}.{method}")
                 call["resolution"] = "local" if target is file else "import"
                 return
             if method in target["class_parents"][name]["bound"]:

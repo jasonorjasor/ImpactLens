@@ -6,6 +6,7 @@ import argparse
 import sys
 
 from .cli import describe_suggestion
+from .domain import split_symbol_id
 from .git_analyzer import analyze_change
 from .git_reader import AnalysisGitError, AnalysisTimeoutError
 from .pytest_facts import is_test_path
@@ -48,7 +49,7 @@ def format_markdown(report, limit=10):
     traced = sum(1 for item in suggestions if item["reason"] != "import")
     callers = [
         symbol for symbol in report["affected_symbols"]
-        if symbol not in changed_ids and symbol not in report["related_tests"] and not is_test_path(symbol.split("::", 1)[0])
+        if symbol not in changed_ids and symbol not in report["related_tests"] and not is_test_path(split_symbol_id(symbol)[0])
     ]
     paths = [path for path in report["evidence_paths"] if path["source"] == "target"]
 
@@ -80,10 +81,10 @@ def format_markdown(report, limit=10):
                     "then files that only import the changed code (fewest imports first).")
     lines += _section("Unchanged callers", [_code(symbol) for symbol in callers], limit)
     lines += _section("Impact paths", [
-        " ← ".join(_code(symbol.split("::", 1)[-1]) for symbol in path["symbols"]) for path in paths
+        " ← ".join(_code(split_symbol_id(symbol)[1]) for symbol in path["symbols"]) for path in paths
     ], limit)
     history = report.get("historical_impact") or {}
-    former_tests = sorted({test.split("::", 1)[0] for test in history.get("related_tests", [])})
+    former_tests = sorted({split_symbol_id(test)[0] for test in history.get("related_tests", [])})
     former_paths = [path for path in report["evidence_paths"] if path["source"] == "base"]
     if former_tests or former_paths:
         lines += ["", "### Before this change",
@@ -91,7 +92,7 @@ def format_markdown(report, limit=10):
                   "Unchanged tests here may now fail or need updating."]
         lines += _section("Former related test files", [_code(path) for path in former_tests], limit)
         lines += _section("Former impact paths", [
-            " ← ".join(_code(symbol.split("::", 1)[-1]) for symbol in path["symbols"]) for path in former_paths
+            " ← ".join(_code(split_symbol_id(symbol)[1]) for symbol in path["symbols"]) for path in former_paths
         ], limit)
     routes = report["affected_routes"]
     if routes:
