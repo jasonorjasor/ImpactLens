@@ -175,7 +175,7 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
             {scene.zones.filter((zone) => zone.key === 'far').map((zone) => <Zone key={zone.key} zone={zone} />)}
             {(scene.ripples || []).map((ring) => <ellipse key={ring.rx} rx={ring.rx} ry={ring.ry} className="ripple" />)}
             {scene.zones.filter((zone) => zone.key !== 'far').map((zone) => <Zone key={zone.key} zone={zone} />)}
-            {scene.edges.map((edge) => <path key={edge.key} d={edgePath(scene, nodes.get(edge.from), nodes.get(edge.to))}
+            {[...scene.edges].sort((left, right) => path.has(left.key) - path.has(right.key)).map((edge) => <path key={edge.key} d={edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.trunk)}
               className={`ring-edge is-${edge.kind} ${edge.former ? 'is-former' : ''} ${path.has(edge.key) ? 'is-selected' : ''} ${focus && !focus.edges.has(edge.key) ? 'is-dim' : ''}`} />)}
           </svg>
           {scene.zones.map((zone) => <span key={zone.key} className={`zone-label tone-${zone.tone}`} style={{ left: zone.labelX, top: zone.labelY }}>{zone.label}</span>)}
