@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { renderComponent } from './renderComponent.js'
 
@@ -29,4 +29,11 @@ test('the demo says when an example cannot be loaded', async () => {
   const html = await renderComponent('/demo/Demo.jsx', 'default', { example: examples[0], error: 'This example could not be loaded.' })
   assert.match(html, /role="alert">This example could not be loaded/)
   assert.doesNotMatch(html, /Loading the example/)
+})
+
+test('a shared link to the demo shows a picture that exists', () => {
+  const page = readFileSync(new URL('../demo/index.html', import.meta.url), 'utf8')
+  const image = page.match(/property="og:image" content="https:\/\/jasonorjasor\.github\.io\/ImpactLens\/([^"]+)"/)
+  assert.ok(image)
+  assert.ok(existsSync(new URL(`../demo/public/${image[1]}`, import.meta.url)))
 })
