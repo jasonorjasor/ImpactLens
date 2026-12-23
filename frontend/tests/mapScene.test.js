@@ -64,12 +64,13 @@ function crossings(scene) {
   const nodes = new Map(scene.nodes.map((node) => [node.key, node]))
   const found = []
   for (const edge of scene.edges) {
-    const numbers = edgePath(scene, nodes.get(edge.from), nodes.get(edge.to)).match(/-?[\d.]+(?:e-?\d+)?/g).map(Number)
+    const numbers = edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.trunk).match(/-?[\d.]+(?:e-?\d+)?/g).map(Number)
     const points = []
     for (let index = 0; index < numbers.length; index += 2) points.push([numbers[index], numbers[index + 1]])
     const samples = []
     const line = ([a, b]) => { for (let t = 0; t <= 1; t += 0.01) samples.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) }
     if (points.length === 2) line(points)
+    else if (edge.trunk !== undefined) points.slice(1).forEach((point, index) => line([points[index], point]))
     else {
       const [p, q, r, s] = points
       for (let t = 0; t <= 1; t += 0.01) samples.push([0, 1].map((axis) => (1 - t) ** 3 * p[axis] + 3 * (1 - t) ** 2 * t * q[axis] + 3 * (1 - t) * t ** 2 * r[axis] + t ** 3 * s[axis]))
@@ -187,6 +188,21 @@ test('a test three steps away is still easy to read beside the list of changes',
   const selection = verify(report)
   const scene = stepsScene(report, selection, rankedTests(report, selection))
   assert.ok(fitView(scene, 910, 470).k > 0.85)
+})
+
+test('lines from one box share a trunk that no other box uses, and pass behind no box', () => {
+  const symbols = [['one', 'two'], ['one', 'three'], ['four', 'five'], ['four', 'six'], ['seven']]
+  const report = makeReport({ evidence_paths: symbols.map((names) => ({
+    source: 'target', symbols: ['app/auth.py::verify', ...names.map((name) => `app/many.py::${name}`)] })) })
+  const selection = verify(report)
+  const scene = stepsScene(report, selection, rankedTests(report, selection))
+  const owners = new Map()
+  for (const edge of scene.edges.filter((item) => item.trunk !== undefined)) {
+    owners.set(edge.trunk, (owners.get(edge.trunk) || new Set()).add(`${edge.from} ${edge.kind}`))
+  }
+  assert.ok([...owners.values()].every((names) => names.size === 1))
+  assert.ok(owners.size < scene.edges.length)
+  assert.deepEqual(crossings(scene), [])
 })
 
 test('a long steps map opens at the top with its labels, and Fit still shows all of it', () => {

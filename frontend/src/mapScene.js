@@ -171,7 +171,28 @@ export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}
     add(chain, 'call', path.source, path.source === 'base')
   }
   const placed = columns(nodes, edges)
-  return { shape: 'flow', grows: true, zones: stepZones(placed), nodes: nameOnly(placed), edges: [...edges.values()], hidden: skipped.size }
+  return { shape: 'flow', grows: true, zones: stepZones(placed), nodes: nameOnly(placed), edges: trunks(placed, [...edges.values()]), hidden: skipped.size }
+}
+
+/** Lines from one box to the next column share one vertical trunk, so they do not fan out side by side.
+ * Each box, and each kind of link, gets its own trunk in the space between two columns. */
+function trunks(nodes, edges) {
+  const at = new Map(nodes.map((node) => [node.key, node]))
+  const gaps = new Map()
+  const name = (edge) => `${edge.from} ${edge.kind}`
+  const forward = (edge) => at.get(edge.to).x > at.get(edge.from).x
+  for (const edge of edges.filter(forward)) {
+    const { x } = at.get(edge.from)
+    if (!gaps.has(x)) gaps.set(x, new Set())
+    if (at.get(edge.to).y !== at.get(edge.from).y) gaps.get(x).add(name(edge))
+  }
+  return edges.map((edge) => {
+    const { x } = at.get(edge.from)
+    const names = [...(gaps.get(x) || [])]
+    if (!forward(edge) || !names.includes(name(edge))) return edge
+    const space = Math.min(9, (COLUMN - STEP - 24) / names.length)
+    return { ...edge, trunk: x + COLUMN / 2 + (names.indexOf(name(edge)) - (names.length - 1) / 2) * space }
+  })
 }
 
 /** One lane for each step away from the change, paler as the distance grows. */
@@ -374,7 +395,18 @@ function borderPoint(from, to) {
   return { x: from.x + dx * scale, y: from.y + dy * scale }
 }
 
-export function edgePath(scene, from, to) {
+const CORNER = 8
+
+function trunkPath(from, to, x) {
+  const start = `M ${from.x + from.width / 2} ${from.y}`
+  const end = to.x - to.width / 2
+  if (from.y === to.y) return `${start} L ${end} ${to.y}`
+  const turn = Math.sign(to.y - from.y) * CORNER
+  return `${start} L ${x - CORNER} ${from.y} Q ${x} ${from.y}, ${x} ${from.y + turn} L ${x} ${to.y - turn} Q ${x} ${to.y}, ${x + CORNER} ${to.y} L ${end} ${to.y}`
+}
+
+export function edgePath(scene, from, to, trunk) {
+  if (trunk !== undefined) return trunkPath(from, to, trunk)
   if (scene.shape === 'radial') {
     const start = borderPoint(from, to)
     const end = borderPoint(to, from)
@@ -465,7 +497,7 @@ function svgZone(zone) {
 function svgEdge(scene, edge, nodes) {
   const color = edge.former ? COLORS.former : edge.kind === 'call' ? COLORS.call : COLORS.import
   const dash = edge.former ? 'stroke-dasharray="2 3"' : edge.kind === 'import' ? 'stroke-dasharray="6 5"' : ''
-  return `<path d="${edgePath(scene, nodes.get(edge.from), nodes.get(edge.to))}" fill="none" stroke="${color}" stroke-width="${edge.kind === 'call' ? 2.5 : 1.5}" ${dash}/>`
+  return `<path d="${edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.trunk)}" fill="none" stroke="${color}" stroke-width="${edge.kind === 'call' ? 2.5 : 1.5}" ${dash}/>`
 }
 
 /** The whole scene as a standalone image, whatever part of it is on screen. */

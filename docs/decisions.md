@@ -297,3 +297,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Keep the columns centered on the change. This was tried first: the route was straight, but long maps still lost their labels.
 - Limitation. A map with many boxes continues below the frame and has to be dragged. Where many lines leave one box, they still bunch together. No new reader has tried it.
 - Evidence. New tests cover the order, the straight route, the readable size, and the visible labels. All map views of five pull requests were checked in a browser for overlapping boxes, sideways scrolling, and console errors.
+
+## 2026-12-23: Share one trunk between the lines from a box
+
+- Choice. In the steps view, all lines from one box run down a single trunk and branch off to their boxes. Each box, and each kind of link, has its own trunk in the space between two columns. The selected route is drawn on top.
+- Reason. A changed function with many callers drew a bundle of curves side by side, and it was hard to follow any one of them.
+- Alternative. Draw fewer lines, or fade them until the pointer is over a box. Both hide connections that the reader came to see.
+- Limitation. When many boxes in one column have lines, their trunks move closer together. The other two views still use straight or curved lines.
+- Evidence. A new test checks that no trunk is shared between boxes and that no line passes behind a box it does not connect to. All map views of five pull requests were checked in a browser for overlapping boxes and errors.
