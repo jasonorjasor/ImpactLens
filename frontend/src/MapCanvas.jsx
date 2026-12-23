@@ -10,18 +10,29 @@ const MANY_LINES = 40
 function nodeClass(node, { selected, dim }) {
   return [
     'map-box', `is-${node.kind}`, node.connection && `is-${node.connection}`, node.edited && 'is-edited', node.changed && 'is-changed',
-    node.rank === 1 && 'is-first', selected && 'is-selected', dim && 'is-dim',
+    node.rank === 1 && 'is-first', node.lines && 'is-name-only', selected && 'is-selected', dim && 'is-dim',
   ].filter(Boolean).join(' ')
 }
 
 function NodeContent({ node }) {
   if (node.kind === 'more') return node.name
+  if (node.lines) return <>
+    <span className="ring-rank">{node.rank}</span>
+    {node.lines.map((line) => <code key={line}>{line}</code>)}
+  </>
   return <>
     {node.kind === 'change' && <span className="map-box-label">{node.label}</span>}
     {node.rank && <span className="ring-rank">{node.rank}</span>}
     <code className={node.kind !== 'change' && node.name.length > 20 ? 'is-long' : undefined}>{shortName(node.name, node.kind === 'change' ? 30 : nameLength(node))}</code>
     <span className="map-box-detail">{node.route ? <strong>{node.route}</strong> : node.detail}</span>
   </>
+}
+
+function Zone({ zone }) {
+  const className = `zone tone-${zone.tone} is-${zone.key.split(':')[0]}`
+  return zone.shape === 'ellipse'
+    ? <ellipse rx={zone.rx} ry={zone.ry} className={className} />
+    : <rect x={zone.left} y={zone.top} width={zone.right - zone.left} height={zone.bottom - zone.top} rx="16" className={className} />
 }
 
 /** Draws a scene that can be dragged, zoomed, and explored one box at a time. */
@@ -159,12 +170,15 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
       <div className={`map-frame ${dragging ? 'is-dragging' : ''} ${tall ? 'is-tall' : ''} ${cardOnLeft ? 'has-card-left' : ''}`} ref={frame} tabIndex={0} role="group"
         aria-label="Map. Use the arrow keys to move, plus and minus to zoom, and 0 to fit."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={key}>
-        <div className="map-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
+        <div className="map-world" key={sceneKey} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
           <svg width="1" height="1" aria-hidden="true" className={scene.edges.length > MANY_LINES && !focus ? 'is-busy' : undefined}>
-            {scene.rings.map((ring) => <ellipse key={ring.rx} rx={ring.rx} ry={ring.ry} className={`ring ${ring.dashed ? 'ring-outer' : ''}`} />)}
+            {scene.zones.filter((zone) => zone.key === 'far').map((zone) => <Zone key={zone.key} zone={zone} />)}
+            {(scene.ripples || []).map((ring) => <ellipse key={ring.rx} rx={ring.rx} ry={ring.ry} className="ripple" />)}
+            {scene.zones.filter((zone) => zone.key !== 'far').map((zone) => <Zone key={zone.key} zone={zone} />)}
             {scene.edges.map((edge) => <path key={edge.key} d={edgePath(scene, nodes.get(edge.from), nodes.get(edge.to))}
               className={`ring-edge is-${edge.kind} ${edge.former ? 'is-former' : ''} ${path.has(edge.key) ? 'is-selected' : ''} ${focus && !focus.edges.has(edge.key) ? 'is-dim' : ''}`} />)}
           </svg>
+          {scene.zones.map((zone) => <span key={zone.key} className={`zone-label tone-${zone.tone}`} style={{ left: zone.labelX, top: zone.labelY }}>{zone.label}</span>)}
           {scene.nodes.map((node) => {
             const props = {
               className: nodeClass(node, { selected: node.key === selectedKey, dim: focus && !focus.nodes.has(node.key) }),

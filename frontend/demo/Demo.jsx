@@ -1,3 +1,4 @@
+import Brand from '../src/Brand.jsx'
 import { Report } from '../src/App.jsx'
 import examples from './examples.json'
 
@@ -12,13 +13,14 @@ export default function Demo({ example, report, error }) {
   return (
     <main className="page">
       <header className="site-header">
-        <strong>ImpactLens</strong>
+        <Brand />
         <span className="brand-subtitle">Python change analysis</span>
         <a className="demo-source" href={REPOSITORY}>Source code</a>
       </header>
+      <div className="demo-top">
       <div className="intro">
         <h1>See what a Python change affects</h1>
-        <p><span className="map-hint">The change is in the middle, with its tests around it. </span>Run test 1 first. <a href={`${REPOSITORY}#install-locally`}>Map your own</a></p>
+        <p>The closer a test sits to the change, the sooner to run it. <a href={`${REPOSITORY}#install-locally`}>Map your own</a></p>
       </div>
       <nav className="demo-examples" aria-label="Example pull requests">
         {examples.map((item) => (
@@ -27,6 +29,7 @@ export default function Demo({ example, report, error }) {
           </a>
         ))}
       </nav>
+      </div>
       {error && <p className="error" role="alert">{error}</p>}
       {!error && !report && <p role="status">Loading the example.</p>}
       {report && <div className="result"><Report key={example.id} report={report} initialView="tests" /></div>}

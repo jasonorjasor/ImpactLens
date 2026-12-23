@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { changeTargets, rankedTests, WHOLE_CHANGE } from '../src/testMap.js'
-import { besideCard, bringIntoView, connectedTo, edgePath, fitView, focusedStart, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
+import { besideCard, bringIntoView, connectedTo, edgePath, fitView, focusedStart, nameLines, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
 import { renderComponent } from './renderComponent.js'
 
 const call = (changed, chain, source = 'target') => ({ kind: 'call', changed, distance: chain.length - 1, source, chain })
@@ -101,6 +101,24 @@ test('the ring map places any number of test files without overlaps', () => {
   }
 })
 
+test('each test file sits in the zone that says how it is linked', () => {
+  const change = changeTargets(makeReport())[0].functions[0]
+  const inside = (zone, x, y) => (zone.shape === 'ellipse' ? (x / zone.rx) ** 2 + (y / zone.ry) ** 2 <= 1
+    : x >= zone.left && x <= zone.right && y >= zone.top && y <= zone.bottom)
+  for (const [inner, outer] of [[1, 0], [0, 3], [2, 7], [6, 8], [9, 30], [20, 0]]) {
+    for (const expanded of [false, true]) {
+      const scene = ringScene(change, testItems(inner, outer), { expanded })
+      const zone = (key) => scene.zones.find((item) => item.key === key)
+      for (const node of scene.nodes.filter((item) => item.kind === 'test')) {
+        const corners = [-1, 1].flatMap((dx) => [-1, 1].map((dy) => [node.x + (dx * node.width) / 2, node.y + (dy * node.height) / 2]))
+        const near = node.connection === 'call'
+        assert.ok(corners.every(([x, y]) => inside(zone(near ? 'near' : 'far'), x, y)), `${node.key} is outside its zone (${inner}/${outer})`)
+        if (!near && zone('near')) assert.ok(corners.every(([x, y]) => !inside(zone('near'), x, y)), `${node.key} touches the near zone (${inner}/${outer})`)
+      }
+    }
+  }
+})
+
 test('a line never passes behind a test file it does not connect to', () => {
   const selection = verify(makeReport())
   for (let inner = 0; inner <= 7; inner += 1) {
@@ -113,6 +131,13 @@ test('long names keep their end, which is what tells similar test files apart', 
   const short = shortName('test_authentication_strategy_database.py', 30)
   assert.ok(short.length <= 30)
   assert.match(short, /^test_auth.*….*_database\.py$/)
+})
+
+test('a file name wraps after an underscore instead of losing its middle', () => {
+  const lines = (name) => nameLines({ name, width: 210 })
+  assert.deepEqual(lines('test_manager.py'), ['test_manager.py'])
+  assert.deepEqual(lines('test_authentication_strategy_jwt.py'), ['test_authentication_', 'strategy_jwt.py'])
+  assert.ok(lines(`test_${'x'.repeat(80)}.py`).every((line) => line.length <= 22))
 })
 
 test('the steps map draws the code between a change and its tests, and other code that uses it', () => {
