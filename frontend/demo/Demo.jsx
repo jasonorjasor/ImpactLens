@@ -20,7 +20,7 @@ export default function Demo({ example, report, error }) {
       <div className="demo-top">
       <div className="intro">
         <h1>See what a Python change affects</h1>
-        <p>The closer a test sits to the change, the sooner to run it. <a href={`${REPOSITORY}#install-locally`}>Map your own</a></p>
+        <p>The closer a test sits to the change, the sooner to run it. <a href={`${REPOSITORY}#try-it-on-your-own-code`}>Map your own</a></p>
       </div>
       <nav className="demo-examples" aria-label="Example pull requests">
         {examples.map((item) => (
