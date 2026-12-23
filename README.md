@@ -6,9 +6,9 @@ ImpactLens reads the change and draws a map: the changed function in the middle,
 connected to it around it, and the line of code behind each connection. The closer a test
 sits, the sooner to run it.
 
-[![ImpactLens sorts 18 test files around a one-line change, then moves in on the test to run first and the line that calls the change](docs/demo/impactlens-loop.webp)](https://jasonorjasor.github.io/ImpactLens/impactlens-demo.mp4)
+[![ImpactLens sorts 18 test files around a one-line change, then moves in on the test to run first and the line that calls the change](docs/demo/impactlens-loop.webp)](https://www.youtube.com/watch?v=afL2LTuP2Ws)
 
-**[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)** with three real pull requests, nothing to install, or **[watch the 46-second video](https://jasonorjasor.github.io/ImpactLens/impactlens-demo.mp4)**.
+**[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)** with three real pull requests, nothing to install, or **[watch the 46-second video](https://www.youtube.com/watch?v=afL2LTuP2Ws)**.
 
 It helps most in a codebase you do not know well, or one where the full test suite is slow.
 In a small project, just run every test.
