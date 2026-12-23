@@ -281,3 +281,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative. Search parent classes by method name alone, without an order. With several parents that can choose the wrong one.
 - Limitation. A method with a project decorator, such as Flask's `@setupmethod`, is still not followed, so Flask gained nothing. A `super()` call uses the order of the class it is written in, which can differ for a mixin. None of the six recent pull requests gained tests.
 - Evidence. In the first frozen set, traced suggestions that ran the changed code grow from 4 to 12, and mutations with a failing test traced from 4 to 6 of 23. Ten new traced suggestions did not run it: six lead to an error raised only in a rare case, and four are cloud tests skipped because their packages were not installed. The top-five score stays at 20 of 23, and the second set is identical. All nine pinned cases are identical. Followed test calls in Requests go from 94% to 96%. Both sets were scored before, so this is not a new held-out result.
+
+## 2026-12-23: Read "How they connect" from the top
+
+- Choice. In the steps view, every column starts at the top: first the route to the test to run first, in a straight line, then calls, then imports. Boxes and columns are narrower, so a test three steps away fits beside the list of changes at about 85% of full size or more. A long map opens at a readable size from the top, in a taller frame, and Fit still shows all of it. A method shows its own name first and its class below, and a test that only loads the file shows just its full name.
+- Reason. The view shrank to fit. A three-step route was drawn at about 70%, and a map with many boxes opened in the middle with its column labels cut off.
+- Alternative. Keep the columns centered on the change. This was tried first: the route was straight, but long maps still lost their labels.
+- Limitation. A map with many boxes continues below the frame and has to be dragged. Where many lines leave one box, they still bunch together. No new reader has tried it.
+- Evidence. New tests cover the order, the straight route, the readable size, and the visible labels. All map views of five pull requests were checked in a browser for overlapping boxes, sideways scrolling, and console errors.

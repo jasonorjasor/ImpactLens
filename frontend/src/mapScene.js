@@ -17,17 +17,20 @@ const ZONE_PAD = 20
 const ZONE_HEAD = 38
 export const NEAR_LABEL = 'Run these first'
 export const FAR_LABEL = 'Only load the changed file'
-const COLUMN = 330
+// The steps view uses slimmer boxes, so that a test three steps away still fits without shrinking.
+const STEP = 204
+const COLUMN = 264
+const MAX_HEIGHT = 640
 const MIN_ZOOM = 0.2
 const MAX_ZOOM = 3
 const CHANGE_NAMES = { added: 'Added', deleted: 'Deleted', renamed: 'Moved' }
 export const STEP_LIMIT = 40
 export const OVERVIEW_LIMIT = 24
 
-function changeNode(selection) {
+function changeNode(selection, width = CHANGE.width) {
   const isFile = selection.kind === 'file'
   return {
-    key: 'change', kind: 'change', x: 0, y: 0, ...CHANGE,
+    key: 'change', kind: 'change', x: 0, y: 0, ...CHANGE, width,
     label: isFile ? 'Changed file' : [CHANGE_NAMES[selection.changeType] || 'Changed', selection.size].filter(Boolean).join(' · '),
     name: isFile ? selection.name : selectionLabel(selection),
     detail: isFile ? folderName(selection.path) : selection.path,
@@ -106,7 +109,7 @@ export function ringScene(selection, items, { expanded = false } = {}) {
 /** Every function or file between the selected change and its tests, left to right, then other code
  * that uses the change. Tests are added first, so the limit hides other code before it hides tests. */
 export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}) {
-  const nodes = new Map([['change', changeNode(selection)]])
+  const nodes = new Map([['change', changeNode(selection, STEP)]])
   const edges = new Map()
   const skipped = new Set()
   const itemFor = new Map(items.map((item) => [item.path, item]))
@@ -115,14 +118,16 @@ export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}
   function codeNode(source, id) {
     const [route, ...otherRoutes] = findRoutes(report, source, id)
     const { file, name } = symbolLabel(id)
+    const owner = name.split('.').slice(0, -1).join('.')
     return {
-      key: `code:${source}:${id}`, kind: 'code', ...CODE, symbol: id, source, title: id, name: `${name}()`, detail: fileName(file),
+      key: `code:${source}:${id}`, kind: 'code', ...CODE, width: STEP, symbol: id, source, title: id, name: `${name.split('.').at(-1)}()`,
+      detail: owner ? `${owner} in ${fileName(file)}` : fileName(file),
       route: route && `${route.method} ${route.path}${otherRoutes.length ? ` +${otherRoutes.length}` : ''}`,
       changed: report.changed_symbols.some((symbol) => symbol.id === id && (symbol.change_type === 'deleted') === (source === 'base')),
     }
   }
   function fileNode(source, path) {
-    return { key: `file:${source}:${path}`, kind: 'code', ...CODE, symbol: path, source, title: path, name: fileName(path), detail: folderName(path) }
+    return { key: `file:${source}:${path}`, kind: 'code', ...CODE, width: STEP, symbol: path, source, title: path, name: fileName(path), detail: folderName(path) }
   }
 
   function add(chain, kind, source, former) {
@@ -145,12 +150,12 @@ export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}
   }
 
   for (const item of items) {
-    if (item.connection === 'self') { add([testNode(item, 0, 0, WIDE)], 'self'); continue }
+    if (item.connection === 'self') { add([testNode(item, 0, 0, STEP)], 'self'); continue }
     const isCall = item.connection === 'call'
     const link = isCall ? item.call : item.imported
     const between = link.chain.slice(isCall && isFile ? 0 : 1, -1)
     const steps = between.map((id) => (isCall ? codeNode(link.source, id) : fileNode(link.source, id)))
-    add([...steps, { ...testNode(item, 0, 0, WIDE), symbol: link.chain.at(-1) }], item.connection, link.source, item.former)
+    add([...steps, { ...testNode(item, 0, 0, STEP), symbol: link.chain.at(-1) }], item.connection, link.source, item.former)
   }
   for (const path of report.evidence_paths || []) {
     const starts = isFile ? path.symbols[0].startsWith(`${selection.path}::`)
@@ -161,12 +166,12 @@ export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}
     const end = symbols.findIndex((id) => tests.includes(id))
     const chain = (end === -1 ? symbols : symbols.slice(0, end + 1)).map((id) => {
       const item = tests.includes(id) && itemFor.get(symbolLabel(id).file)
-      return item ? { ...testNode(item, 0, 0, WIDE), symbol: id } : codeNode(path.source, id)
+      return item ? { ...testNode(item, 0, 0, STEP), symbol: id } : codeNode(path.source, id)
     })
     add(chain, 'call', path.source, path.source === 'base')
   }
   const placed = columns(nodes, edges)
-  return { shape: 'flow', zones: stepZones(placed), nodes: placed, edges: [...edges.values()], hidden: skipped.size }
+  return { shape: 'flow', grows: true, zones: stepZones(placed), nodes: nameOnly(placed), edges: [...edges.values()], hidden: skipped.size }
 }
 
 /** One lane for each step away from the change, paler as the distance grows. */
@@ -188,7 +193,8 @@ export function focusedStart(report, selection, items, identifier) {
   return { limit, cardKey: node?.key || null, testPath: node?.kind === 'test' ? path : null }
 }
 
-/** One column for each step away from the change; a box sits near the boxes that lead to it. */
+/** One column for each step away from the change, read from the top: the route to the first test in a
+ * straight line, then calls, then imports. Inside each group, a box sits near the boxes that lead to it. */
 function columns(nodes, edges) {
   const next = new Map()
   const before = new Map()
@@ -205,6 +211,15 @@ function columns(nodes, edges) {
       if (!depth.has(to)) { depth.set(to, depth.get(key) + 1); queue.push(to) }
     }
   }
+  const route = new Set()
+  let step = [...nodes.values()].find((node) => node.rank === 1)?.key
+  while (step && !route.has(step)) {
+    route.add(step)
+    const near = depth.get(step) - 1
+    step = (before.get(step) || []).find((key) => depth.get(key) === near)
+  }
+  const called = new Set([...edges.values()].filter((edge) => edge.kind === 'call').map((edge) => edge.to))
+  const tier = ({ key }) => (route.has(key) ? 0 : called.has(key) ? 1 : 2)
   const layers = []
   for (const node of nodes.values()) {
     const column = depth.get(node.key) ?? 1
@@ -219,9 +234,9 @@ function columns(nodes, edges) {
       return from.length ? from.reduce((sum, key) => sum + y.get(key), 0) / from.length : Number.MAX_VALUE
     }
     const ordered = layer.map((node, index) => ({ node, index, pull: pull(node) }))
-      .sort((left, right) => left.pull - right.pull || left.index - right.index)
+      .sort((left, right) => tier(left.node) - tier(right.node) || left.pull - right.pull || left.index - right.index)
     for (const [index, { node }] of ordered.entries()) {
-      y.set(node.key, (index - (ordered.length - 1) / 2) * (TEST.height + GAP))
+      y.set(node.key, index * (TEST.height + GAP))
       positioned.push({ ...node, x: column * COLUMN, y: y.get(node.key) })
     }
   }
@@ -299,17 +314,26 @@ function drawnBounds(scene) {
   }
 }
 
+/** A taller frame for a view with many boxes in one column, instead of smaller boxes. */
+export function frameHeight(scene) {
+  if (!scene.grows) return undefined
+  const box = drawnBounds(scene)
+  return Math.min(MAX_HEIGHT, Math.max(470, box.bottom - box.top + 24))
+}
+
 /** Shows the whole map. With `smallest`, a very large map starts at that readable size instead. */
 export function fitView(scene, width, height, smallest = MIN_ZOOM) {
   const box = drawnBounds(scene)
   const wide = box.right - box.left + 32
   const tall = box.bottom - box.top + 24
-  const k = Math.max(smallest, Math.min(1, width / wide, height / tall))
+  // A tall steps view opens at a readable size from the top, and the rest is below.
+  const opens = scene.grows && smallest > MIN_ZOOM
+  const k = Math.max(smallest, Math.min(1, width / wide, Math.max(height / tall, opens ? 0.85 : 0)))
   const startsLeft = wide * k > width + 1 && scene.nodes.some((node) => node.key === 'change') && scene.shape === 'flow'
   const middle = tall * k > height + 1 ? 0 : (box.top + box.bottom) / 2
   return {
     x: startsLeft ? 16 - box.left * k : width / 2 - ((box.left + box.right) / 2) * k,
-    y: height / 2 - middle * k,
+    y: scene.grows && tall * k > height + 1 ? 12 - box.top * k : height / 2 - middle * k,
     k,
   }
 }
@@ -386,7 +410,7 @@ export function nameLines(node) {
 
 /** How many characters of the small label font fit in a box. */
 export function nameLength(node) {
-  return Math.floor((node.width - (node.kind === 'test' ? 46 : 24)) / 6.1)
+  return Math.floor(node.kind === 'change' ? node.width / 8 : (node.width - (node.kind === 'test' ? 46 : 24)) / 6.1)
 }
 
 const XML = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
@@ -409,7 +433,7 @@ function svgNode(node) {
   const box = (fill, stroke, extra = '') => `<rect x="${x}" y="${y}" width="${node.width}" height="${node.height}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.5" ${extra}/>`
   if (node.kind === 'change') {
     return box(COLORS.change, COLORS.change) + svgText(node.x, node.y - 17, node.label, 12, '#fff', CENTERED)
-      + svgText(node.x, node.y + 3, shortName(node.name, 30), 13, '#fff', `${CENTERED} ${MONO}`)
+      + svgText(node.x, node.y + 3, shortName(node.name, nameLength(node)), 13, '#fff', `${CENTERED} ${MONO}`)
       + svgText(node.x, node.y + 21, shortName(node.detail, 40), 11, '#fff', CENTERED)
   }
   if (node.kind === 'more') return box('#fff', COLORS.import) + svgText(node.x, node.y + 4, node.name, 12, COLORS.ink, CENTERED)
