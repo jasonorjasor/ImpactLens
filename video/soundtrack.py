@@ -91,7 +91,7 @@ def bell(note, start, level):
 
 IMPACT, END = CUE["impact"], CUE["length"]
 sections = [
-    (0, IMPACT, [38, 50, 57, 60], 0.13, 2.3),
+    (0, IMPACT, [41, 53, 60, 64], 0.13, 2.3),
     (IMPACT, CUE["first"], [34, 46, 53, 62, 65], 0.22, 1.7),
     (CUE["first"], CUE["steps"], [41, 53, 57, 60, 69], 0.21, 1.7),
     (CUE["steps"], CUE["steps"] + 4, [36, 48, 55, 64, 67], 0.2, 1.7),
@@ -112,7 +112,7 @@ while moment < CUE["end"] - 0.1:
     upper = [note + 12 for note in notes[1:]]
     pluck(upper[[0, 2, 1, 3, 2, 1, 3, 0][step % 8] % len(upper)], moment, 0.07 if step % 4 else 0.1, 0.5 * np.sin(step * 0.9))
     if moment >= CUE["first"] and step % 2 == 0:
-        kick(moment, 0.3 if step % 4 == 0 else 0.16)
+        kick(moment, 0.12 if step % 4 == 0 else 0.06)
     step += 1
     moment += BEAT / 2
 
@@ -121,24 +121,24 @@ for index in range(6):
 for index in range(17):
     click(CUE["edit"] + 0.6 + index * 0.05 + RANDOM.uniform(0, 0.018), 0.14)
 bell(74, CUE["edit"] + 1.6, 0.09)
-whoosh(CUE["scatter"], 1.5, 0.16, rising=False)
-whoosh(IMPACT - 2.2, 2.2, 0.32)
-boom(IMPACT, 0.75)
+whoosh(CUE["scatter"], 1.5, 0.06, rising=False)
+whoosh(IMPACT - 1.4, 1.4, 0.07)
+boom(IMPACT, 0.2)
 bell(77, CUE["first"] + 0.75, 0.16)
 bell(81, CUE["first"] + 0.9, 0.1)
-whoosh(CUE["steps"] - 0.1, 1.5, 0.15, rising=False)
+whoosh(CUE["steps"] - 0.1, 1.5, 0.06, rising=False)
 bell(72, CUE["steps"] + 3.3, 0.11)
 bell(77, CUE["steps"] + 5.8, 0.13)
-whoosh(CUE["app"] - 0.2, 1.2, 0.15, rising=False)
+whoosh(CUE["app"] - 0.2, 1.2, 0.06, rising=False)
 for index in range(22):
     click(CUE["app"] + 1.15 + index * 0.05 + RANDOM.uniform(0, 0.018), 0.09)
 click(CUE["app"] + 2.75, 0.28)
-whoosh(CUE["result"] - 0.3, 1.1, 0.16, rising=False)
+whoosh(CUE["result"] - 0.3, 1.1, 0.06, rising=False)
 bell(79, CUE["result"] + 0.4, 0.11)
 for index in range(23):
     pluck(65 + [0, 2, 4, 7, 9][index % 5] + 12 * (index // 10), CUE["proof"] + 1.3 + index * 0.05, 0.045, 0.6 * (index % 5 - 2) / 2)
-whoosh(CUE["end"] - 1.3, 1.3, 0.22)
-boom(CUE["end"], 0.6)
+whoosh(CUE["end"] - 1.0, 1.0, 0.05)
+boom(CUE["end"], 0.14)
 bell(77, CUE["end"] + 0.15, 0.17)
 bell(84, CUE["end"] + 0.7, 0.1)
 
@@ -148,6 +148,6 @@ room /= np.sqrt((room ** 2).sum(axis=0))
 mixed = dry + np.stack([fftconvolve(wet[:, side], room[:, side])[: len(dry)] for side in (0, 1)], axis=1)
 mixed = sosfilt(butter(2, 28, "high", fs=RATE, output="sos"), mixed, axis=0)
 mixed *= np.clip((END - np.arange(len(mixed)) / RATE) / 2.2, 0, 1)[:, None]
-mixed = np.tanh(mixed / np.abs(mixed).max() * 1.5) / np.tanh(1.5) * 0.76
+mixed = np.tanh(mixed / np.abs(mixed).max() * 1.1) / np.tanh(1.1) * 0.6
 wavfile.write(sys.argv[1], RATE, (mixed * 32767).astype(np.int16))
 print(f"Saved {sys.argv[1]}")
