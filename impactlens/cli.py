@@ -1,6 +1,7 @@
 import argparse
 import json
 
+from .domain import split_symbol_id
 from .git_analyzer import analyze_change, analyze_working_tree
 from .git_reader import AnalysisGitError, AnalysisTimeoutError
 from .pytest_facts import is_test_path
@@ -23,7 +24,7 @@ def format_impact_sections(report, historical=False, changed_ids=()):
         symbol for symbol in report["affected_symbols"]
         if symbol not in changed_ids
         and symbol not in related_tests
-        and not is_test_path(symbol.split("::", 1)[0])
+        and not is_test_path(split_symbol_id(symbol)[0])
     ]
     code_title = "Historical callers" if historical else "Affected code symbols"
     lines = ["", f"{code_title} ({len(affected)})"]

@@ -7,6 +7,7 @@ import ast
 from collections import Counter
 from pathlib import Path
 
+from .domain import symbol_id
 from .fastapi_analysis import apply_fastapi, declarations
 from .function_details import source_lines
 from .parsing import decode_python_source, extract_calls, extract_described_symbols, extract_imports
@@ -60,7 +61,7 @@ def analyze_sources(source_by_path, *, import_root=None):
 
         for symbol in symbols:
             symbol["path"] = relative_path
-            symbol["id"] = f"{relative_path}::{symbol['qualname']}"
+            symbol["id"] = symbol_id(relative_path, symbol["qualname"])
         lines = source_lines(source)
         for call in calls:
             call["path"] = relative_path
@@ -68,7 +69,7 @@ def analyze_sources(source_by_path, *, import_root=None):
             call["code"] = line[:240]
             call["code_truncated"] = len(line) > 240
             call["caller_id"] = (
-                f"{relative_path}::{call['caller']}"
+                symbol_id(relative_path, call["caller"])
                 if call["caller"] is not None
                 else None
             )
@@ -80,7 +81,7 @@ def analyze_sources(source_by_path, *, import_root=None):
         fixtures = set(fixture_facts)
         tests = [
             {
-                "id": f"{relative_path}::{symbol['qualname']}",
+                "id": symbol["id"],
                 "path": relative_path,
                 "qualname": symbol["qualname"],
             }

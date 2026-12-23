@@ -282,6 +282,14 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Limitation. A method with a project decorator, such as Flask's `@setupmethod`, is still not followed, so Flask gained nothing. A `super()` call uses the order of the class it is written in, which can differ for a mixin. None of the six recent pull requests gained tests.
 - Evidence. In the first frozen set, traced suggestions that ran the changed code grow from 4 to 12, and mutations with a failing test traced from 4 to 6 of 23. Ten new traced suggestions did not run it: six lead to an error raised only in a rare case, and four are cloud tests skipped because their packages were not installed. The top-five score stays at 20 of 23, and the second set is identical. All nine pinned cases are identical. Followed test calls in Requests go from 94% to 96%. Both sets were scored before, so this is not a new held-out result.
 
+## 2026-12-23: Give the code and the map the same words
+
+- Choice. `impactlens/domain.py` defines the main ideas once. A symbol is a function or class, and only this module builds or splits its ID. A version is the code before or after the change, with its files, tests, callers, and imports. A link connects changed code to a test file, and it holds the order edited, call, import. The map draws the same ideas: changed symbols are the blue box, links are the lines, and the order decides the zones and "Run first".
+- Reason. IDs were built or split by hand in six modules, and the functions that suggest tests took six loose arguments. New map features need these ideas, so each should have one name and one place.
+- Alternative. Turn every dictionary, such as files and calls, into a class, with separate layers for each part. That is a large rewrite of a small project and would not change what a reader sees.
+- Limitation. Files, calls, and routes are still dictionaries, and the report keeps its field names, so the web page did not change.
+- Evidence. Full output is byte-for-byte identical before and after on six repositories and on nine pinned pull requests, each with and without import root detection. A test fails if another module writes symbol IDs by hand.
+
 ## 2026-12-23: Read "How they connect" from the top
 
 - Choice. In the steps view, every column starts at the top: first the route to the test to run first, in a straight line, then calls, then imports. Boxes and columns are narrower, so a test three steps away fits beside the list of changes at about 85% of full size or more. A long map opens at a readable size from the top, in a taller frame, and Fit still shows all of it. A method shows its own name first and its class below, and a test that only loads the file shows just its full name.
