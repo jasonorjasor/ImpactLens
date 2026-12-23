@@ -182,7 +182,7 @@ input[aria-invalid="true"] { border-color: #a51b1b; }
 .map-buttons, .map-modes { display: flex; align-items: center; }
 .map-buttons { gap: 6px; }
 .map-bar button { margin: 0; padding: 4px 11px; border: 1px solid #b9c2d4; background: #fff; color: #14213d; font-size: 13px; font-weight: 500; }
-.map-bar button:hover:not(:disabled) { background: #eef2fb; }
+.map-bar button:hover:not(:disabled, [aria-pressed="true"]) { background: #eef2fb; }
 .map-modes button { border-radius: 4px 0 0 4px; }
 .map-modes button + button { margin-left: -1px; border-radius: 0 4px 4px 0; }
 .map-modes button[aria-pressed="true"] { border-color: #14213d; background: #14213d; color: #fff; }
