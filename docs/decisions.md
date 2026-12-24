@@ -330,10 +330,10 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Limitation: the idea came from the second set, so its gain there (first pick 16 to 24, top five 23 to 24, every failing file 20 to 21 of 25) is not a fair test. The first set did not change: 17, 20, and 14 of 23. A new frozen set has to confirm it. A project whose tests are not named after its files, such as SQLModel, gains nothing.
 - Evidence: a test for tied imports and one for tied calls failed first, then passed; a guard test keeps a matching name below a closer link. In the nine real pull requests, only the order of one list changed: for fastapi-users #1552, which edits `fastapi_users.py`, `test_fastapi_users.py` moved from 10th to 2nd. The three demo reports keep their order.
 
-## 2026-12-24 — Download missing files in one request
+## 2026-12-24: Download missing files in one request
 
-- Choice. Before reading a commit, `analyze_commit` lists the Python files that the clone does not have yet and fetches them together (`git_reader.fetch_missing_files`).
-- Reason. The web app clones without file contents to save time, so Git downloaded each missing file separately while the report was being built. The further a pull request is from the default branch, the more files are missing.
-- Alternative. Clone with every file's history. Not chosen: it downloads far more than one comparison needs and reaches the 100 MB limit sooner. If the single request fails, Git still downloads the files one by one, as before.
-- Limitation. The times below come from one Windows computer and one small repository; a Linux server starts Git faster and may gain less. Every comparison, including local ones, now runs one more short Git command.
-- Evidence. `tests/test_partial_clone.py` counts downloads for five missing files: five before, one after. On two older commit pairs of this repository, cloned from GitHub, downloads fell from 35 and 17 to 2, and the total wait from 26.4 to 4.3–4.8 seconds and from 11.7–15.7 to 5.2–5.9 seconds, with identical reports. All nine pinned pull requests are unchanged.
+- Choice: Before reading a commit, `analyze_commit` lists the Python files that the clone does not have yet and fetches them together (`git_reader.fetch_missing_files`).
+- Reason: The web app clones without file contents to save time, so Git downloaded each missing file separately while the report was being built. The further a pull request is from the default branch, the more files are missing.
+- Alternative: Clone with every file's history. Not chosen: it downloads far more than one comparison needs and reaches the 100 MB limit sooner. If the single request fails, Git still downloads the files one by one, as before.
+- Limitation: The times below come from one Windows computer and one small repository; a Linux server starts Git faster and may gain less. Every comparison, including local ones, now runs one more short Git command.
+- Evidence: `tests/test_partial_clone.py` counts downloads for five missing files: five before, one after. On two older commit pairs of this repository, cloned from GitHub, downloads fell from 35 and 17 to 2, and the total wait from 26.4 to 4.3–4.8 seconds and from 11.7–15.7 to 5.2–5.9 seconds, with identical reports. All nine pinned pull requests are unchanged.
