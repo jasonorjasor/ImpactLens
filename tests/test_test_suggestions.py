@@ -83,6 +83,33 @@ def test_an_edited_test_file_is_suggested_first(comparison):
     assert suggestions[0]["reason"] == "edited"
 
 
+def order_after_changing_trustedhost(comparison, tests):
+    repository, commit = comparison
+    source = "def check():\n    return 1\n"
+    base = commit({"pkg/__init__.py": "", "pkg/trustedhost.py": source,
+                   "pkg/api.py": "from pkg.trustedhost import check\n\ndef call():\n    return check()\n", **tests})
+    head = commit({"pkg/trustedhost.py": source.replace("1", "2")})
+    return [item["path"] for item in git_analyzer.analyze_change(repository, base, head)["test_suggestions"]]
+
+
+@pytest.mark.parametrize("body", ["assert check", "assert check()"], ids=["import", "call"])
+def test_a_matching_file_name_breaks_a_tie(comparison, body):
+    test = f"from pkg.trustedhost import check\n\ndef test_it():\n    {body}\n"
+
+    assert order_after_changing_trustedhost(comparison, {
+        "tests/test_app.py": test, "tests/test_trusted_host.py": test, "tests/test_zone.py": test,
+    }) == ["tests/test_trusted_host.py", "tests/test_app.py", "tests/test_zone.py"]
+
+
+def test_a_matching_file_name_does_not_outrank_a_closer_link(comparison):
+    assert order_after_changing_trustedhost(comparison, {
+        "tests/test_app.py": "from pkg.trustedhost import check\n\ndef test_it():\n    assert check()\n",
+        "tests/test_near.py": "import pkg.trustedhost\n\ndef test_it():\n    assert pkg\n",
+        "tests/test_trusted_host.py": "import pkg.api\n\ndef test_it():\n    assert pkg\n",
+        "other/test_trustedhost.py": "def test_it():\n    assert True\n",
+    }) == ["tests/test_app.py", "tests/test_near.py", "tests/test_trusted_host.py"]
+
+
 def test_autouse_and_renamed_fixtures_link_tests_to_their_conftest():
     sources = {
         "app.py": "def setting():\n    return 1\n",

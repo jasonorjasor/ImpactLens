@@ -26,7 +26,8 @@ dispatch can still leave connections unresolved.
 Suggested test files are ranked in three groups: edited test files, tests that
 reach the change through resolved calls (fewest call steps first), and test files
 that only load the changed file through imports or a requested `conftest.py`
-fixture (fewest imports first). The import group is a safety net: when a call
+fixture (fewest imports first). When two files tie, one named after a changed file
+comes first, then A to Z. The import group is a safety net: when a call
 cannot be resolved, for example a method on a pytest fixture, the test file still appears.
 ImpactLens does not infer endpoint coverage from HTTP test requests.
 The web app and the GitHub Action choose a clear import root automatically. In the CLI,

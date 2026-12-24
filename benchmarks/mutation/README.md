@@ -87,6 +87,25 @@ changed code. This set exposed the gaps that milestone 2 addresses, so these
 numbers are weaker evidence than [the second set](set2/README.md), which was
 frozen before the new code ran on it.
 
+## Compared with file names — December 23, 2026
+
+The simple rule reads no code. It ranks every test file: first the one named after the
+changed file, then names that contain each other, then the rest from A to Z.
+"ImpactLens" is the current version, with and without the matching-name tie-break.
+Each cell counts the 23 mutations that broke a test.
+
+| Method | First pick fails | A failing file in the top 5 | Every failing file in the top 5 |
+| --- | ---: | ---: | ---: |
+| File names only | 15 | 20 | 13 |
+| ImpactLens, ties from A to Z | 17 | 20 | 14 |
+| ImpactLens, matching names break ties | 17 | 20 | 14 |
+
+- The tie-break changed no result here, for better or worse, so this set cannot confirm it.
+- To reach every failing file, ImpactLens needed fewer picks than file names on 8 mutations,
+  the same on 8, and more on 7. In all 7, the last failing file was tied with others at the
+  same import distance: 5 to 12 files in pydantic-settings, and 47 to 126 in SQLModel.
+- Four mutations broke more than five test files, so no method can put all of them in the top 5.
+
 ## Limitations
 
 - Thirty mutations in three projects; results describe these projects, not

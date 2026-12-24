@@ -1,8 +1,9 @@
 # Second held-out mutation set
 
 Same method as [the first set](../README.md), with new projects and a new seed,
-frozen before the milestone 2 suggestions were run on any of it. This set has
-only been used to score; nothing was designed or tuned on it.
+frozen before the milestone 2 suggestions were run on any of it. Until December 23,
+2026 it was only used to score. The matching-name tie-break came from looking at this
+set, so it cannot confirm that change, and it is no longer held out for ranking.
 
 - Manifest SHA-256: `55ff4c6bf1ab31ec90c362e29e63d35ac568f968b425cbff9eb8a266b44e40cc`,
   committed in `e128da4` before ground truth (`557abff`) and before scoring.
@@ -53,6 +54,27 @@ Read with care:
   list covers most of the suite, so it ranks well but narrows little.
 - Both top-five misses are Starlette WebSocket and exception-middleware code that
   Starlette's ASGI machinery calls at runtime; no source call connects them to a test.
+
+## Compared with file names — December 23, 2026
+
+The simple rule reads no code. It ranks every test file: first the one named after the
+changed file, then names that contain each other, then the rest from A to Z.
+Each cell counts the 25 mutations that broke a test.
+
+| Method | First pick fails | A failing file in the top 5 | Every failing file in the top 5 |
+| --- | ---: | ---: | ---: |
+| File names only | 21 | 23 | 18 |
+| ImpactLens, ties from A to Z | 16 | 23 | 20 |
+| ImpactLens, matching names break ties | 24 | 24 | 21 |
+
+- **The last row is not held out.** The idea came from this set. On
+  [the first set](../README.md) the tie-break changed nothing. It needs a new set.
+- File names alone match ImpactLens in the top five and beat it on the first pick, because
+  many Starlette test files load the changed file at the same distance and tied from A to Z.
+- To reach every failing file, ImpactLens without names needed fewer picks than file names on
+  9 mutations, the same on 11, and more on 5. With names, 10, 14, and 1.
+- ImpactLens helps most when the names differ. A fault in `trustedhost.py` broke two test
+  files: ImpactLens had both in its first 2 picks, and file names needed 13.
 
 ## Rerun
 
