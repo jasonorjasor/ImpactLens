@@ -48,10 +48,15 @@ def next_faults(order, broke, running, wanted):
     return [fault for fault in order if fault not in broke and fault not in running][:max(places, 0)]
 
 
+def pytest_command(project, *tests):
+    plugin = ["-p", "no_shrink"] if "--hypothesis-seed=0" in project["pytest_args"] else []
+    return [*PYTEST, *plugin, *tests, *project["pytest_args"]]
+
+
 class Container:
     def __init__(self, set_name, project):
         self.name = f"impactlens-{set_name}-{project['id']}-{uuid.uuid4().hex[:8]}"
-        environment = {"PYTHONHASHSEED": "0", **project.get("environment", {})}
+        environment = {"PYTHONHASHSEED": "0", "PYTHONPATH": "/tmp", **project.get("environment", {})}
         self.start = ["docker", "run", "-d", "--rm", "--init", "--network", "none", "--name", self.name,
                       "--cpus", "6" if "-n" in project["pytest_args"] else "2",
                       *(part for item in environment.items() for part in ("-e", "=".join(item))),
@@ -59,6 +64,7 @@ class Container:
 
     def __enter__(self):
         subprocess.run(self.start, capture_output=True, check=True)
+        self.write("/tmp/no_shrink.py", (Path(__file__).parent / "no_shrink.py").read_bytes())
         return self
 
     def __exit__(self, *_):
@@ -80,9 +86,9 @@ class Container:
 def check(set_name, project):
     """Run the unmodified project, which must pass, and measure it."""
     with Container(set_name, project) as container:
-        _, collected = container.run(*PYTEST, "--collect-only", "-qqq", *project["tests"], *project["pytest_args"])
+        _, collected = container.run(*pytest_command(project, *project["tests"]), "--collect-only", "-qqq")
         started = time.monotonic()
-        code, output = container.run(*PYTEST, *REPORT, *project["tests"], *project["pytest_args"], timeout=400)
+        code, output = container.run(*pytest_command(project, *project["tests"]), *REPORT, timeout=400)
         seconds = round(time.monotonic() - started)
         _, peak = container.run("cat", "/sys/fs/cgroup/memory.peak")
     if code != 0:
@@ -95,13 +101,11 @@ def record(set_name, project, fault, source, seconds):
     """Run every test, then only the files that failed. A file counts when it fails both times."""
     with Container(set_name, project) as container:
         container.write(fault["path"], source)
-        code, output = container.run(*PYTEST, *REPORT, *project["tests"], *project["pytest_args"],
-                                     timeout=max(120, 4 * seconds))
+        code, output = container.run(*pytest_command(project, *project["tests"]), *REPORT, timeout=max(120, 4 * seconds))
         first, again = failing_files(output), []
         broken = crashed(code, output)
         if first and not broken:
-            repeat, output = container.run(*PYTEST, *REPORT, *first, *project["pytest_args"],
-                                           timeout=max(120, 4 * seconds))
+            repeat, output = container.run(*pytest_command(project, *first), *REPORT, timeout=max(120, 4 * seconds))
             again, broken = failing_files(output), crashed(repeat, output)
     return {"id": fault["id"], "failing_files": [path for path in first if path in again] if not broken else [],
             "failed_once": sorted(set(first) ^ set(again)) if not broken else [],

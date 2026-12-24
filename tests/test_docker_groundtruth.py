@@ -1,4 +1,10 @@
-from benchmarks.mutation.docker_groundtruth import crashed, failing_files, faulty_source, next_faults
+from benchmarks.mutation.docker_groundtruth import (
+    crashed,
+    failing_files,
+    faulty_source,
+    next_faults,
+    pytest_command,
+)
 
 OUTPUT = '''FAILED is only a word here
 ERROR tests/test_log.py printed by a test
@@ -35,3 +41,11 @@ def test_faults_run_in_order_and_stop_when_enough_break_a_test():
     assert next_faults(order, {"p-01": False}, {"p-02"}, wanted=2) == ["p-03"]
     assert next_faults(order, {"p-01": True}, {"p-02"}, wanted=2) == []
     assert next_faults(order, {"p-01": True, "p-02": False, "p-03": True}, set(), wanted=2) == []
+
+
+def test_hypothesis_projects_skip_the_search_for_a_simple_example():
+    seeded = pytest_command({"pytest_args": ["-n", "6", "--hypothesis-seed=0"]}, "tests")
+    plain = pytest_command({"pytest_args": []}, "tests/test_a.py")
+
+    assert seeded[-6:] == ["-p", "no_shrink", "tests", "-n", "6", "--hypothesis-seed=0"]
+    assert "no_shrink" not in plain and plain[-1] == "tests/test_a.py"

@@ -1,8 +1,8 @@
 # Third mutation set
 
 Ten projects not used in the first two sets, with small faults that look like
-ordinary slips. The fault list is frozen. No tests have been run on it and
-nothing has been scored yet.
+ordinary slips. The fault list and the record of which tests each fault breaks
+are frozen. ImpactLens has not been run on any of it, and nothing is scored yet.
 
 ## The faults
 
@@ -37,6 +37,40 @@ some of their faults contain the words "ImpactLens mutation".
 - Main measure: every failing test file is among the first five suggestions. A
   fault that breaks more than five files is a miss for every method.
 - Do not change the list, or tune ranking on it, after seeing a result.
+
+## What the faults broke
+
+`groundtruth.json` lists the failing test files for each fault, recorded on
+December 23, 2026. Faults ran in list order until 10 in a project broke a test.
+
+| Project | Faults run | Broke a test (scored) | Broke more than five files |
+| --- | ---: | ---: | ---: |
+| cyclopts | 12 | 10 | 3 |
+| polyfactory | 12 | 10 | 2 |
+| dishka | 17 | 10 | 3 |
+| cattrs | 12 | 10 | 5 |
+| sqlite-utils | 13 | 10 | 0 |
+| cleo | 17 | 10 | 0 |
+| markdown-it-py | 11 | 10 | 2 |
+| hypercorn | 20 | 6 | 1 |
+| structlog | 11 | 10 | 0 |
+| glom | 10 | 10 | 2 |
+| **Total** | **135** | **96** | **18** |
+
+- 96 faults will be scored. hypercorn ran out of faults at 6; many of its faults
+  are in code its tests never run.
+- 51 of the 96 break one test file, 27 break two to five, and 18 break more. Those
+  18 are a miss for every method, so the best possible main score is 78 of 96.
+- No file failed only once, and no fault ended as a broken suite.
+- The first pass called three cattrs faults broken suites. Two of them were real
+  failures, of 16 and 10 files: Hypothesis spent minutes looking for the simplest
+  example of each failure and passed the time limit. `no_shrink.py` turns that
+  search off. The third was not looked into, because cattrs now reaches its 10
+  before it.
+- The four projects that use Hypothesis were then recorded again. 55 of 57 faults
+  gave the same files as before; the other two were the ones above.
+- A separate script repeated 22 faults from the other six projects and found the
+  same failing files each time.
 
 ## The projects
 

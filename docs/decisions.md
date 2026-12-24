@@ -337,3 +337,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative: 100 faults with no spares. Not chosen, because small slips often break no test, and those cannot be scored. Real bugs from project histories would be more realistic, but few come with a recorded list of the tests they broke.
 - Limitation: the projects were picked by hand, not at random. A random slip is still not a real pull request, which usually changes several places at once. Only tests that run without a network or a web framework's own setup are included.
 - Evidence: the new tests failed first, then passed. On the six older projects, 2,413 possible slips all parsed and changed the code. All 200 frozen faults apply to the pinned commits, one per function, with no test files and no words that give them away. No test has been run on any of them yet.
+
+## 2026-12-23: Record what the new faults break, and count a test only if it fails twice
+
+- Choice: `docker_groundtruth.py` puts each fault in a new container with no network, runs the project's tests, then runs the failing files again. A file counts only if it fails both times. A crash or timeout is repeated alone. Hypothesis no longer looks for the simplest failing example.
+- Reason: running many suites at once had already made two unmodified projects fail. An answer key with chance failures would punish every method for tests the fault did not break.
+- Alternative: a longer time limit instead of turning that search off. Not chosen, because one fault was still running after five minutes, and the search does not change whether a test fails.
+- Limitation: 96 faults will be scored, not 100, because only 6 of hypercorn's 20 broke a test. 18 of the 96 break more than five files, so no method can get those right on the main measure. polyfactory makes random data without a fixed seed, so a fault that breaks a test only sometimes may be missed.
+- Evidence: the unmodified projects passed twice under the same load. The first pass recorded three cattrs faults as broken suites; two of them were slow, real failures of 16 and 10 files. After the fix, 55 of 57 repeated faults gave the same files, and the other two were those. A separate script matched on 22 of 22 faults from the other projects. ImpactLens has not been run on this set.
