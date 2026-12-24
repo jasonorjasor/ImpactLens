@@ -1,4 +1,5 @@
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -49,6 +50,14 @@ def test_rejects_unsupported_github_urls(url):
 def test_local_repository_paths_are_not_cloned(tmp_path):
     with open_repository(tmp_path) as repository:
         assert repository == tmp_path.resolve()
+
+
+@pytest.mark.parametrize("location", [r"C:\project", "C:/project", "projects/shop", "projects/[old] shop"])
+def test_local_folder_names_are_not_read_as_links(monkeypatch, location):
+    monkeypatch.setattr(repository_loader, "_run_command", lambda arguments: pytest.fail(f"ran {arguments}"))
+
+    with open_repository(location, "base", "target") as repository:
+        assert repository == Path(location).resolve()
 
 
 def test_working_tree_mode_requires_a_local_repository():

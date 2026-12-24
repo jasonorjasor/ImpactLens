@@ -116,6 +116,14 @@ def test_main_can_analyze_the_working_tree(monkeypatch, capsys, tmp_path):
     assert "Comparison: old -> new" in capsys.readouterr().out
 
 
+def test_malformed_link_is_a_command_line_error(capsys):
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["https://[bad", "a", "b"])
+
+    assert stopped.value.code == 2
+    assert "error: Only public HTTPS GitHub URLs are supported" in capsys.readouterr().err
+
+
 def test_format_report_labels_historical_results():
     report = sample_report()
     report["changed_symbols"] = [{

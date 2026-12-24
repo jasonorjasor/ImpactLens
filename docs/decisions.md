@@ -345,3 +345,27 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative: a longer time limit instead of turning that search off. Not chosen, because one fault was still running after five minutes, and the search does not change whether a test fails.
 - Limitation: 96 faults will be scored, not 100, because only 6 of hypercorn's 20 broke a test. 18 of the 96 break more than five files, so no method can get those right on the main measure. polyfactory makes random data without a fixed seed, so a fault that breaks a test only sometimes may be missed.
 - Evidence: the unmodified projects passed twice under the same load. The first pass recorded three cattrs faults as broken suites; two of them were slow, real failures of 16 and 10 files. After the fix, 55 of 57 repeated faults gave the same files, and the other two were those. A separate script matched on 22 of 22 faults from the other projects. ImpactLens has not been run on this set.
+
+## 2026-12-24: Look for skipped folders only inside the project, and report a malformed link
+
+- Choice: a working-tree comparison skips folders such as `venv` and `.venv` only when they are inside the project. A location that cannot be read as a link, such as `https://[bad`, now ends with a normal command-line error.
+- Reason: the skip rule read the whole path on the computer. A project stored in `.../venv/shop` therefore had every current file skipped, without an error, so the report listed the change but suggested no tests. The malformed link printed a Python traceback.
+- Alternative: warn when no Python file is found. Not chosen, because the files were there and should be analyzed. For the link, catching every `ValueError` in the command line was not chosen, because it could hide a real bug.
+- Limitation: a project that keeps its own source in a folder named `venv` still has that folder skipped, with no message. A malformed link gets the same message as any unsupported link, "Only public HTTPS GitHub URLs are supported".
+- Evidence: a test for each bug failed first, then passed. Guard tests keep a `venv` or `.venv` folder inside the project skipped, and keep local folders, including `C:\project`, from being read as links. All nine pinned cases are identical, but they compare commits and never use the skip rule, so the working-tree output of ImpactLens, FastAPI, and pytest (189 files) was also compared, and it is identical.
+
+## 2026-12-24: Download missing files in one request
+
+- Choice: Before reading a commit, `analyze_commit` lists the Python files that the clone does not have yet and fetches them together (`git_reader.fetch_missing_files`).
+- Reason: The web app clones without file contents to save time, so Git downloaded each missing file separately while the report was being built. The further a pull request is from the default branch, the more files are missing.
+- Alternative: Clone with every file's history. Not chosen: it downloads far more than one comparison needs and reaches the 100 MB limit sooner. If the single request fails, Git still downloads the files one by one, as before.
+- Limitation: The times below come from one Windows computer and one small repository; a Linux server starts Git faster and may gain less. Every comparison, including local ones, now runs one more short Git command.
+- Evidence: `tests/test_partial_clone.py` counts downloads for five missing files: five before, one after. On two older commit pairs of this repository, cloned from GitHub, downloads fell from 35 and 17 to 2, and the total wait from 26.4 to 4.3–4.8 seconds and from 11.7–15.7 to 5.2–5.9 seconds, with identical reports. All nine pinned pull requests are unchanged.
+
+## 2026-12-24: Check the running app, not only the tests
+
+- Choice: a `verify` skill for Claude Code in `.claude/skills/verify`. One Node script runs the lint rules, the Python and frontend tests, and a frontend build. It then starts the server and compares three `/analyze` answers with known results.
+- Reason: no local check started the built app and read a report from it. Running pytest directly on the owner's computer also gave 219 errors, all from one locked temp folder, which hid the real results.
+- Alternative: a Python script. Not chosen, because the lint rules reserve starting processes for `run_git_command`, and an exception for a helper was not worth it.
+- Limitation: the app check needs GitHub, and three comparisons do not measure accuracy. It never scores a benchmark set. Nothing in it looks at the page, so the skill asks for a manual look after frontend changes.
+- Evidence: all four parts pass on master, with 352 Python and 98 frontend tests. In a copy with planted faults, lint, Python, and frontend each failed. The app check failed on a dropped caller path and with GitHub blocked. It missed a fault in a return value the app does not use, which the Python tests caught.

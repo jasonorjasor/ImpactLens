@@ -6,7 +6,7 @@ from pathlib import Path
 from .analyzer import analyze_repository, analyze_sources
 from .changes import changed_python_line_ranges, changed_symbols, python_file_changes
 from .domain import Version
-from .git_reader import resolve_commit, run_git
+from .git_reader import fetch_missing_files, resolve_commit, run_git
 from .graph import find_impact_paths, reachable_callers
 from .request_budget import AnalysisLimitExceeded, TraversalBudget, check_deadline
 from .resolution import ImportRootError, import_root_hint, normalize_import_root
@@ -38,13 +38,9 @@ def analyze_commit(repository, commit=None, *, import_root=None):
         report["errors"] = name_errors
         return report
 
-    output = run_git(
-        repository,
-        "cat-file",
-        "--batch",
-        binary=True,
-        input_data=b"\n".join(object_id for _, object_id in entries) + b"\n",
-    )
+    object_ids = [object_id for _, object_id in entries]
+    fetch_missing_files(repository, commit, object_ids)
+    output = run_git(repository, "cat-file", "--batch", binary=True, input_data=b"\n".join(object_ids) + b"\n")
     sources = {}
     offset = 0
     for path, object_id in entries:

@@ -23,7 +23,7 @@ def find_python_files(root):
     root = Path(root).resolve()
 
     for path in sorted(root.rglob("*.py")):
-        if not any(part in EXCLUDED_DIRS for part in path.parts):
+        if not any(part in EXCLUDED_DIRS for part in path.relative_to(root).parts):
             yield path
 
 
