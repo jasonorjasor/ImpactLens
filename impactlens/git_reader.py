@@ -2,6 +2,7 @@
 
 import re
 import subprocess
+from contextlib import suppress
 
 from .git_process import GitDiskLimitExceeded, run_git_command
 from .repository_loader import RepositoryLoadError
@@ -64,3 +65,16 @@ def resolve_commit(repository, revision):
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
         raise ValueError("Git returned an invalid commit ID")
     return commit
+
+
+def fetch_missing_files(repository, commit, object_ids):
+    """Download the given files of a commit in one request when a partial clone does not have them yet.
+
+    Git would otherwise download each file separately as it is read, and still does if this request fails.
+    """
+    listing = run_git(repository, "rev-list", "--objects", "--no-walk", "--missing=print", commit, binary=True)
+    missing = {line[1:] for line in listing.splitlines() if line.startswith(b"?")}.intersection(object_ids)
+    if missing:
+        with suppress(AnalysisGitError):
+            run_git(repository, "fetch", "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no",
+                    "--filter=blob:none", "--stdin", "origin", input_data=b"\n".join(sorted(missing)) + b"\n")

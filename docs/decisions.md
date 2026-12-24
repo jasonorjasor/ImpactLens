@@ -337,3 +337,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative: warn when no Python file is found. Not chosen, because the files were there and should be analyzed. For the link, catching every `ValueError` in the command line was not chosen, because it could hide a real bug.
 - Limitation: a project that keeps its own source in a folder named `venv` still has that folder skipped, with no message. A malformed link gets the same message as any unsupported link, "Only public HTTPS GitHub URLs are supported".
 - Evidence: a test for each bug failed first, then passed. Guard tests keep a `venv` or `.venv` folder inside the project skipped, and keep local folders, including `C:\project`, from being read as links. All nine pinned cases are identical, but they compare commits and never use the skip rule, so the working-tree output of ImpactLens, FastAPI, and pytest (189 files) was also compared, and it is identical.
+
+## 2026-12-24: Download missing files in one request
+
+- Choice: Before reading a commit, `analyze_commit` lists the Python files that the clone does not have yet and fetches them together (`git_reader.fetch_missing_files`).
+- Reason: The web app clones without file contents to save time, so Git downloaded each missing file separately while the report was being built. The further a pull request is from the default branch, the more files are missing.
+- Alternative: Clone with every file's history. Not chosen: it downloads far more than one comparison needs and reaches the 100 MB limit sooner. If the single request fails, Git still downloads the files one by one, as before.
+- Limitation: The times below come from one Windows computer and one small repository; a Linux server starts Git faster and may gain less. Every comparison, including local ones, now runs one more short Git command.
+- Evidence: `tests/test_partial_clone.py` counts downloads for five missing files: five before, one after. On two older commit pairs of this repository, cloned from GitHub, downloads fell from 35 and 17 to 2, and the total wait from 26.4 to 4.3–4.8 seconds and from 11.7–15.7 to 5.2–5.9 seconds, with identical reports. All nine pinned pull requests are unchanged.
