@@ -1,0 +1,1891 @@
+{
+  "projects": {
+    "cyclopts": {
+      "test_files": [
+        "tests/apps/test_burgery.py",
+        "tests/cli/test_complete.py",
+        "tests/cli/test_generate_docs.py",
+        "tests/cli/test_run.py",
+        "tests/cli/test_tree.py",
+        "tests/completion/test_bash.py",
+        "tests/completion/test_behavior.py",
+        "tests/completion/test_detect.py",
+        "tests/completion/test_dynamic.py",
+        "tests/completion/test_fish.py",
+        "tests/completion/test_install.py",
+        "tests/completion/test_powershell.py",
+        "tests/completion/test_readline.py",
+        "tests/completion/test_unparsed.py",
+        "tests/completion/test_zsh.py",
+        "tests/config/test_allow_config.py",
+        "tests/config/test_common.py",
+        "tests/config/test_dict.py",
+        "tests/config/test_end2end.py",
+        "tests/config/test_env.py",
+        "tests/config/test_json.py",
+        "tests/config/test_source_parameter.py",
+        "tests/config/test_toml.py",
+        "tests/config/test_toml_dataclass_list.py",
+        "tests/config/test_yaml.py",
+        "tests/config/test_yaml_dataclass_list.py",
+        "tests/py312/test_stdio_path.py",
+        "tests/py312/test_type_alias_parameter.py",
+        "tests/py312/test_type_alias_type.py",
+        "tests/py312/test_validator_slice_set.py",
+        "tests/test_annotations.py",
+        "tests/test_app_attribute_inheritance.py",
+        "tests/test_app_name_derivation.py",
+        "tests/test_app_stack_overrides.py",
+        "tests/test_app_utils.py",
+        "tests/test_argfile.py",
+        "tests/test_argument.py",
+        "tests/test_async.py",
+        "tests/test_bind_attrs.py",
+        "tests/test_bind_basic.py",
+        "tests/test_bind_boolean_flag.py",
+        "tests/test_bind_converter_validator.py",
+        "tests/test_bind_custom_type.py",
+        "tests/test_bind_dataclasses.py",
+        "tests/test_bind_dict.py",
+        "tests/test_bind_empty_iterable.py",
+        "tests/test_bind_env_var.py",
+        "tests/test_bind_generic_class.py",
+        "tests/test_bind_kwargs.py",
+        "tests/test_bind_list.py",
+        "tests/test_bind_namedtuple.py",
+        "tests/test_bind_negative_keys.py",
+        "tests/test_bind_no_parse.py",
+        "tests/test_bind_none.py",
+        "tests/test_bind_pos_only.py",
+        "tests/test_bind_tuple.py",
+        "tests/test_bind_typed_dict.py",
+        "tests/test_bind_union.py",
+        "tests/test_bind_unpack_typed_dict.py",
+        "tests/test_bind_var_pos.py",
+        "tests/test_coercion.py",
+        "tests/test_command_collision.py",
+        "tests/test_command_tree.py",
+        "tests/test_console.py",
+        "tests/test_docs_base.py",
+        "tests/test_docs_e2e.py",
+        "tests/test_docs_snapshots.py",
+        "tests/test_docs_types.py",
+        "tests/test_edit.py",
+        "tests/test_enum_flag.py",
+        "tests/test_env_var.py",
+        "tests/test_error_console.py",
+        "tests/test_error_formatter.py",
+        "tests/test_exceptions.py",
+        "tests/test_exceptions_rich.py",
+        "tests/test_future_annotations.py",
+        "tests/test_generate_docs.py",
+        "tests/test_generate_html_docs.py",
+        "tests/test_generate_rst_docs.py",
+        "tests/test_group.py",
+        "tests/test_group_extractors.py",
+        "tests/test_help.py",
+        "tests/test_help_customization.py",
+        "tests/test_help_metavar.py",
+        "tests/test_html_formatter.py",
+        "tests/test_init_stub.py",
+        "tests/test_instantiating_module.py",
+        "tests/test_interactive_shell.py",
+        "tests/test_issue_643_flag_change_bug.py",
+        "tests/test_json_string_dict.py",
+        "tests/test_json_string_list.py",
+        "tests/test_json_string_special_types.py",
+        "tests/test_lazy_commands.py",
+        "tests/test_loader.py",
+        "tests/test_markdown_formatter.py",
+        "tests/test_meta.py",
+        "tests/test_mkdocs_ext.py",
+        "tests/test_name_transform.py",
+        "tests/test_namedtuple_parameter.py",
+        "tests/test_nested_command_filtering.py",
+        "tests/test_new_type.py",
+        "tests/test_panel.py",
+        "tests/test_parameter.py",
+        "tests/test_parameter_allow_leading_hyphen.py",
+        "tests/test_parameter_choices.py",
+        "tests/test_parameter_count.py",
+        "tests/test_parameter_decorator.py",
+        "tests/test_parameter_n_tokens.py",
+        "tests/test_parse_command_indices.py",
+        "tests/test_parse_mode.py",
+        "tests/test_parse_mode_fuzz.py",
+        "tests/test_performance.py",
+        "tests/test_py313_readonly.py",
+        "tests/test_pydantic.py",
+        "tests/test_requires_equals.py",
+        "tests/test_result_action.py",
+        "tests/test_run.py",
+        "tests/test_runtime_exceptions.py",
+        "tests/test_short_alias.py",
+        "tests/test_sphinx_ext.py",
+        "tests/test_structured_type_parameter_kinds.py",
+        "tests/test_subapp.py",
+        "tests/test_subapp_flatten.py",
+        "tests/test_tokenization_error.py",
+        "tests/test_trio.py",
+        "tests/test_utils.py",
+        "tests/test_validate_command.py",
+        "tests/test_version.py",
+        "tests/test_version_parameter.py",
+        "tests/types/test_types_json.py",
+        "tests/types/test_types_nested_annotations.py",
+        "tests/types/test_types_number.py",
+        "tests/types/test_types_path.py",
+        "tests/types/test_types_slice.py",
+        "tests/types/test_types_web.py",
+        "tests/validators/test_validator_group.py",
+        "tests/validators/test_validator_number.py",
+        "tests/validators/test_validator_path.py",
+        "tests/validators/test_validator_slice.py"
+      ],
+      "seconds": 89,
+      "memory_mb": 252
+    },
+    "polyfactory": {
+      "test_files": [
+        "tests/benchmarks/test_build.py",
+        "tests/constraints/test_byte_constraints.py",
+        "tests/constraints/test_constraint_placement.py",
+        "tests/constraints/test_date_constraints.py",
+        "tests/constraints/test_decimal_constraints.py",
+        "tests/constraints/test_float_constraints.py",
+        "tests/constraints/test_frozen_set_constraints.py",
+        "tests/constraints/test_get_field_value_constraints.py",
+        "tests/constraints/test_int_constraints.py",
+        "tests/constraints/test_list_constraints.py",
+        "tests/constraints/test_mapping_constraints.py",
+        "tests/constraints/test_set_constraints.py",
+        "tests/constraints/test_string_constraints.py",
+        "tests/sqlalchemy_factory/test_association_proxy.py",
+        "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+        "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+        "tests/test_attrs_factory.py",
+        "tests/test_auto_registration.py",
+        "tests/test_base_factories.py",
+        "tests/test_beanie_factory.py",
+        "tests/test_build.py",
+        "tests/test_collection_length.py",
+        "tests/test_complex_types.py",
+        "tests/test_data_parsing.py",
+        "tests/test_dataclass_factory.py",
+        "tests/test_dicts.py",
+        "tests/test_factory_configuration.py",
+        "tests/test_factory_fields.py",
+        "tests/test_factory_subclassing.py",
+        "tests/test_faker_customization.py",
+        "tests/test_generics.py",
+        "tests/test_internal.py",
+        "tests/test_msgspec_factory.py",
+        "tests/test_new_types.py",
+        "tests/test_number_generation.py",
+        "tests/test_optional_model_field_inference.py",
+        "tests/test_options_validation.py",
+        "tests/test_passing_build_args_to_child_factories.py",
+        "tests/test_persistence_handlers.py",
+        "tests/test_provider_map.py",
+        "tests/test_pydantic_factory.py",
+        "tests/test_pydantic_v1_v2.py",
+        "tests/test_pytest_plugin.py",
+        "tests/test_random_configuration.py",
+        "tests/test_random_seed.py",
+        "tests/test_recursive_models.py",
+        "tests/test_regex_factory.py",
+        "tests/test_type_coverage_generation.py",
+        "tests/test_typeddict_factory.py",
+        "tests/test_utils.py",
+        "tests/utils/test_deprecation.py",
+        "tests/utils/test_frozendict.py",
+        "tests/utils/test_normalize_type.py",
+        "tests/utils/test_predicates.py"
+      ],
+      "seconds": 24,
+      "memory_mb": 206
+    },
+    "dishka": {
+      "test_files": [
+        "tests/integrations/base/test_add_params.py",
+        "tests/integrations/base/test_wrap_injection.py",
+        "tests/integrations/base/test_wrap_injection_custom_scope.py",
+        "tests/integrations/base/test_wrap_injection_provide_context.py",
+        "tests/unit/container/override/test_alias.py",
+        "tests/unit/container/override/test_context_var.py",
+        "tests/unit/container/override/test_provide.py",
+        "tests/unit/container/override/test_provide_all.py",
+        "tests/unit/container/test_alias.py",
+        "tests/unit/container/test_cache.py",
+        "tests/unit/container/test_collect.py",
+        "tests/unit/container/test_components.py",
+        "tests/unit/container/test_concurrency.py",
+        "tests/unit/container/test_context_vars.py",
+        "tests/unit/container/test_decorator.py",
+        "tests/unit/container/test_dynamic.py",
+        "tests/unit/container/test_enter_exit.py",
+        "tests/unit/container/test_exceptions.py",
+        "tests/unit/container/test_generic.py",
+        "tests/unit/container/test_recursive.py",
+        "tests/unit/container/test_resolve.py",
+        "tests/unit/container/test_type_alias_type.py",
+        "tests/unit/container/test_with_parents.py",
+        "tests/unit/container/when/test_activation_errors.py",
+        "tests/unit/container/when/test_alias.py",
+        "tests/unit/container/when/test_collect.py",
+        "tests/unit/container/when/test_decorator.py",
+        "tests/unit/container/when/test_factory.py",
+        "tests/unit/container/when/test_has.py",
+        "tests/unit/container/when/test_provider_when.py",
+        "tests/unit/plotter/test_transform.py",
+        "tests/unit/plotter/test_wrappers.py",
+        "tests/unit/test_composite.py",
+        "tests/unit/test_context_proxy.py",
+        "tests/unit/test_entities.py",
+        "tests/unit/test_marker.py",
+        "tests/unit/test_provider.py",
+        "tests/unit/test_quickstart_example.py",
+        "tests/unit/test_registry.py",
+        "tests/unit/test_type_match.py",
+        "tests/unit/test_type_replace.py",
+        "tests/unit/text_rendering/test_name.py",
+        "tests/unit/text_rendering/test_path.py",
+        "tests/unit/text_rendering/test_suggestion.py"
+      ],
+      "seconds": 8,
+      "memory_mb": 74
+    },
+    "cattrs": {
+      "test_files": [
+        "tests/preconf/test_msgspec_314_cpython.py",
+        "tests/preconf/test_msgspec_cpython.py",
+        "tests/preconf/test_pyyaml.py",
+        "tests/strategies/test_class_methods.py",
+        "tests/strategies/test_include_subclasses.py",
+        "tests/strategies/test_tagged_unions.py",
+        "tests/strategies/test_tagged_unions_695.py",
+        "tests/strategies/test_union_passthrough.py",
+        "tests/strategies/test_union_passthrough_695.py",
+        "tests/test_annotated_overrides.py",
+        "tests/test_any.py",
+        "tests/test_baseconverter.py",
+        "tests/test_cols.py",
+        "tests/test_converter.py",
+        "tests/test_converter_inheritance.py",
+        "tests/test_copy.py",
+        "tests/test_dataclasses.py",
+        "tests/test_defaultdicts.py",
+        "tests/test_dicts.py",
+        "tests/test_disambiguators.py",
+        "tests/test_enums.py",
+        "tests/test_errors.py",
+        "tests/test_factory_hooks.py",
+        "tests/test_final.py",
+        "tests/test_function_dispatch.py",
+        "tests/test_gen.py",
+        "tests/test_gen_collections.py",
+        "tests/test_gen_dict.py",
+        "tests/test_gen_dict_563.py",
+        "tests/test_gen_dict_649.py",
+        "tests/test_generics.py",
+        "tests/test_generics_604.py",
+        "tests/test_generics_649.py",
+        "tests/test_generics_695.py",
+        "tests/test_generics_696.py",
+        "tests/test_generics_nested.py",
+        "tests/test_helpers.py",
+        "tests/test_literals.py",
+        "tests/test_multistrategy_dispatch.py",
+        "tests/test_newtypes.py",
+        "tests/test_optionals.py",
+        "tests/test_preconf.py",
+        "tests/test_recursive.py",
+        "tests/test_self.py",
+        "tests/test_structure.py",
+        "tests/test_structure_attrs.py",
+        "tests/test_tests.py",
+        "tests/test_tuples.py",
+        "tests/test_tuples_563.py",
+        "tests/test_typeddicts.py",
+        "tests/test_unions.py",
+        "tests/test_unstructure.py",
+        "tests/test_unstructure_collections.py",
+        "tests/test_v.py",
+        "tests/test_validation.py"
+      ],
+      "seconds": 30,
+      "memory_mb": 812
+    },
+    "sqlite-utils": {
+      "test_files": [
+        "tests/test_analyze.py",
+        "tests/test_analyze_tables.py",
+        "tests/test_atomic.py",
+        "tests/test_attach.py",
+        "tests/test_cli.py",
+        "tests/test_cli_bulk.py",
+        "tests/test_cli_convert.py",
+        "tests/test_cli_insert.py",
+        "tests/test_cli_memory.py",
+        "tests/test_cli_migrate.py",
+        "tests/test_cli_record.py",
+        "tests/test_column_affinity.py",
+        "tests/test_column_casing.py",
+        "tests/test_constructor.py",
+        "tests/test_conversions.py",
+        "tests/test_convert.py",
+        "tests/test_create.py",
+        "tests/test_create_table_parser.py",
+        "tests/test_create_view.py",
+        "tests/test_default_value.py",
+        "tests/test_delete.py",
+        "tests/test_docs.py",
+        "tests/test_duplicate.py",
+        "tests/test_enable_counts.py",
+        "tests/test_extract.py",
+        "tests/test_extracts.py",
+        "tests/test_foreign_keys.py",
+        "tests/test_fts.py",
+        "tests/test_get.py",
+        "tests/test_gis.py",
+        "tests/test_hypothesis.py",
+        "tests/test_insert_files.py",
+        "tests/test_introspect.py",
+        "tests/test_list_mode.py",
+        "tests/test_lookup.py",
+        "tests/test_m2m.py",
+        "tests/test_migrations.py",
+        "tests/test_migrations_dry_run.py",
+        "tests/test_migrations_file.py",
+        "tests/test_mutator_transactions.py",
+        "tests/test_plugins.py",
+        "tests/test_query.py",
+        "tests/test_recipes.py",
+        "tests/test_recreate.py",
+        "tests/test_register_function.py",
+        "tests/test_rows.py",
+        "tests/test_rows_from_file.py",
+        "tests/test_sniff.py",
+        "tests/test_suggest_column_types.py",
+        "tests/test_tracer.py",
+        "tests/test_transform.py",
+        "tests/test_update.py",
+        "tests/test_upsert.py",
+        "tests/test_utils.py",
+        "tests/test_wal.py"
+      ],
+      "seconds": 30,
+      "memory_mb": 319
+    },
+    "cleo": {
+      "test_files": [
+        "tests/commands/completion/test_completions_command.py",
+        "tests/commands/test_command.py",
+        "tests/events/test_event.py",
+        "tests/events/test_event_dispatcher.py",
+        "tests/formatters/test_formatter.py",
+        "tests/io/inputs/test_argument.py",
+        "tests/io/inputs/test_argv_input.py",
+        "tests/io/inputs/test_option.py",
+        "tests/io/outputs/test_section_output.py",
+        "tests/io/outputs/test_stream_output.py",
+        "tests/loaders/test_factory_command_loader.py",
+        "tests/test_application.py",
+        "tests/test_color.py",
+        "tests/test_helpers.py",
+        "tests/test_terminal.py",
+        "tests/test_utils.py",
+        "tests/testers/test_application_tester.py",
+        "tests/testers/test_command_tester.py",
+        "tests/ui/exception_trace/test_frame.py",
+        "tests/ui/exception_trace/test_inspector.py",
+        "tests/ui/test_choice_question.py",
+        "tests/ui/test_confirmation_question.py",
+        "tests/ui/test_exception_trace.py",
+        "tests/ui/test_progress_bar.py",
+        "tests/ui/test_progress_indicator.py",
+        "tests/ui/test_question.py",
+        "tests/ui/test_table.py"
+      ],
+      "seconds": 3,
+      "memory_mb": 47
+    },
+    "markdown-it-py": {
+      "test_files": [
+        "tests/test_api/test_highlight_verbatim.py",
+        "tests/test_api/test_main.py",
+        "tests/test_api/test_make_fence_rule.py",
+        "tests/test_api/test_plugin_creation.py",
+        "tests/test_api/test_punycode.py",
+        "tests/test_api/test_renderer_results.py",
+        "tests/test_api/test_state_block.py",
+        "tests/test_api/test_token.py",
+        "tests/test_api/test_utils.py",
+        "tests/test_cli.py",
+        "tests/test_cmark_spec/test_spec.py",
+        "tests/test_fuzzer.py",
+        "tests/test_html_inline.py",
+        "tests/test_linkify.py",
+        "tests/test_packaging/test_sdist_includes_tests.py",
+        "tests/test_parser_progress.py",
+        "tests/test_port/test_fixtures.py",
+        "tests/test_port/test_misc.py",
+        "tests/test_port/test_no_end_newline.py",
+        "tests/test_port/test_reference_labels.py",
+        "tests/test_port/test_references.py",
+        "tests/test_port/test_task_block_content.py",
+        "tests/test_port/test_whitespace.py",
+        "tests/test_tree.py"
+      ],
+      "seconds": 14,
+      "memory_mb": 273
+    },
+    "hypercorn": {
+      "test_files": [
+        "tests/asyncio/test_keep_alive.py",
+        "tests/asyncio/test_lifespan.py",
+        "tests/asyncio/test_sanity.py",
+        "tests/asyncio/test_task_group.py",
+        "tests/asyncio/test_tcp_server.py",
+        "tests/e2e/test_httpx.py",
+        "tests/middleware/test_dispatcher.py",
+        "tests/middleware/test_http_to_https.py",
+        "tests/middleware/test_proxy_fix.py",
+        "tests/protocol/test_h11.py",
+        "tests/protocol/test_h2.py",
+        "tests/protocol/test_http_stream.py",
+        "tests/protocol/test_quic.py",
+        "tests/protocol/test_ws_stream.py",
+        "tests/test___main__.py",
+        "tests/test_app_wrappers.py",
+        "tests/test_config.py",
+        "tests/test_logging.py",
+        "tests/test_utils.py",
+        "tests/trio/test_keep_alive.py",
+        "tests/trio/test_lifespan.py",
+        "tests/trio/test_sanity.py"
+      ],
+      "seconds": 13,
+      "memory_mb": 135
+    },
+    "structlog": {
+      "test_files": [
+        "tests/processors/test_processors.py",
+        "tests/processors/test_renderers.py",
+        "tests/test_base.py",
+        "tests/test_config.py",
+        "tests/test_contextvars.py",
+        "tests/test_dev.py",
+        "tests/test_frames.py",
+        "tests/test_generic.py",
+        "tests/test_native.py",
+        "tests/test_output.py",
+        "tests/test_packaging.py",
+        "tests/test_stdlib.py",
+        "tests/test_testing.py",
+        "tests/test_threadlocal.py",
+        "tests/test_tracebacks.py",
+        "tests/test_twisted.py",
+        "tests/test_utils.py"
+      ],
+      "seconds": 7,
+      "memory_mb": 65
+    },
+    "glom": {
+      "test_files": [
+        "glom/test/test_basic.py",
+        "glom/test/test_check.py",
+        "glom/test/test_cli.py",
+        "glom/test/test_error.py",
+        "glom/test/test_fill.py",
+        "glom/test/test_grouping.py",
+        "glom/test/test_match.py",
+        "glom/test/test_mutation.py",
+        "glom/test/test_path_and_t.py",
+        "glom/test/test_reduction.py",
+        "glom/test/test_scope_vars.py",
+        "glom/test/test_snippets.py",
+        "glom/test/test_spec.py",
+        "glom/test/test_streaming.py",
+        "glom/test/test_target_types.py",
+        "glom/test/test_tutorial.py"
+      ],
+      "seconds": 5,
+      "memory_mb": 69
+    }
+  },
+  "mutations": [
+    {
+      "id": "cyclopts-01",
+      "failing_files": [
+        "tests/test_bind_basic.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-02",
+      "failing_files": [
+        "tests/test_bind_basic.py",
+        "tests/test_utils.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-03",
+      "failing_files": [
+        "tests/completion/test_dynamic.py",
+        "tests/test_annotations.py",
+        "tests/test_bind_basic.py",
+        "tests/test_bind_converter_validator.py",
+        "tests/test_bind_none.py",
+        "tests/test_bind_tuple.py",
+        "tests/test_bind_union.py",
+        "tests/test_help.py",
+        "tests/test_help_metavar.py",
+        "tests/test_parameter.py",
+        "tests/test_parse_mode.py",
+        "tests/test_pydantic.py",
+        "tests/test_runtime_exceptions.py",
+        "tests/types/test_types_number.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-04",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-05",
+      "failing_files": [
+        "tests/test_coercion.py",
+        "tests/test_json_string_special_types.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-06",
+      "failing_files": [
+        "tests/validators/test_validator_group.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-07",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-08",
+      "failing_files": [
+        "tests/config/test_dict.py",
+        "tests/config/test_yaml.py",
+        "tests/test_app_stack_overrides.py",
+        "tests/test_bind_basic.py",
+        "tests/test_bind_boolean_flag.py",
+        "tests/test_bind_converter_validator.py",
+        "tests/test_bind_dataclasses.py",
+        "tests/test_bind_empty_iterable.py",
+        "tests/test_bind_typed_dict.py",
+        "tests/test_bind_union.py",
+        "tests/test_error_formatter.py",
+        "tests/test_exceptions.py",
+        "tests/test_group.py",
+        "tests/test_help.py",
+        "tests/test_interactive_shell.py",
+        "tests/test_parse_mode.py",
+        "tests/test_pydantic.py",
+        "tests/test_runtime_exceptions.py",
+        "tests/types/test_types_number.py",
+        "tests/types/test_types_slice.py",
+        "tests/validators/test_validator_group.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-09",
+      "failing_files": [
+        "tests/validators/test_validator_path.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-10",
+      "failing_files": [
+        "tests/test_bind_union.py",
+        "tests/test_enum_flag.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-11",
+      "failing_files": [
+        "tests/config/test_allow_config.py",
+        "tests/config/test_dict.py",
+        "tests/config/test_env.py",
+        "tests/config/test_toml_dataclass_list.py",
+        "tests/config/test_yaml_dataclass_list.py",
+        "tests/test_bind_dataclasses.py",
+        "tests/test_bind_dict.py",
+        "tests/test_bind_union.py",
+        "tests/test_coercion.py",
+        "tests/test_json_string_dict.py",
+        "tests/test_json_string_list.py",
+        "tests/test_json_string_special_types.py",
+        "tests/test_pydantic.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cyclopts-12",
+      "failing_files": [
+        "tests/completion/test_dynamic.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-01",
+      "failing_files": [
+        "tests/constraints/test_decimal_constraints.py",
+        "tests/constraints/test_int_constraints.py",
+        "tests/test_pydantic_factory.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-02",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-03",
+      "failing_files": [
+        "tests/test_provider_map.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-04",
+      "failing_files": [
+        "tests/sqlalchemy_factory/test_association_proxy.py",
+        "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-05",
+      "failing_files": [
+        "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-06",
+      "failing_files": [
+        "tests/benchmarks/test_build.py",
+        "tests/constraints/test_list_constraints.py",
+        "tests/sqlalchemy_factory/test_association_proxy.py",
+        "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+        "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+        "tests/test_attrs_factory.py",
+        "tests/test_auto_registration.py",
+        "tests/test_beanie_factory.py",
+        "tests/test_collection_length.py",
+        "tests/test_complex_types.py",
+        "tests/test_data_parsing.py",
+        "tests/test_dataclass_factory.py",
+        "tests/test_factory_configuration.py",
+        "tests/test_factory_subclassing.py",
+        "tests/test_generics.py",
+        "tests/test_msgspec_factory.py",
+        "tests/test_new_types.py",
+        "tests/test_optional_model_field_inference.py",
+        "tests/test_passing_build_args_to_child_factories.py",
+        "tests/test_provider_map.py",
+        "tests/test_pydantic_factory.py",
+        "tests/test_pytest_plugin.py",
+        "tests/test_recursive_models.py",
+        "tests/test_type_coverage_generation.py",
+        "tests/test_typeddict_factory.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-07",
+      "failing_files": [
+        "tests/constraints/test_constraint_placement.py",
+        "tests/test_msgspec_factory.py",
+        "tests/test_pydantic_factory.py",
+        "tests/test_recursive_models.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-08",
+      "failing_files": [
+        "tests/constraints/test_constraint_placement.py",
+        "tests/test_dataclass_factory.py",
+        "tests/test_pydantic_factory.py",
+        "tests/test_type_coverage_generation.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-09",
+      "failing_files": [
+        "tests/test_factory_fields.py",
+        "tests/test_type_coverage_generation.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-10",
+      "failing_files": [
+        "tests/benchmarks/test_build.py",
+        "tests/constraints/test_constraint_placement.py",
+        "tests/test_base_factories.py",
+        "tests/test_dataclass_factory.py",
+        "tests/test_factory_configuration.py",
+        "tests/test_msgspec_factory.py",
+        "tests/test_new_types.py",
+        "tests/test_provider_map.py",
+        "tests/test_pydantic_factory.py",
+        "tests/test_recursive_models.py",
+        "tests/test_type_coverage_generation.py",
+        "tests/test_typeddict_factory.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-11",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "polyfactory-12",
+      "failing_files": [
+        "tests/test_msgspec_factory.py",
+        "tests/test_optional_model_field_inference.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-01",
+      "failing_files": [
+        "tests/unit/text_rendering/test_path.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-02",
+      "failing_files": [
+        "tests/unit/plotter/test_transform.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-03",
+      "failing_files": [
+        "tests/unit/container/test_exceptions.py",
+        "tests/unit/container/when/test_decorator.py",
+        "tests/unit/container/when/test_factory.py",
+        "tests/unit/container/when/test_has.py",
+        "tests/unit/container/when/test_provider_when.py",
+        "tests/unit/test_marker.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-04",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-05",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-06",
+      "failing_files": [
+        "tests/unit/container/test_alias.py",
+        "tests/unit/container/test_exceptions.py",
+        "tests/unit/container/test_resolve.py",
+        "tests/unit/test_provider.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-07",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-08",
+      "failing_files": [
+        "tests/unit/container/override/test_alias.py",
+        "tests/unit/container/override/test_context_var.py",
+        "tests/unit/container/override/test_provide.py",
+        "tests/unit/container/test_collect.py",
+        "tests/unit/container/test_components.py",
+        "tests/unit/container/test_context_vars.py",
+        "tests/unit/container/test_decorator.py",
+        "tests/unit/container/test_generic.py",
+        "tests/unit/container/when/test_decorator.py",
+        "tests/unit/container/when/test_provider_when.py",
+        "tests/unit/plotter/test_transform.py",
+        "tests/unit/plotter/test_wrappers.py",
+        "tests/unit/test_provider.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-09",
+      "failing_files": [
+        "tests/unit/container/test_collect.py",
+        "tests/unit/container/test_decorator.py",
+        "tests/unit/container/test_generic.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-10",
+      "failing_files": [
+        "tests/unit/container/test_collect.py",
+        "tests/unit/container/test_exceptions.py",
+        "tests/unit/container/when/test_alias.py",
+        "tests/unit/container/when/test_collect.py",
+        "tests/unit/container/when/test_decorator.py",
+        "tests/unit/container/when/test_factory.py",
+        "tests/unit/container/when/test_has.py",
+        "tests/unit/container/when/test_provider_when.py",
+        "tests/unit/test_marker.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-11",
+      "failing_files": [
+        "tests/unit/container/test_with_parents.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-12",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-13",
+      "failing_files": [
+        "tests/unit/container/test_exceptions.py",
+        "tests/unit/test_provider.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-14",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-15",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-16",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "dishka-17",
+      "failing_files": [
+        "tests/unit/container/test_cache.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-01",
+      "failing_files": [
+        "tests/test_typeddicts.py",
+        "tests/test_v.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-02",
+      "failing_files": [
+        "tests/test_annotated_overrides.py",
+        "tests/test_self.py",
+        "tests/test_tuples.py",
+        "tests/test_tuples_563.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-03",
+      "failing_files": [
+        "tests/test_converter_inheritance.py",
+        "tests/test_generics.py",
+        "tests/test_generics_696.py",
+        "tests/test_typeddicts.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-04",
+      "failing_files": [
+        "tests/preconf/test_msgspec_314_cpython.py",
+        "tests/preconf/test_msgspec_cpython.py",
+        "tests/strategies/test_include_subclasses.py",
+        "tests/test_cols.py",
+        "tests/test_converter.py",
+        "tests/test_preconf.py",
+        "tests/test_tuples.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-05",
+      "failing_files": [
+        "tests/strategies/test_union_passthrough.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-06",
+      "failing_files": [
+        "tests/preconf/test_msgspec_cpython.py",
+        "tests/preconf/test_pyyaml.py",
+        "tests/strategies/test_include_subclasses.py",
+        "tests/strategies/test_union_passthrough.py",
+        "tests/test_baseconverter.py",
+        "tests/test_converter.py",
+        "tests/test_dataclasses.py",
+        "tests/test_final.py",
+        "tests/test_gen_dict.py",
+        "tests/test_generics.py",
+        "tests/test_generics_695.py",
+        "tests/test_preconf.py",
+        "tests/test_recursive.py",
+        "tests/test_structure.py",
+        "tests/test_tuples.py",
+        "tests/test_typeddicts.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-07",
+      "failing_files": [
+        "tests/preconf/test_pyyaml.py",
+        "tests/strategies/test_tagged_unions.py",
+        "tests/test_baseconverter.py",
+        "tests/test_converter.py",
+        "tests/test_gen_dict_649.py",
+        "tests/test_generics.py",
+        "tests/test_preconf.py",
+        "tests/test_self.py",
+        "tests/test_structure.py",
+        "tests/test_v.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-08",
+      "failing_files": [
+        "tests/strategies/test_include_subclasses.py",
+        "tests/test_disambiguators.py",
+        "tests/test_preconf.py",
+        "tests/test_structure_attrs.py",
+        "tests/test_tuples.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-09",
+      "failing_files": [
+        "tests/preconf/test_msgspec_cpython.py",
+        "tests/preconf/test_pyyaml.py",
+        "tests/test_any.py",
+        "tests/test_cols.py",
+        "tests/test_converter.py",
+        "tests/test_gen_dict.py",
+        "tests/test_preconf.py",
+        "tests/test_unstructure_collections.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-10",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-11",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cattrs-12",
+      "failing_files": [
+        "tests/strategies/test_class_methods.py",
+        "tests/strategies/test_tagged_unions.py",
+        "tests/strategies/test_tagged_unions_695.py",
+        "tests/strategies/test_union_passthrough.py",
+        "tests/test_baseconverter.py",
+        "tests/test_converter.py",
+        "tests/test_dataclasses.py",
+        "tests/test_gen_dict.py",
+        "tests/test_generics_695.py",
+        "tests/test_structure_attrs.py",
+        "tests/test_unions.py",
+        "tests/test_unstructure.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-01",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false,
+      "rerun_alone": true
+    },
+    {
+      "id": "sqlite-utils-02",
+      "failing_files": [
+        "tests/test_foreign_keys.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false,
+      "rerun_alone": true
+    },
+    {
+      "id": "sqlite-utils-03",
+      "failing_files": [
+        "tests/test_cli.py",
+        "tests/test_cli_insert.py",
+        "tests/test_cli_memory.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-04",
+      "failing_files": [
+        "tests/test_analyze_tables.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-05",
+      "failing_files": [
+        "tests/test_introspect.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-06",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-07",
+      "failing_files": [
+        "tests/test_fts.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-08",
+      "failing_files": [
+        "tests/test_recipes.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-09",
+      "failing_files": [
+        "tests/test_cli_migrate.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-10",
+      "failing_files": [
+        "tests/test_cli_migrate.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-11",
+      "failing_files": [
+        "tests/test_cli.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-12",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "sqlite-utils-13",
+      "failing_files": [
+        "tests/test_plugins.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-01",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-02",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-03",
+      "failing_files": [
+        "tests/ui/test_choice_question.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-04",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-05",
+      "failing_files": [
+        "tests/test_application.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-06",
+      "failing_files": [
+        "tests/ui/test_question.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-07",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-08",
+      "failing_files": [
+        "tests/commands/completion/test_completions_command.py",
+        "tests/testers/test_application_tester.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-09",
+      "failing_files": [
+        "tests/ui/test_table.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-10",
+      "failing_files": [
+        "tests/ui/test_progress_bar.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-11",
+      "failing_files": [
+        "tests/loaders/test_factory_command_loader.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-12",
+      "failing_files": [
+        "tests/test_application.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-13",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-14",
+      "failing_files": [
+        "tests/ui/test_exception_trace.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-15",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-16",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "cleo-17",
+      "failing_files": [
+        "tests/io/inputs/test_argv_input.py",
+        "tests/io/inputs/test_option.py",
+        "tests/test_application.py",
+        "tests/test_helpers.py",
+        "tests/testers/test_application_tester.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-01",
+      "failing_files": [
+        "tests/test_api/test_main.py",
+        "tests/test_port/test_fixtures.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-02",
+      "failing_files": [
+        "tests/test_html_inline.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-03",
+      "failing_files": [
+        "tests/test_cmark_spec/test_spec.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-04",
+      "failing_files": [
+        "tests/test_cmark_spec/test_spec.py",
+        "tests/test_linkify.py",
+        "tests/test_port/test_fixtures.py",
+        "tests/test_port/test_reference_labels.py",
+        "tests/test_port/test_references.py",
+        "tests/test_port/test_whitespace.py",
+        "tests/test_tree.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-05",
+      "failing_files": [
+        "tests/test_cmark_spec/test_spec.py",
+        "tests/test_port/test_fixtures.py",
+        "tests/test_port/test_misc.py",
+        "tests/test_port/test_no_end_newline.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-06",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-07",
+      "failing_files": [
+        "tests/test_api/test_main.py",
+        "tests/test_cmark_spec/test_spec.py",
+        "tests/test_linkify.py",
+        "tests/test_port/test_fixtures.py",
+        "tests/test_port/test_misc.py",
+        "tests/test_port/test_no_end_newline.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-08",
+      "failing_files": [
+        "tests/test_api/test_utils.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-09",
+      "failing_files": [
+        "tests/test_api/test_highlight_verbatim.py",
+        "tests/test_port/test_misc.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-10",
+      "failing_files": [
+        "tests/test_port/test_fixtures.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "markdown-it-py-11",
+      "failing_files": [
+        "tests/test_api/test_utils.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-01",
+      "failing_files": [
+        "tests/asyncio/test_keep_alive.py",
+        "tests/asyncio/test_sanity.py",
+        "tests/e2e/test_httpx.py",
+        "tests/protocol/test_h11.py",
+        "tests/trio/test_keep_alive.py",
+        "tests/trio/test_sanity.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-02",
+      "failing_files": [
+        "tests/e2e/test_httpx.py",
+        "tests/trio/test_keep_alive.py",
+        "tests/trio/test_sanity.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-03",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-04",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-05",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-06",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-07",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-08",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-09",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-10",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-11",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-12",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-13",
+      "failing_files": [
+        "tests/protocol/test_ws_stream.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-14",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-15",
+      "failing_files": [
+        "tests/test_config.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-16",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-17",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-18",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-19",
+      "failing_files": [
+        "tests/e2e/test_httpx.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "hypercorn-20",
+      "failing_files": [
+        "tests/protocol/test_quic.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-01",
+      "failing_files": [
+        "tests/processors/test_processors.py",
+        "tests/test_dev.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-02",
+      "failing_files": [
+        "tests/test_stdlib.py",
+        "tests/test_testing.py",
+        "tests/test_twisted.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-03",
+      "failing_files": [
+        "tests/processors/test_renderers.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-04",
+      "failing_files": [
+        "tests/test_stdlib.py",
+        "tests/test_testing.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-05",
+      "failing_files": [
+        "tests/test_native.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-06",
+      "failing_files": [
+        "tests/test_output.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-07",
+      "failing_files": [
+        "tests/test_dev.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-08",
+      "failing_files": [
+        "tests/test_stdlib.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-09",
+      "failing_files": [],
+      "failed_once": [],
+      "pytest_exit": 0,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-10",
+      "failing_files": [
+        "tests/test_tracebacks.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "structlog-11",
+      "failing_files": [
+        "tests/test_stdlib.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-01",
+      "failing_files": [
+        "glom/test/test_path_and_t.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-02",
+      "failing_files": [
+        "glom/test/test_basic.py",
+        "glom/test/test_cli.py",
+        "glom/test/test_grouping.py",
+        "glom/test/test_path_and_t.py",
+        "glom/test/test_snippets.py",
+        "glom/test/test_streaming.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-03",
+      "failing_files": [
+        "glom/test/test_target_types.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-04",
+      "failing_files": [
+        "glom/test/test_error.py",
+        "glom/test/test_mutation.py",
+        "glom/test/test_path_and_t.py",
+        "glom/test/test_streaming.py",
+        "glom/test/test_target_types.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-05",
+      "failing_files": [
+        "glom/test/test_grouping.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-06",
+      "failing_files": [
+        "glom/test/test_scope_vars.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-07",
+      "failing_files": [
+        "glom/test/test_match.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-08",
+      "failing_files": [
+        "glom/test/test_basic.py",
+        "glom/test/test_cli.py",
+        "glom/test/test_error.py",
+        "glom/test/test_path_and_t.py",
+        "glom/test/test_scope_vars.py",
+        "glom/test/test_snippets.py",
+        "glom/test/test_target_types.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-09",
+      "failing_files": [
+        "glom/test/test_grouping.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "glom-10",
+      "failing_files": [
+        "glom/test/test_match.py"
+      ],
+      "failed_once": [],
+      "pytest_exit": 1,
+      "suite_broken": false
+    }
+  ]
+}

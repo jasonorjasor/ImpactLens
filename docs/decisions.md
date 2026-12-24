@@ -330,6 +330,22 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Limitation: the idea came from the second set, so its gain there (first pick 16 to 24, top five 23 to 24, every failing file 20 to 21 of 25) is not a fair test. The first set did not change: 17, 20, and 14 of 23. A new frozen set has to confirm it. A project whose tests are not named after its files, such as SQLModel, gains nothing.
 - Evidence: a test for tied imports and one for tied calls failed first, then passed; a guard test keeps a matching name below a closer link. In the nine real pull requests, only the order of one list changed: for fastapi-users #1552, which edits `fastapi_users.py`, `test_fastapi_users.py` moved from 10th to 2nd. The three demo reports keep their order.
 
+## 2026-12-23: Freeze small, realistic faults from ten new projects
+
+- Choice: a third mutation set with ten projects and 200 faults, 20 per project. Each fault is one small slip, such as `<` becoming `<=`, `and` becoming `or`, or a removed line. The scoring rules and the list are committed before any test runs on a fault and before ImpactLens sees one. For each project, the first 10 faults that make a test file fail will be scored; the rest are spares.
+- Reason: most faults in the first two sets make a function crash or return at once, and 24 of the 60 contain the words "ImpactLens mutation". They are easier to notice than real mistakes, and the words would give the answer away to an AI model. Both sets have also shaped the ranking, so neither can confirm the matching-name tie-break.
+- Alternative: 100 faults with no spares. Not chosen, because small slips often break no test, and those cannot be scored. Real bugs from project histories would be more realistic, but few come with a recorded list of the tests they broke.
+- Limitation: the projects were picked by hand, not at random. A random slip is still not a real pull request, which usually changes several places at once. Only tests that run without a network or a web framework's own setup are included.
+- Evidence: the new tests failed first, then passed. On the six older projects, 2,413 possible slips all parsed and changed the code. All 200 frozen faults apply to the pinned commits, one per function, with no test files and no words that give them away. No test has been run on any of them yet.
+
+## 2026-12-23: Record what the new faults break, and count a test only if it fails twice
+
+- Choice: `docker_groundtruth.py` puts each fault in a new container with no network, runs the project's tests, then runs the failing files again. A file counts only if it fails both times. A crash or timeout is repeated alone. Hypothesis no longer looks for the simplest failing example.
+- Reason: running many suites at once had already made two unmodified projects fail. An answer key with chance failures would punish every method for tests the fault did not break.
+- Alternative: a longer time limit instead of turning that search off. Not chosen, because one fault was still running after five minutes, and the search does not change whether a test fails.
+- Limitation: 96 faults will be scored, not 100, because only 6 of hypercorn's 20 broke a test. 18 of the 96 break more than five files, so no method can get those right on the main measure. polyfactory makes random data without a fixed seed, so a fault that breaks a test only sometimes may be missed.
+- Evidence: the unmodified projects passed twice under the same load. The first pass recorded three cattrs faults as broken suites; two of them were slow, real failures of 16 and 10 files. After the fix, 55 of 57 repeated faults gave the same files, and the other two were those. A separate script matched on 22 of 22 faults from the other projects. ImpactLens has not been run on this set.
+
 ## 2026-12-24: Look for skipped folders only inside the project, and report a malformed link
 
 - Choice: a working-tree comparison skips folders such as `venv` and `.venv` only when they are inside the project. A location that cannot be read as a link, such as `https://[bad`, now ends with a normal command-line error.

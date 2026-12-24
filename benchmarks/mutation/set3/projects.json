@@ -1,0 +1,151 @@
+{
+  "seed": 20261223,
+  "faults_per_project": 20,
+  "scored_per_project": 10,
+  "projects": [
+    {
+      "id": "cyclopts",
+      "url": "https://github.com/BrianPugh/cyclopts",
+      "commit": "c8cb7678add3bcc9be568fc9bb5c5e8b27edf83e",
+      "version": "5.9.0",
+      "source": "cyclopts",
+      "tests": [
+        "tests"
+      ],
+      "pytest_args": [],
+      "requirements": "-e .[trio,yaml,mkdocs] pytest pytest-mock pytest-timeout pydantic syrupy toml pexpect sphinx"
+    },
+    {
+      "id": "polyfactory",
+      "url": "https://github.com/litestar-org/polyfactory",
+      "commit": "3bb14539383f6cb0f229c14590e733ade2365719",
+      "version": "3.5.0",
+      "source": "polyfactory",
+      "tests": [
+        "tests"
+      ],
+      "pytest_args": [
+        "--hypothesis-seed=0"
+      ],
+      "requirements": "-e .[full] --group test --group dev pydantic[email]"
+    },
+    {
+      "id": "dishka",
+      "url": "https://github.com/reagento/dishka",
+      "commit": "322cafb5867340f3868a7efbc57ca9a64248ee7d",
+      "version": "1.6.0",
+      "source": "src/dishka",
+      "exclude": [
+        "src/dishka/_adaptix"
+      ],
+      "tests": [
+        "tests/unit",
+        "tests/integrations/base"
+      ],
+      "pytest_args": [],
+      "requirements": "-e . -r requirements/test.txt"
+    },
+    {
+      "id": "cattrs",
+      "url": "https://github.com/python-attrs/cattrs",
+      "commit": "150d96fa9ed27bafd5e7be744e236e6e1efc214d",
+      "version": "26.2.1",
+      "source": "src/cattrs",
+      "tests": [
+        "tests"
+      ],
+      "pytest_args": [
+        "-n",
+        "6",
+        "--benchmark-disable",
+        "--hypothesis-seed=0",
+        "--deselect=tests/test_preconf.py::test_tomlkit",
+        "--deselect=tests/test_preconf.py::test_tomlkit_converter"
+      ],
+      "requirements": "-e .[ujson,orjson,msgpack,pyyaml,tomlkit,cbor2,bson,msgspec,tomllib] hypothesis pytest pytest-benchmark pytest-xdist immutables",
+      "environment": {
+        "FAST": "1"
+      },
+      "no_compiler": "immutables"
+    },
+    {
+      "id": "sqlite-utils",
+      "url": "https://github.com/simonw/sqlite-utils",
+      "commit": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564",
+      "version": "4.4",
+      "source": "sqlite_utils",
+      "tests": [
+        "tests"
+      ],
+      "pytest_args": [
+        "--hypothesis-seed=0"
+      ],
+      "requirements": "-e . hypothesis pytest black>=26.3.1 cogapp"
+    },
+    {
+      "id": "cleo",
+      "url": "https://github.com/python-poetry/cleo",
+      "commit": "30df50748e7cf52195cf2f22262b432e6320fe21",
+      "version": "2.1.0",
+      "source": "src/cleo",
+      "tests": [
+        "tests"
+      ],
+      "pytest_args": [],
+      "requirements": "-e . pytest>=8.3.5 pytest-mock>=3.8.2"
+    },
+    {
+      "id": "markdown-it-py",
+      "url": "https://github.com/executablebooks/markdown-it-py",
+      "commit": "08b742a244a729969f627d749039567b9f5789ed",
+      "version": "4.4.0",
+      "source": "markdown_it",
+      "tests": [
+        "tests"
+      ],
+      "pytest_args": [],
+      "requirements": "-e .[linkify,plugins,testing]"
+    },
+    {
+      "id": "hypercorn",
+      "url": "https://github.com/pgjones/hypercorn",
+      "commit": "2ec3e0e6b1bcd97afc0ab8383d5afe298919771f",
+      "version": "0.18.0",
+      "source": "src/hypercorn",
+      "tests": [
+        "tests"
+      ],
+      "pytest_args": [
+        "--hypothesis-seed=0"
+      ],
+      "requirements": "-e .[h3,trio,uvloop] --group dev"
+    },
+    {
+      "id": "structlog",
+      "url": "https://github.com/hynek/structlog",
+      "commit": "3403c4e52671e1945ba2cd354f5b69589c17ef38",
+      "version": "26.1.0",
+      "source": "src/structlog",
+      "tests": [
+        "tests"
+      ],
+      "pytest_args": [],
+      "requirements": "-e . --group tests rich twisted better-exceptions colorama"
+    },
+    {
+      "id": "glom",
+      "url": "https://github.com/mahmoud/glom",
+      "commit": "fd70d3051a6a1bcb5152ec2d8e2cdc8e852f95e6",
+      "version": "25.12.0",
+      "source": "glom",
+      "exclude": [
+        "glom/test"
+      ],
+      "tests": [
+        "glom/test"
+      ],
+      "pytest_args": [],
+      "requirements": "-e . pytest PyYAML"
+    }
+  ]
+}
