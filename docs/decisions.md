@@ -329,3 +329,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative: put every matching name first, above the links. It scored the same on both sets, but it would rank a guess from a name above a call found in the code.
 - Limitation: the idea came from the second set, so its gain there (first pick 16 to 24, top five 23 to 24, every failing file 20 to 21 of 25) is not a fair test. The first set did not change: 17, 20, and 14 of 23. A new frozen set has to confirm it. A project whose tests are not named after its files, such as SQLModel, gains nothing.
 - Evidence: a test for tied imports and one for tied calls failed first, then passed; a guard test keeps a matching name below a closer link. In the nine real pull requests, only the order of one list changed: for fastapi-users #1552, which edits `fastapi_users.py`, `test_fastapi_users.py` moved from 10th to 2nd. The three demo reports keep their order.
+
+## 2026-12-24: Check the running app, not only the tests
+
+- Choice: a `verify` skill for Claude Code in `.claude/skills/verify`. One Node script runs the lint rules, the Python and frontend tests, and a frontend build. It then starts the server and compares three `/analyze` answers with known results.
+- Reason: no local check started the built app and read a report from it. Running pytest directly on the owner's computer also gave 219 errors, all from one locked temp folder, which hid the real results.
+- Alternative: a Python script. Not chosen, because the lint rules reserve starting processes for `run_git_command`, and an exception for a helper was not worth it.
+- Limitation: the app check needs GitHub, and three comparisons do not measure accuracy. It never scores a benchmark set. Nothing in it looks at the page, so the skill asks for a manual look after frontend changes.
+- Evidence: all four parts pass on master, with 352 Python and 98 frontend tests. In a copy with planted faults, lint, Python, and frontend each failed. The app check failed on a dropped caller path and with GitHub blocked. It missed a fault in a return value the app does not use, which the Python tests caught.
