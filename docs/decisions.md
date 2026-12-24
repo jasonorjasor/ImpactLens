@@ -330,6 +330,14 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Limitation: the idea came from the second set, so its gain there (first pick 16 to 24, top five 23 to 24, every failing file 20 to 21 of 25) is not a fair test. The first set did not change: 17, 20, and 14 of 23. A new frozen set has to confirm it. A project whose tests are not named after its files, such as SQLModel, gains nothing.
 - Evidence: a test for tied imports and one for tied calls failed first, then passed; a guard test keeps a matching name below a closer link. In the nine real pull requests, only the order of one list changed: for fastapi-users #1552, which edits `fastapi_users.py`, `test_fastapi_users.py` moved from 10th to 2nd. The three demo reports keep their order.
 
+## 2026-12-24: Look for skipped folders only inside the project, and report a malformed link
+
+- Choice: a working-tree comparison skips folders such as `venv` and `.venv` only when they are inside the project. A location that cannot be read as a link, such as `https://[bad`, now ends with a normal command-line error.
+- Reason: the skip rule read the whole path on the computer. A project stored in `.../venv/shop` therefore had every current file skipped, without an error, so the report listed the change but suggested no tests. The malformed link printed a Python traceback.
+- Alternative: warn when no Python file is found. Not chosen, because the files were there and should be analyzed. For the link, catching every `ValueError` in the command line was not chosen, because it could hide a real bug.
+- Limitation: a project that keeps its own source in a folder named `venv` still has that folder skipped, with no message. A malformed link gets the same message as any unsupported link, "Only public HTTPS GitHub URLs are supported".
+- Evidence: a test for each bug failed first, then passed. Guard tests keep a `venv` or `.venv` folder inside the project skipped, and keep local folders, including `C:\project`, from being read as links. All nine pinned cases are identical, but they compare commits and never use the skip rule, so the working-tree output of ImpactLens, FastAPI, and pytest (189 files) was also compared, and it is identical.
+
 ## 2026-12-24: Download missing files in one request
 
 - Choice: Before reading a commit, `analyze_commit` lists the Python files that the clone does not have yet and fetches them together (`git_reader.fetch_missing_files`).

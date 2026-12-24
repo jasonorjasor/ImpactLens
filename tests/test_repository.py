@@ -60,6 +60,29 @@ def test_analyzes_nested_python_files_and_keeps_paths(tmp_path):
     assert report["errors"] == []
 
 
+@pytest.mark.parametrize("parent", ["venv", ".venv"])
+def test_analyzes_a_project_stored_under_an_excluded_folder_name(tmp_path, parent):
+    source_root = tmp_path / parent / "shop"
+    source_root.mkdir(parents=True)
+    (source_root / "cart.py").write_text("def total():\n    return 1\n", encoding="utf-8")
+
+    report = analyze_repository(source_root)
+
+    assert [file["path"] for file in report["files"]] == ["cart.py"]
+
+
+@pytest.mark.parametrize("folder", ["venv", ".venv"])
+def test_skips_an_excluded_folder_inside_the_project(tmp_path, folder):
+    installed = tmp_path / "shop" / folder / "Lib"
+    installed.mkdir(parents=True)
+    (installed / "package.py").write_text("def installed():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "shop" / "cart.py").write_text("def total():\n    return 1\n", encoding="utf-8")
+
+    report = analyze_repository(tmp_path / "shop")
+
+    assert [file["path"] for file in report["files"]] == ["cart.py"]
+
+
 def test_assigns_stable_ids_and_resolves_unique_cross_file_calls(tmp_path):
     source_root = tmp_path / "repo"
     source_root.mkdir()
