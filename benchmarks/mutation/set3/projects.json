@@ -24,7 +24,9 @@
       "tests": [
         "tests"
       ],
-      "pytest_args": [],
+      "pytest_args": [
+        "--hypothesis-seed=0"
+      ],
       "requirements": "-e .[full] --group test --group dev pydantic[email]"
     },
     {

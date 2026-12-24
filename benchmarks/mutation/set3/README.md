@@ -30,6 +30,10 @@ some of their faults contain the words "ImpactLens mutation".
   one test file fail. The rest are spares. A project may end up with fewer.
 - Rerun a crash or timeout on its own. If it happens again, record it as a broken
   suite and move to the next fault.
+- Added after the list, before any test ran on a fault: a test file counts as
+  failing only if it fails twice, once with every test and once when the failing
+  files run again. This keeps out tests that fail by chance or because the
+  computer was busy. Files that fail only once are listed under `failed_once`.
 - Main measure: every failing test file is among the first five suggestions. A
   fault that breaks more than five files is a miss for every method.
 - Do not change the list, or tune ranking on it, after seeing a result.
@@ -76,11 +80,15 @@ network. `Dockerfile` expects the project's files as `source.tar`:
     git -C CHECKOUT archive --format=tar HEAD > source.tar
     docker build --build-arg REQUIREMENTS="..." --build-arg PRETEND=VERSION -t impactlens-set3-ID .
 
-For cattrs, also pass `--build-arg NO_COMPILER=immutables`.
+For cattrs, also pass `--build-arg NO_COMPILER=immutables`. Then record which test
+files each fault breaks:
+
+    python -m benchmarks.mutation.docker_groundtruth CHECKOUTS --set benchmarks/mutation/set3
 
 - Keep each project's own pytest options. cyclopts uses them to skip slow tests.
 - Hypothesis picks random inputs, so its seed is fixed. cattrs also uses its own
-  fast mode (`FAST=1`).
+  fast mode (`FAST=1`). polyfactory also makes random data with no fixed seed, so
+  a fault there can break a test on some runs and not others.
 - cattrs needs about 820 MB with six workers. With 2 GB for Docker, running all
   ten projects at once made one cattrs run crash and one cyclopts test time out.
   Both passed when run with less going on.
