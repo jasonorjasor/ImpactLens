@@ -321,3 +321,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative: upload a picture on LinkedIn only. Not chosen, because every other place the link is shared would still show no picture.
 - Limitation: the picture is a saved file, so it needs replacing when the map changes. Sites keep old previews for a while.
 - Evidence: a new test failed first, then passed. It checks that the named picture exists.
+
+## 2026-12-23: Compare with file names, and let a matching name break a tie
+
+- Choice: the mutation benchmark now also scores a simple rule that reads no code: run the test file named after the changed file first. It counts three things: whether the first pick fails, whether the top five hold a failing file, and whether they hold every failing file. In the ranking, a test file named after a changed file comes first among equal links. Links still decide first: a matching name never passes a closer link, and never adds a file.
+- Reason: 23 of 25 in the top five sounds strong until it is compared. File names alone also reach 23 of 25, and 20 of 23 on the first set, the same as ImpactLens. Their first pick was right 21 times against 16, because ImpactLens ordered equal links from A to Z.
+- Alternative: put every matching name first, above the links. It scored the same on both sets, but it would rank a guess from a name above a call found in the code.
+- Limitation: the idea came from the second set, so its gain there (first pick 16 to 24, top five 23 to 24, every failing file 20 to 21 of 25) is not a fair test. The first set did not change: 17, 20, and 14 of 23. A new frozen set has to confirm it. A project whose tests are not named after its files, such as SQLModel, gains nothing.
+- Evidence: a test for tied imports and one for tied calls failed first, then passed; a guard test keeps a matching name below a closer link. In the nine real pull requests, only the order of one list changed: for fastapi-users #1552, which edits `fastapi_users.py`, `test_fastapi_users.py` moved from 10th to 2nd. The three demo reports keep their order.

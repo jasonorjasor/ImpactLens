@@ -1,20 +1,33 @@
 """Rank the test files a change may affect and keep the evidence for each one."""
 
+from pathlib import PurePosixPath
+
 from .domain import Link
 from .graph import caller_chains, caller_distances, import_dependents
 
 MAX_TEST_LINKS = 5000
 
 
+def plain_name(path):
+    """What a file is about, by its name: tests/test_trusted_host.py and trustedhost.py both give trustedhost."""
+    stem = PurePosixPath(path).stem.lower().removeprefix("test_").removesuffix("_test")
+    return "".join(filter(str.isalnum, stem))
+
+
 def suggest_test_files(version):
     """Rank test files for a change: edited test files, then tests reached through calls (fewest
     steps first), then test files that only load the changed code through imports (fewest imports
     first). Import-only suggestions are possible effects; they keep a missed call from hiding a test.
+    A test file named after a changed file comes first among equals.
     """
     source = version.source
     suggestions = {}
+    changed_names = {plain_name(path) for path in version.changed_paths - version.test_files}
 
-    for path in sorted(version.changed_paths & version.test_files):
+    def tie_break(path):
+        return plain_name(path) not in changed_names, path
+
+    for path in sorted(version.changed_paths & version.test_files, key=tie_break):
         suggestions[path] = {"path": path, "reason": "edited", "distance": 0, "source": source}
 
     traced = {}
@@ -26,12 +39,12 @@ def suggest_test_files(version):
             entry = traced.setdefault(test["path"], {"distance": distance, "tests": set()})
             entry["distance"] = min(entry["distance"], distance)
             entry["tests"].add(test["qualname"])
-    for path, entry in sorted(traced.items(), key=lambda item: (item[1]["distance"], item[0])):
+    for path, entry in sorted(traced.items(), key=lambda item: (item[1]["distance"], tie_break(item[0]))):
         suggestions[path] = {"path": path, "reason": "call", "distance": entry["distance"],
                              "tests": sorted(entry["tests"]), "source": source}
 
     dependents = import_dependents(version.changed_paths & version.paths, version.imports)
-    for path, chain in sorted(dependents.items(), key=lambda item: (len(item[1]), item[0])):
+    for path, chain in sorted(dependents.items(), key=lambda item: (len(item[1]), tie_break(item[0]))):
         if path in version.test_files and path not in suggestions:
             suggestions[path] = {"path": path, "reason": "import", "distance": len(chain) - 1,
                                  "via": chain, "source": source}

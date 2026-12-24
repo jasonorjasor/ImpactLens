@@ -100,7 +100,7 @@ function compareScores(left, right) {
 
 /** Start with the non-test change that reaches the most edited or traced test files, then the most
  * test files overall, then the best-ranked top test file. A single function wins a tie with its file.
- * (The whole pull request's #1 is not used alone: edited test files tie and are ordered by path.) */
+ * (The whole pull request's #1 is not used alone: edited test files tie, so their order says little.) */
 export function defaultSelection(report, targets = changeTargets(report)) {
   let chosen = null
   let chosenScore = null

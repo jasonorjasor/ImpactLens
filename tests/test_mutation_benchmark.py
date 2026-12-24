@@ -2,6 +2,7 @@ import ast
 
 from benchmarks.mutation.choose import candidates, mutate
 from benchmarks.mutation.groundtruth import context_file
+from benchmarks.mutation.score import rank_by_name, score
 
 SOURCE = '''from typing import overload
 
@@ -54,3 +55,26 @@ def test_coverage_contexts_map_to_test_files():
     assert context_file("tests/test_client.py::TestClient::test_get|run", modules) == "tests/test_client.py"
     assert context_file("tests.test_client.TestClient.test_get", modules) == "tests/test_client.py"
     assert context_file("helpers.setup", modules) is None
+
+
+def test_file_name_baseline_ranks_the_same_name_then_similar_names():
+    tests = ["tests/test_app.py", "tests/test_host.py", "tests/test_trusted_host.py", "tests/test_trusted_host_errors.py"]
+
+    assert rank_by_name("pkg/trustedhost.py", tests) == [
+        "tests/test_trusted_host.py", "tests/test_host.py", "tests/test_trusted_host_errors.py", "tests/test_app.py"]
+
+
+def test_score_counts_the_first_pick_and_every_failing_file():
+    def row(suggested, failing, suite_broken=False):
+        return {"P": suggested, "F": set(failing), "C": set(), "suite_broken": suite_broken}
+
+    result = score([
+        row(["a", "b"], ["a", "b"]),
+        row(["x", "a", "y", "z", "w", "b"], ["a", "b"]),
+        row(["x"], []),
+        row(["a"], ["a"], suite_broken=True),
+    ])
+
+    assert result["mutations_where_the_first_suggestion_fails"] == {"hit": 1, "total": 2, "rate": 0.5}
+    assert result["mutations_with_a_failing_file_in_top_5"] == {"hit": 2, "total": 2, "rate": 1.0}
+    assert result["mutations_with_every_failing_file_in_top_5"] == {"hit": 1, "total": 2, "rate": 0.5}

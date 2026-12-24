@@ -79,7 +79,7 @@ For routine use, replace `master` with a reviewed commit SHA.
 
 The benchmark breaks one function on purpose, runs the tests to see which fail, and checks
 whether ImpactLens suggested them. The three outside projects and their 30 changes were
-fixed before scoring, so nothing was tuned to them.
+fixed before scoring.
 
 - **It found every test file that failed**: 40 of 40 failing results, across 22 distinct
   test files.
@@ -87,6 +87,19 @@ fixed before scoring, so nothing was tuned to them.
   the 25 changes that broke a test (16 of 18 without a project that has only three test files).
 - **It also suggests files you do not need**: about one in five suggested files runs the
   changed code, so read the list as ranked, not minimal.
+
+A simpler rule reads no code at all: if `gzip.py` changed, run `test_gzip.py`. It does almost
+as well, and its first pick was better, so ImpactLens now uses matching names to break ties.
+
+| Of the 25 changes that broke a test | First pick fails | A failing file in the top 5 | Every failing file in the top 5 |
+| --- | ---: | ---: | ---: |
+| File names only | 21 | 23 | 18 |
+| ImpactLens without names | 16 | 23 | 20 |
+| ImpactLens now | 24 | 24 | 21 |
+
+**The last row is not a fair test**, because the idea came from these same results. On an
+earlier set of 23 changes it made no difference. ImpactLens helps most when a change breaks a
+test with a different name; file names win when many tests load the changed file equally.
 
 [Benchmark details](benchmarks/mutation/set2/README.md)
 

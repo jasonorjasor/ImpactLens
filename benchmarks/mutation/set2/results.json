@@ -1,35 +1,209 @@
 {
   "views": {
+    "file names only": {
+      "overall": {
+        "mutations": 30,
+        "suggested_files": 720,
+        "coverage_recall": {
+          "hit": 58,
+          "total": 58,
+          "rate": 1.0
+        },
+        "coverage_precision": {
+          "hit": 58,
+          "total": 720,
+          "rate": 0.081
+        },
+        "failure_recall": {
+          "hit": 40,
+          "total": 40,
+          "rate": 1.0
+        },
+        "mutations_with_a_failing_file_suggested": {
+          "hit": 25,
+          "total": 25,
+          "rate": 1.0
+        },
+        "mutations_where_the_first_suggestion_fails": {
+          "hit": 21,
+          "total": 25,
+          "rate": 0.84
+        },
+        "mutations_with_a_failing_file_in_top_5": {
+          "hit": 23,
+          "total": 25,
+          "rate": 0.92
+        },
+        "mutations_with_every_failing_file_in_top_5": {
+          "hit": 18,
+          "total": 25,
+          "rate": 0.72
+        },
+        "mutations_with_no_suggestion": 0
+      },
+      "projects": {
+        "starlette": {
+          "mutations": 10,
+          "suggested_files": 310,
+          "coverage_recall": {
+            "hit": 37,
+            "total": 37,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 37,
+            "total": 310,
+            "rate": 0.119
+          },
+          "failure_recall": {
+            "hit": 20,
+            "total": 20,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 3,
+            "total": 9,
+            "rate": 0.333
+          },
+          "mutations_with_no_suggestion": 0
+        },
+        "python-multipart": {
+          "mutations": 10,
+          "suggested_files": 30,
+          "coverage_recall": {
+            "hit": 10,
+            "total": 10,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 10,
+            "total": 30,
+            "rate": 0.333
+          },
+          "failure_recall": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 5,
+            "total": 7,
+            "rate": 0.714
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_no_suggestion": 0
+        },
+        "pydantic-extra-types": {
+          "mutations": 10,
+          "suggested_files": 380,
+          "coverage_recall": {
+            "hit": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 11,
+            "total": 380,
+            "rate": 0.029
+          },
+          "failure_recall": {
+            "hit": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_no_suggestion": 0
+        }
+      }
+    },
     "traced": {
       "overall": {
         "mutations": 30,
-        "suggested_files": 1,
+        "suggested_files": 5,
         "coverage_recall": {
-          "hit": 1,
+          "hit": 5,
           "total": 58,
-          "rate": 0.017
+          "rate": 0.086
         },
         "coverage_precision": {
-          "hit": 1,
-          "total": 1,
+          "hit": 5,
+          "total": 5,
           "rate": 1.0
         },
         "failure_recall": {
-          "hit": 1,
+          "hit": 5,
           "total": 40,
-          "rate": 0.025
+          "rate": 0.125
         },
         "mutations_with_a_failing_file_suggested": {
-          "hit": 1,
+          "hit": 5,
           "total": 25,
-          "rate": 0.04
+          "rate": 0.2
+        },
+        "mutations_where_the_first_suggestion_fails": {
+          "hit": 5,
+          "total": 25,
+          "rate": 0.2
         },
         "mutations_with_a_failing_file_in_top_5": {
-          "hit": 1,
+          "hit": 5,
           "total": 25,
-          "rate": 0.04
+          "rate": 0.2
         },
-        "mutations_with_no_suggestion": 29
+        "mutations_with_every_failing_file_in_top_5": {
+          "hit": 4,
+          "total": 25,
+          "rate": 0.16
+        },
+        "mutations_with_no_suggestion": 25
       },
       "projects": {
         "starlette": {
@@ -55,7 +229,17 @@
             "total": 9,
             "rate": 0.0
           },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 0,
+            "total": 9,
+            "rate": 0.0
+          },
           "mutations_with_a_failing_file_in_top_5": {
+            "hit": 0,
+            "total": 9,
+            "rate": 0.0
+          },
+          "mutations_with_every_failing_file_in_top_5": {
             "hit": 0,
             "total": 9,
             "rate": 0.0
@@ -64,33 +248,43 @@
         },
         "python-multipart": {
           "mutations": 10,
-          "suggested_files": 0,
+          "suggested_files": 4,
           "coverage_recall": {
-            "hit": 0,
+            "hit": 4,
             "total": 10,
-            "rate": 0.0
+            "rate": 0.4
           },
           "coverage_precision": {
-            "hit": 0,
-            "total": 0,
-            "rate": null
+            "hit": 4,
+            "total": 4,
+            "rate": 1.0
           },
           "failure_recall": {
-            "hit": 0,
+            "hit": 4,
             "total": 9,
-            "rate": 0.0
+            "rate": 0.444
           },
           "mutations_with_a_failing_file_suggested": {
-            "hit": 0,
+            "hit": 4,
             "total": 7,
-            "rate": 0.0
+            "rate": 0.571
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 4,
+            "total": 7,
+            "rate": 0.571
           },
           "mutations_with_a_failing_file_in_top_5": {
-            "hit": 0,
+            "hit": 4,
             "total": 7,
-            "rate": 0.0
+            "rate": 0.571
           },
-          "mutations_with_no_suggestion": 10
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 3,
+            "total": 7,
+            "rate": 0.429
+          },
+          "mutations_with_no_suggestion": 6
         },
         "pydantic-extra-types": {
           "mutations": 10,
@@ -115,7 +309,17 @@
             "total": 9,
             "rate": 0.111
           },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 1,
+            "total": 9,
+            "rate": 0.111
+          },
           "mutations_with_a_failing_file_in_top_5": {
+            "hit": 1,
+            "total": 9,
+            "rate": 0.111
+          },
+          "mutations_with_every_failing_file_in_top_5": {
             "hit": 1,
             "total": 9,
             "rate": 0.111
@@ -124,7 +328,7 @@
         }
       }
     },
-    "all": {
+    "all, ties from A to Z": {
       "overall": {
         "mutations": 30,
         "suggested_files": 314,
@@ -148,10 +352,20 @@
           "total": 25,
           "rate": 1.0
         },
+        "mutations_where_the_first_suggestion_fails": {
+          "hit": 16,
+          "total": 25,
+          "rate": 0.64
+        },
         "mutations_with_a_failing_file_in_top_5": {
           "hit": 23,
           "total": 25,
           "rate": 0.92
+        },
+        "mutations_with_every_failing_file_in_top_5": {
+          "hit": 20,
+          "total": 25,
+          "rate": 0.8
         },
         "mutations_with_no_suggestion": 0
       },
@@ -179,10 +393,20 @@
             "total": 9,
             "rate": 1.0
           },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 4,
+            "total": 9,
+            "rate": 0.444
+          },
           "mutations_with_a_failing_file_in_top_5": {
             "hit": 7,
             "total": 9,
             "rate": 0.778
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 4,
+            "total": 9,
+            "rate": 0.444
           },
           "mutations_with_no_suggestion": 0
         },
@@ -209,7 +433,17 @@
             "total": 7,
             "rate": 1.0
           },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 4,
+            "total": 7,
+            "rate": 0.571
+          },
           "mutations_with_a_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_every_failing_file_in_top_5": {
             "hit": 7,
             "total": 7,
             "rate": 1.0
@@ -239,7 +473,181 @@
             "total": 9,
             "rate": 1.0
           },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
           "mutations_with_a_failing_file_in_top_5": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_no_suggestion": 0
+        }
+      }
+    },
+    "all": {
+      "overall": {
+        "mutations": 30,
+        "suggested_files": 314,
+        "coverage_recall": {
+          "hit": 58,
+          "total": 58,
+          "rate": 1.0
+        },
+        "coverage_precision": {
+          "hit": 58,
+          "total": 314,
+          "rate": 0.185
+        },
+        "failure_recall": {
+          "hit": 40,
+          "total": 40,
+          "rate": 1.0
+        },
+        "mutations_with_a_failing_file_suggested": {
+          "hit": 25,
+          "total": 25,
+          "rate": 1.0
+        },
+        "mutations_where_the_first_suggestion_fails": {
+          "hit": 24,
+          "total": 25,
+          "rate": 0.96
+        },
+        "mutations_with_a_failing_file_in_top_5": {
+          "hit": 24,
+          "total": 25,
+          "rate": 0.96
+        },
+        "mutations_with_every_failing_file_in_top_5": {
+          "hit": 21,
+          "total": 25,
+          "rate": 0.84
+        },
+        "mutations_with_no_suggestion": 0
+      },
+      "projects": {
+        "starlette": {
+          "mutations": 10,
+          "suggested_files": 224,
+          "coverage_recall": {
+            "hit": 37,
+            "total": 37,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 37,
+            "total": 224,
+            "rate": 0.165
+          },
+          "failure_recall": {
+            "hit": 20,
+            "total": 20,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 5,
+            "total": 9,
+            "rate": 0.556
+          },
+          "mutations_with_no_suggestion": 0
+        },
+        "python-multipart": {
+          "mutations": 10,
+          "suggested_files": 30,
+          "coverage_recall": {
+            "hit": 10,
+            "total": 10,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 10,
+            "total": 30,
+            "rate": 0.333
+          },
+          "failure_recall": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_no_suggestion": 0
+        },
+        "pydantic-extra-types": {
+          "mutations": 10,
+          "suggested_files": 60,
+          "coverage_recall": {
+            "hit": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 11,
+            "total": 60,
+            "rate": 0.183
+          },
+          "failure_recall": {
+            "hit": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_every_failing_file_in_top_5": {
             "hit": 9,
             "total": 9,
             "rate": 1.0
@@ -254,11 +662,11 @@
       "id": "starlette-01",
       "suggested": [
         {
-          "path": "tests/test_config.py",
+          "path": "tests/test_datastructures.py",
           "reason": "import"
         },
         {
-          "path": "tests/test_datastructures.py",
+          "path": "tests/test_config.py",
           "reason": "import"
         },
         {
@@ -378,7 +786,7 @@
           "reason": "import"
         }
       ],
-      "first_failing_rank": 2,
+      "first_failing_rank": 1,
       "suite_broken": false
     },
     {
@@ -516,11 +924,11 @@
       "id": "starlette-03",
       "suggested": [
         {
-          "path": "tests/test_config.py",
+          "path": "tests/test_datastructures.py",
           "reason": "import"
         },
         {
-          "path": "tests/test_datastructures.py",
+          "path": "tests/test_config.py",
           "reason": "import"
         },
         {
@@ -640,12 +1048,16 @@
           "reason": "import"
         }
       ],
-      "first_failing_rank": 2,
+      "first_failing_rank": 1,
       "suite_broken": false
     },
     {
       "id": "starlette-04",
       "suggested": [
+        {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
         {
           "path": "tests/middleware/test_base.py",
           "reason": "import"
@@ -680,10 +1092,6 @@
         },
         {
           "path": "tests/test_testclient.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_websockets.py",
           "reason": "import"
         },
         {
@@ -793,6 +1201,10 @@
       "id": "starlette-06",
       "suggested": [
         {
+          "path": "tests/test_websockets.py",
+          "reason": "import"
+        },
+        {
           "path": "tests/middleware/test_base.py",
           "reason": "import"
         },
@@ -826,10 +1238,6 @@
         },
         {
           "path": "tests/test_testclient.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_websockets.py",
           "reason": "import"
         },
         {
@@ -917,18 +1325,18 @@
           "reason": "import"
         }
       ],
-      "first_failing_rank": 10,
+      "first_failing_rank": 1,
       "suite_broken": false
     },
     {
       "id": "starlette-07",
       "suggested": [
         {
-          "path": "tests/middleware/test_cors.py",
+          "path": "tests/middleware/test_gzip.py",
           "reason": "import"
         },
         {
-          "path": "tests/middleware/test_gzip.py",
+          "path": "tests/middleware/test_cors.py",
           "reason": "import"
         },
         {
@@ -943,6 +1351,10 @@
       "id": "starlette-08",
       "suggested": [
         {
+          "path": "tests/test_requests.py",
+          "reason": "import"
+        },
+        {
           "path": "tests/middleware/test_base.py",
           "reason": "import"
         },
@@ -1011,10 +1423,6 @@
           "reason": "import"
         },
         {
-          "path": "tests/test_requests.py",
-          "reason": "import"
-        },
-        {
           "path": "tests/test_responses.py",
           "reason": "import"
         },
@@ -1067,18 +1475,18 @@
           "reason": "import"
         }
       ],
-      "first_failing_rank": 2,
+      "first_failing_rank": 1,
       "suite_broken": false
     },
     {
       "id": "starlette-09",
       "suggested": [
         {
-          "path": "tests/test_applications.py",
+          "path": "tests/test_staticfiles.py",
           "reason": "import"
         },
         {
-          "path": "tests/test_staticfiles.py",
+          "path": "tests/test_applications.py",
           "reason": "import"
         }
       ],
@@ -1221,7 +1629,7 @@
       "suggested": [
         {
           "path": "tests/test_multipart.py",
-          "reason": "import"
+          "reason": "call"
         },
         {
           "path": "tests/test_benchmarks.py",
@@ -1239,99 +1647,42 @@
       "id": "python-multipart-02",
       "suggested": [
         {
+          "path": "tests/test_multipart.py",
+          "reason": "call"
+        },
+        {
           "path": "tests/test_benchmarks.py",
           "reason": "import"
         },
         {
           "path": "tests/test_file.py",
           "reason": "import"
-        },
-        {
-          "path": "tests/test_multipart.py",
-          "reason": "import"
         }
       ],
-      "first_failing_rank": 3,
+      "first_failing_rank": 1,
       "suite_broken": false
     },
     {
       "id": "python-multipart-03",
       "suggested": [
         {
-          "path": "tests/test_benchmarks.py",
-          "reason": "import"
-        },
-        {
           "path": "tests/test_file.py",
-          "reason": "import"
+          "reason": "call"
         },
         {
           "path": "tests/test_multipart.py",
           "reason": "import"
+        },
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
         }
       ],
-      "first_failing_rank": 2,
+      "first_failing_rank": 1,
       "suite_broken": false
     },
     {
       "id": "python-multipart-04",
-      "suggested": [
-        {
-          "path": "tests/test_benchmarks.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_file.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_multipart.py",
-          "reason": "import"
-        }
-      ],
-      "first_failing_rank": 3,
-      "suite_broken": false
-    },
-    {
-      "id": "python-multipart-05",
-      "suggested": [
-        {
-          "path": "tests/test_benchmarks.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_file.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_multipart.py",
-          "reason": "import"
-        }
-      ],
-      "first_failing_rank": null,
-      "suite_broken": false
-    },
-    {
-      "id": "python-multipart-06",
-      "suggested": [
-        {
-          "path": "tests/test_benchmarks.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_file.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_multipart.py",
-          "reason": "import"
-        }
-      ],
-      "first_failing_rank": 2,
-      "suite_broken": false
-    },
-    {
-      "id": "python-multipart-07",
       "suggested": [
         {
           "path": "tests/test_multipart.py",
@@ -1350,8 +1701,12 @@
       "suite_broken": false
     },
     {
-      "id": "python-multipart-08",
+      "id": "python-multipart-05",
       "suggested": [
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        },
         {
           "path": "tests/test_benchmarks.py",
           "reason": "import"
@@ -1359,28 +1714,81 @@
         {
           "path": "tests/test_file.py",
           "reason": "import"
-        },
+        }
+      ],
+      "first_failing_rank": null,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-06",
+      "suggested": [
         {
           "path": "tests/test_multipart.py",
           "reason": "import"
+        },
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
         }
       ],
-      "first_failing_rank": 3,
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-07",
+      "suggested": [
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "call"
+        },
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
+      "suite_broken": false
+    },
+    {
+      "id": "python-multipart-08",
+      "suggested": [
+        {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_benchmarks.py",
+          "reason": "import"
+        },
+        {
+          "path": "tests/test_file.py",
+          "reason": "import"
+        }
+      ],
+      "first_failing_rank": 1,
       "suite_broken": false
     },
     {
       "id": "python-multipart-09",
       "suggested": [
         {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        },
+        {
           "path": "tests/test_benchmarks.py",
           "reason": "import"
         },
         {
           "path": "tests/test_file.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_multipart.py",
           "reason": "import"
         }
       ],
@@ -1391,15 +1799,15 @@
       "id": "python-multipart-10",
       "suggested": [
         {
+          "path": "tests/test_multipart.py",
+          "reason": "import"
+        },
+        {
           "path": "tests/test_benchmarks.py",
           "reason": "import"
         },
         {
           "path": "tests/test_file.py",
-          "reason": "import"
-        },
-        {
-          "path": "tests/test_multipart.py",
           "reason": "import"
         }
       ],
@@ -1607,11 +2015,11 @@
       "id": "pydantic-extra-types-04",
       "suggested": [
         {
-          "path": "tests/test_json_schema.py",
+          "path": "tests/test_phone_numbers.py",
           "reason": "import"
         },
         {
-          "path": "tests/test_phone_numbers.py",
+          "path": "tests/test_json_schema.py",
           "reason": "import"
         },
         {
@@ -1619,7 +2027,7 @@
           "reason": "import"
         }
       ],
-      "first_failing_rank": 2,
+      "first_failing_rank": 1,
       "suite_broken": false
     },
     {
@@ -1705,11 +2113,11 @@
       "id": "pydantic-extra-types-10",
       "suggested": [
         {
-          "path": "tests/test_json_schema.py",
+          "path": "tests/test_pendulum_dt.py",
           "reason": "import"
         },
         {
-          "path": "tests/test_pendulum_dt.py",
+          "path": "tests/test_json_schema.py",
           "reason": "import"
         }
       ],

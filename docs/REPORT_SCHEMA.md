@@ -45,7 +45,8 @@ They indicate possible dependencies, not runtime failures or tests that were run
   the chain of file paths from the changed file). Import edges include packages
   loaded on the way and a `conftest.py` whose fixtures the file requests by
   parameter name or that has an autouse fixture. `call` entries come before
-  `import` entries; within each, smaller distances come first. `import` entries
+  `import` entries; within each, smaller distances come first. Among equals, a file
+  named after a changed file comes first (`test_gzip.py` for `gzip.py`). `import` entries
   are possible effects: the file loads the changed code but may not run it.
   Each entry also has `links`, every connection from a changed function or file to
   that test file: `kind` (`edited`, `call`, or `import`), `changed` (a changed
