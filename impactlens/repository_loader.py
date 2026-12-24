@@ -184,7 +184,7 @@ def enforce_repository_size(repository, max_bytes):
 @contextmanager
 def open_repository(location, base_commit=None, target_commit=None, max_bytes=MAX_REPOSITORY_BYTES, fetch_refs=()):
     location = str(location)
-    parsed = urlparse(location)
+    parsed = _parse(location)
     is_url = bool(parsed.scheme and parsed.netloc)
 
     if not is_url:
