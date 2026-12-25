@@ -1,10 +1,10 @@
 # ImpactLens
 
-**You changed one Python function. Which test should you run first?**
+**You changed one Python function. What else uses it, and which test should you run first?**
 
-ImpactLens reads the change and draws a map: the changed function in the middle, the tests
-connected to it around it, and the line of code behind each connection. The closer a test
-sits, the sooner to run it.
+ImpactLens reads the change and draws a map: the changed function on the left, the code that
+uses it in the middle, and the tests that reach it on the right. Select any box to see the
+line of code behind its connection.
 
 [![ImpactLens sorts 18 test files around a one-line change, then moves in on the test to run first and the line that calls the change](docs/demo/impactlens-loop.webp)](https://www.youtube.com/watch?v=afL2LTuP2Ws)
 
@@ -14,15 +14,14 @@ In a small project, just run every test.
 
 ## How to read the map
 
-![The map for a one-line change: the changed function in the middle, the tests to run first in a dark zone around it, and weaker links further out](docs/demo/test-map.png)
+![The map for a one-line change: the changed function on the left, six functions in three files that use it in the middle, and four test files on the right](docs/demo/code-map.svg)
 
 - **Blue box**: the code that changed.
-- **Yellow box**: the test file to run first.
-- **Dark zone, solid lines**: tests that call the change, directly or through other functions, and test files the change edits.
-- **Pale zone, dotted lines**: tests that only load the changed file. This is a weaker link, kept so a missed call does not hide a test.
-- **How they connect**: every function and file between the change and a test.
+- **Middle**: the code that uses it, grouped by file. Each arrow leads from a function to one that calls it.
+- **Right**: the test files that reach the change, or that the change edits. **Yellow** is the one to run first.
+- **"14 test files only load this file"**: a weaker link, kept so a missed call does not hide a test. Select it to open **Tests**, the view in the video, where the closest tests sit nearest the change.
 
-Select any box to see the lines of code behind it.
+Code with no arrow to a test may still be tested. ImpactLens does not yet follow some calls, such as methods on pytest fixtures.
 
 ## Try it on your own code
 

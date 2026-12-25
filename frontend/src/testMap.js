@@ -65,11 +65,38 @@ function best(links) {
     .reduce((found, link) => (!found || link.distance < found.distance ? link : found), null)
 }
 
+/** The call paths in the report that start at the selected change. */
+export function pathsFrom(report, selection) {
+  return (report.evidence_paths || []).filter(({ source, symbols }) => (selection.kind === 'all'
+    || (selection.kind === 'file' ? symbols[0].startsWith(`${selection.path}::`) : symbols[0] === selection.id && source === selection.source)))
+}
+
+/** Whether app code, not only tests and their helpers, was found that calls the selected change. */
+export function usesInCode(report, selection) {
+  return pathsFrom(report, selection)
+    .some(({ symbols }) => symbols.slice(1).some((id) => !id.endsWith(' (cycle)') && !isTestPath(symbolLabel(id).file)))
+}
+
+/** For each file, the shortest current path from the selected change to code inside it. */
+function pathsInto(report, selection) {
+  const found = new Map()
+  for (const { source, symbols } of pathsFrom(report, selection)) {
+    if (source === 'base') continue
+    for (const [index, id] of symbols.entries()) {
+      const { file } = symbolLabel(id)
+      if (index && !id.endsWith(' (cycle)') && !(found.get(file)?.chain.length <= index + 1)) found.set(file, { source, chain: symbols.slice(0, index + 1) })
+    }
+  }
+  return found
+}
+
 /** Test files connected to the selected change, ranked like milestone 2: edited test files, then
  * traced calls (fewest steps first), then import-only files (fewest imports first). Inside each group,
- * a traced call comes before an import-only connection. Ties keep the whole pull request's order. */
+ * a traced call comes before an import-only connection. Ties keep the whole pull request's order.
+ * `helper` is a call from the file's own helper or fixture; it does not change the rank. */
 export function rankedTests(report, selection) {
   const items = []
+  const reached = pathsInto(report, selection)
   for (const [index, suggestion] of (report.test_suggestions || []).entries()) {
     const links = linksFor(selection, suggestion)
     if (!links.length) continue
@@ -79,6 +106,7 @@ export function rankedTests(report, selection) {
     const connection = call ? 'call' : imported ? 'import' : 'self'
     items.push({
       path: suggestion.path, globalRank: index + 1, edited, connection, call, imported,
+      helper: connection === 'import' ? reached.get(suggestion.path) : undefined,
       former: (connection === 'call' && call.source === 'base') || (connection === 'import' && imported.source === 'base'),
       distance: connection === 'call' ? call.distance : connection === 'import' ? imported.distance : 0,
       group: edited ? 0 : connection === 'call' ? 1 : 2,
@@ -98,7 +126,7 @@ function compareScores(left, right) {
   return 0
 }
 
-/** Start with the non-test change that reaches the most edited or traced test files, then the most
+/** Start with a non-test change that other code uses, then the one that reaches the most edited or traced test files, then the most
  * test files overall, then the best-ranked top test file. A single function wins a tie with its file.
  * (The whole pull request's #1 is not used alone: edited test files tie, so their order says little.) */
 export function defaultSelection(report, targets = changeTargets(report)) {
@@ -107,7 +135,7 @@ export function defaultSelection(report, targets = changeTargets(report)) {
   for (const candidate of targets.flatMap((target) => [...target.functions, target])) {
     const ranked = rankedTests(report, candidate)
     const top = ranked[0]
-    const score = [candidate.isTest ? 1 : 0, -ranked.filter((item) => item.group < 2).length, -ranked.length,
+    const score = [candidate.isTest ? 1 : 0, usesInCode(report, candidate) ? 0 : 1, -ranked.filter((item) => item.group < 2).length, -ranked.length,
       top ? top.globalRank : Infinity, top?.connection === 'call' ? 0 : 1, candidate.kind === 'file' ? 1 : 0]
     if (!chosenScore || compareScores(score, chosenScore) < 0) {
       chosen = candidate
@@ -157,6 +185,7 @@ export function ringSlots(inner, outer) {
 /** A few words for the map and list. The evidence names the functions or files in between. */
 export function shortLabel(item) {
   if (item.connection === 'self') return 'Contains the change'
+  if (item.helper) return item.edited ? 'Edited · a helper calls it' : 'A helper calls it'
   const isCall = item.connection === 'call'
   const direct = item.distance === 1
   const text = item.former ? (isCall ? 'Called it before' : 'Loaded it before')
@@ -189,6 +218,8 @@ export function runFirstReason(items, selection, changeName) {
     text = first.former
       ? `Before this ${changeName}, it reached ${symbolLabel(first.call.changed).name}()${throughOthers(first.distance)}, which is now deleted.`
       : first.distance === 1 ? `It calls ${code} directly.` : `It reaches ${code}${throughOthers(first.distance)}.`
+  } else if (first.helper) {
+    text = `A helper in it reaches ${code}, but no test function was linked to it.`
   } else {
     text = first.former
       ? `Before this ${changeName}, it loaded a file that is now deleted or moved${indirectly}.`

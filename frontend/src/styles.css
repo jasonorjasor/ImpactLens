@@ -163,11 +163,10 @@ input[aria-invalid="true"] { border-color: #a51b1b; }
 .code-list h3 { margin: 0 0 8px; font-size: 17px; }
 .code-list > ul { margin: 0; padding: 0; list-style: none; }
 .code-list summary { padding: 8px 0; overflow-wrap: anywhere; cursor: pointer; }
+.code-list-detail { display: block; padding-left: 17px; color: #4c5872; font-size: 14px; }
 .code-list ol { margin: 0; padding: 0; list-style: none; font-size: 14px; }
 @media (max-width: 600px) {
   .map-canvas-panel, .ring-legend, .ring-hidden { display: none; }
-  .test-map-main { display: flex; flex-direction: column; }
-  .code-list { order: 1; }
   .code-list { display: block; }
 }
 .import-hint { margin: 0 0 24px; padding: 12px 16px; border: 1px solid #b26a00; border-radius: 4px; background: #fff8ec; font-size: 14px; }
@@ -370,7 +369,7 @@ button.map-box:is(.is-change, .is-target):hover:not(:disabled) { background: #15
   .zone.is-near, .ripple { animation: spread .5s cubic-bezier(.2, .8, .3, 1) backwards; }
   .ripple { animation-delay: .1s; }
   .ripple + .ripple { animation-delay: .2s; }
-  .ring-edge { animation: appear .3s .3s backwards; }
+  .ring-edge, .edge-arrow { animation: appear .3s .3s backwards; }
   .map-box:not(.is-change, .is-target) { animation: appear .3s .2s backwards; }
   @keyframes spread { from { transform: scale(.45); opacity: 0; } }
   @keyframes appear { from { opacity: 0; } }
@@ -382,3 +381,11 @@ button.map-box:is(.is-change, .is-target):hover:not(:disabled) { background: #15
 .map-box.is-name-only .ring-rank { top: 50%; transform: translateY(-50%); }
 .map-box.is-name-only code { line-height: 17px; }
 .map-box.is-code:not(.is-changed) { border-color: #b9c6e6; background: #f7f9ff; box-shadow: none; }
+
+/* The code view: a frame is one file, and its boxes are functions in it. */
+.zone.is-file { fill: #fff; stroke: #b9c6e6; stroke-width: 1; }
+.zone-label.is-file { padding: 0; background: none; color: #4c5872; font: 600 12px/20px Consolas, Menlo, monospace; transform: translateY(-50%); }
+.edge-arrow { fill: var(--change); }
+.edge-arrow.is-import { fill: #9aa6c0; }
+.edge-arrow.is-former { fill: #6b7280; }
+.edge-arrow.is-dim { opacity: .15; }

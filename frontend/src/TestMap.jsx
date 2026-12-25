@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChangedLines, FunctionDescription, FunctionRoutes, FunctionSignature, isSmallChange } from './FunctionDetails.jsx'
 import { findChange, findLocation, findLocations } from './functionFacts.js'
 import MapCanvas from './MapCanvas.jsx'
-import { FAR_LABEL, focusedStart, NEAR_LABEL, overviewScene, ringScene, sceneToSvg, STEP_LIMIT, stepsScene } from './mapScene.js'
+import { codeScene, FAR_LABEL, focusedStart, NEAR_LABEL, overviewScene, ringScene, sceneToSvg, STEP_LIMIT } from './mapScene.js'
 import TestCommand from './TestCommand.jsx'
 import { CallStep, SourceLocation } from './SourceEvidence.jsx'
 import { connectionEvidence, symbolLabel } from './connections.js'
 import { shortCommit } from './pullRequest.js'
 import {
   changeTargets, defaultSelection, fileName, folderName, rankedTests, runFirstReason, selectionLabel, shortLabel,
-  throughOthers, WHOLE_CHANGE,
+  throughOthers, usesInCode, WHOLE_CHANGE,
 } from './testMap.js'
 
 function versionName(report, source) {
@@ -162,7 +162,7 @@ function BoxCard({ report, selection, node, scene, onClose }) {
 
 /** The code between the change and its tests, as a list for screens too small for the map. */
 function CodeList({ report, selection, items, openKey }) {
-  const scene = useMemo(() => stepsScene(report, selection, items), [report, selection, items])
+  const scene = useMemo(() => codeScene(report, selection, items), [report, selection, items])
   const code = scene.nodes.filter((node) => node.kind === 'code' && node.symbol.includes('::'))
   if (!code.length) return null
   return (
@@ -171,7 +171,8 @@ function CodeList({ report, selection, items, openKey }) {
       <ul>{code.map((node) => {
         const edge = scene.edges.find((item) => item.to === node.key && item.callee)
         return <li key={node.key}><details open={node.key === openKey}>
-          <summary><code>{node.name}</code> {node.route || node.detail}</summary>
+          <summary><code>{node.name}</code> <span className="ranked-folder">{node.file.split('/').slice(-2).join('/')}</span>
+            {(node.route || node.detail) && <span className="code-list-detail">{node.route || node.detail}</span>}</summary>
           {edge && <ol><CallStep report={report} source={edge.source} step={connectionEvidence(report, edge.source, [edge.callee, edge.caller])[0]} /></ol>}
         </details></li>
       })}</ul>
@@ -202,12 +203,21 @@ export function TestEvidence({ report, item, selection }) {
       {item.connection === 'self' && <p>This test file contains the selected change.</p>}
       {item.connection === 'call' && <CallEvidence report={report} item={item} />}
       {item.connection === 'import' && item.former && <ImportEvidenceFormer report={report} item={item} />}
-      {item.connection === 'import' && !item.former && <>
+      {item.helper && <HelperEvidence report={report} helper={item.helper} />}
+      {item.connection === 'import' && !item.former && !item.helper && <>
         <p>Loads the changed file {item.imported.chain.some((path) => path.endsWith('conftest.py')) ? 'through imports and a pytest fixture' : item.distance > 1 ? `through ${item.distance} imports` : 'directly'}. No call to {selection.kind === 'function' ? <code>{selection.name}()</code> : 'the changed functions'} was found, so this link is possible, not confirmed.</p>
         <ImportChain report={report} chain={item.imported.chain} source={item.imported.source} />
       </>}
     </div>
   )
+}
+
+function HelperEvidence({ report, helper }) {
+  const { source, chain } = helper
+  return <>
+    <p><code>{symbolLabel(chain.at(-1)).name.split('.').at(-1)}()</code>, a helper or fixture in this file, reaches <code>{symbolLabel(chain[0]).name}()</code>. No test function was linked to it, so this file ranks below the tests that call the change.</p>
+    <ol className="call-evidence-list">{connectionEvidence(report, source, chain).reverse().map((step, index) => <CallStep key={index} report={report} source={source} step={step} />)}</ol>
+  </>
 }
 
 function ImportEvidenceFormer({ report, item }) {
@@ -294,7 +304,7 @@ export default function TestMap({ report, focus }) {
   const [selection, setSelection] = useState(() => focused || defaultSelection(report, targets))
   const items = useMemo(() => (selection ? rankedTests(report, selection) : []), [report, selection])
   const [openPath, setOpenPath] = useState(start?.testPath || null)
-  const [mode, setMode] = useState(start ? 'steps' : 'tests')
+  const [chosenMode, setChosenMode] = useState(start ? 'code' : null)
   const [expanded, setExpanded] = useState(false)
   const [stepLimit, setStepLimit] = useState(start?.limit || STEP_LIMIT)
   const [showImports, setShowImports] = useState(true)
@@ -302,15 +312,16 @@ export default function TestMap({ report, focus }) {
   const [cardKey, setCardKey] = useState(start?.cardKey || null)
   const [showChange, setShowChange] = useState(Boolean(start && !start.cardKey))
   const header = useRef(null)
+  const mode = useMemo(() => chosenMode || (selection && usesInCode(report, selection) ? 'code' : 'tests'), [report, selection, chosenMode])
   const scene = useMemo(() => {
     if (!selection) return null
     const visible = showImports ? items : items.filter((item) => item.group < 2)
     if (selection.kind === 'all') return overviewScene(report, ordered, visible, { expanded })
-    return mode === 'steps' ? stepsScene(report, selection, visible, { limit: stepLimit }) : ringScene(selection, visible, { expanded })
+    return mode === 'code' ? codeScene(report, selection, items, { limit: stepLimit }) : ringScene(selection, visible, { expanded })
   }, [report, selection, ordered, items, mode, expanded, stepLimit, showImports])
   if (!selection) return null
   const isWhole = selection.kind === 'all'
-  const isSteps = !isWhole && mode === 'steps'
+  const isCode = !isWhole && mode === 'code'
   const onlyChange = targets.length === 1 && targets[0].functions.length < 2
   const importCount = items.filter((item) => item.group === 2).length
   const reason = runFirstReason(items, selection, changeName)
@@ -325,10 +336,10 @@ export default function TestMap({ report, focus }) {
     setExpanded(false)
     setStepLimit(STEP_LIMIT)
   }
-  function changeMode(next) { setMode(next); setCardKey(null) }
+  function changeMode(next) { setChosenMode(next); setCardKey(null) }
   function toggleTest(path) { setOpenPath(path); setCardKey(null) }
   function openBox(node) {
-    if (node.kind === 'more') { setExpanded(true); return }
+    if (node.kind === 'more') { if (isCode) changeMode('tests'); else setExpanded(true); return }
     if (node.kind === 'change') {
       setShowChange(true)
       setCardKey(null)
@@ -370,13 +381,13 @@ export default function TestMap({ report, focus }) {
         </div>
         </div>
         <MapCanvas scene={scene} sceneKey={[selection.key, mode, expanded, stepLimit, showImports].join()} tall={tall}
-          openAt={card?.key} selectedKey={card ? card.key : !isWhole && items[0] ? `test:${openPath || items[0].path}` : null} onSelect={openBox}
+          openAt={card?.key} selectedKey={card ? card.key : openPath ? `test:${openPath}` : !isWhole && !isCode && items[0] ? `test:${items[0].path}` : null} onSelect={openBox}
           controls={isWhole ? <span className="map-title">Changed files and their tests</span> : <div className="map-modes" role="group" aria-label="Map view">
-            <button type="button" aria-pressed={!isSteps} onClick={() => changeMode('tests')}>Tests</button>
-            <button type="button" aria-pressed={isSteps} onClick={() => changeMode('steps')}>How they connect</button>
+            <button type="button" aria-pressed={isCode} onClick={() => changeMode('code')}>Code</button>
+            <button type="button" aria-pressed={!isCode} onClick={() => changeMode('tests')}>Tests</button>
           </div>}
           options={<>
-            {importCount > 0 && <label className="map-check"><input type="checkbox" checked={showImports}
+            {!isCode && importCount > 0 && <label className="map-check"><input type="checkbox" checked={showImports}
               onChange={(event) => { setShowImports(event.target.checked); setCardKey(null) }} /> Show tests that only load the file ({importCount})</label>}
             <button type="button" onClick={() => setTall(!tall)}>{tall ? 'Smaller map' : 'Larger map'}</button>
             <button type="button" onClick={save}>Save image</button>
@@ -386,12 +397,14 @@ export default function TestMap({ report, focus }) {
           {scene.nodes.length === 1 && <p className="map-empty">{items.length ? 'The connected tests only load the file. Turn them on under Options to see them.' : 'No connected test files'}</p>}
         </MapCanvas>
         <div className="ring-legend">
-          {scene.edges.some((edge) => edge.kind === 'call') && <span><i className="legend-line is-call" /> Calls the change</span>}
+          {scene.edges.some((edge) => edge.kind === 'call') && <span><i className="legend-line is-call" /> {isCode ? 'Calls the box the arrow comes from' : 'Calls the change'}</span>}
           {scene.edges.some((edge) => edge.kind === 'import') && <span><i className="legend-line is-import" /> Only loads the file, a weaker link</span>}
           <span>Select a box to see why it is here</span>
+          {isCode && scene.nodes.some((node) => node.kind === 'code') && <span>Code with no arrow to a test may still be tested</span>}
         </div>
-        {isSteps && scene.hidden > 0 && <p className="ring-hidden">{scene.hidden} more {scene.hidden === 1 ? 'box is' : 'boxes are'} not drawn. <button type="button" className="map-link" onClick={() => setStepLimit(stepLimit + STEP_LIMIT)}>Show more</button></p>}
-        {expanded && !isSteps && <p className="ring-hidden"><button type="button" className="map-link" onClick={() => setExpanded(false)}>Show fewer tests</button></p>}
+        {isCode && !scene.hidden && !scene.nodes.some((node) => node.kind === 'code') && <p className="ring-hidden">No other code that calls {selectionLabel(selection)} was found.</p>}
+        {isCode && scene.hidden > 0 && <p className="ring-hidden">{scene.hidden} more {scene.hidden === 1 ? 'box is' : 'boxes are'} not drawn. <button type="button" className="map-link" onClick={() => setStepLimit(stepLimit + STEP_LIMIT)}>Show more</button></p>}
+        {expanded && !isCode && <p className="ring-hidden"><button type="button" className="map-link" onClick={() => setExpanded(false)}>Show fewer tests</button></p>}
         {report.test_links_limit && <p className="map-note">This change has {report.test_links_limit} test connections; only the first 5,000 are shown, so some tests that only load the file may be missing here.</p>}
         {!isWhole && <CodeList report={report} selection={selection} items={items} openKey={cardKey} />}
         <RankedList key={selection.key} report={report} items={items} selection={selection} openPath={openPath} onToggle={toggleTest} />
