@@ -13,3 +13,5 @@ frontend/dist-demo/
 frontend/.npm-cache/
 /.npm-cache/
 /package-lock.json
+video/node_modules/
+video/build/

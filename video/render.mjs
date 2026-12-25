@@ -1,5 +1,5 @@
-// Renders the film. Usage: node video/render.mjs OUTPUT_FOLDER [--chrome PATH] [--workers N] [--at SECONDS,SECONDS]
-// Saves one JPEG for each frame, or only the frames named with --at. video/README.md has the next steps.
+// Saves the film's frames. Usage: node video/render.mjs OUTPUT_FOLDER [--workers N] [--fps N] [--from SECONDS] [--to SECONDS] [--at SECONDS,SECONDS]
+// video/README.md has the next steps.
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -12,8 +12,8 @@ const option = (name, fallback) => (rest.includes(name) ? rest[rest.indexOf(name
 const chrome = option('--chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe')
 const only = option('--at')
 const workers = only ? 1 : Number(option('--workers', 6))
-const root = resolve(fileURLToPath(import.meta.url), '../..')
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' }
+const root = resolve(fileURLToPath(import.meta.url), '..')
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css' }
 const wait = (time) => new Promise((done) => { setTimeout(done, time) })
 mkdirSync(folder, { recursive: true })
 
@@ -46,15 +46,14 @@ async function worker(number) {
       waiting.set(++id, ({ result }) => (result.exceptionDetails ? fail(new Error(result.exceptionDetails.exception?.description)) : done(result.result.value)))
       socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true } }))
     })
-    await run(`location.href = 'http://127.0.0.1:${server.address().port}/video/film.html?render'`)
-    for (let tries = 0; tries < 100 && !(await run('Boolean(window.film)').catch(() => false)); tries += 1) await wait(100)
-    await run("import('/video/film.js').then(() => true)")
-    const total = await run('film.frames')
-    const fps = 60
+    await run(`location.href = 'http://127.0.0.1:${server.address().port}/film.html'`)
+    for (let tries = 0; tries < 100 && !(await run('Boolean(window.drawFilm)').catch(() => false)); tries += 1) await wait(100)
+    const fps = Number(option('--fps', 60))
+    const total = 50 * fps
     const frames = only ? only.split(',').map((time) => Math.round(Number(time) * fps))
-      : Array.from({ length: total }, (_, index) => index).filter((index) => index % workers === number)
+      : Array.from({ length: total }, (_, index) => index).filter((index) => index % workers === number && index >= Number(option('--from', 0)) * fps && index < Number(option('--to', 50)) * fps)
     for (const frame of frames) {
-      const picture = await run(`film.frame(${frame})`)
+      const picture = await run(`drawFilm(${frame / fps}), document.getElementById('film').toDataURL('image/jpeg', 0.96)`)
       writeFileSync(join(folder, `${String(frame).padStart(5, '0')}.jpg`), Buffer.from(picture.split(',')[1], 'base64'))
     }
     socket.close()
