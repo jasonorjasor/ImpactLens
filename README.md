@@ -6,9 +6,9 @@ ImpactLens reads the change and draws a map: the changed function on the left, t
 uses it in the middle, and the tests that reach it on the right. Select any box to see the
 line of code behind its connection.
 
-[![ImpactLens sorts 18 test files around a one-line change, then moves in on the test to run first and the line that calls the change](docs/demo/impactlens-loop.webp)](https://www.youtube.com/watch?v=afL2LTuP2Ws)
+[![A train follows colored lines from one changed line to things people do, such as Log in, and then the lines turn red](docs/demo/impactlens-loop.webp)](https://www.youtube.com/watch?v=PAcT2wH04lk)
 
-**[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)** with three real pull requests, nothing to install, or **[watch the 46-second video](https://www.youtube.com/watch?v=afL2LTuP2Ws)**.
+**[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)** with three real pull requests, nothing to install, or **[watch the 50-second video](https://www.youtube.com/watch?v=PAcT2wH04lk)** (with sound).
 
 In a small project, just run every test.
 
@@ -19,7 +19,7 @@ In a small project, just run every test.
 - **Blue box**: the code that changed.
 - **Middle**: the code that uses it, grouped by file. Each arrow leads from a function to one that calls it.
 - **Right**: the test files that reach the change, or that the change edits. **Yellow** is the one to run first.
-- **"14 test files only load this file"**: a weaker link, kept so a missed call does not hide a test. Select it to open **Tests**, the view in the video, where the closest tests sit nearest the change.
+- **"14 test files only load this file"**: a weaker link, kept so a missed call does not hide a test. Select it to open **Tests**, where the closest tests sit nearest the change.
 
 Code with no arrow to a test may still be tested. ImpactLens does not yet follow some calls, such as methods on pytest fixtures.
 
@@ -166,5 +166,5 @@ The Python code is the `impactlens` package:
 - `impactlens/github_summary.py` formats a report for pull request job summaries; `action.yml` runs it in GitHub Actions.
 - `impactlens/repository_loader.py`, `impactlens/git_process.py`, and `impactlens/request_budget.py` load repositories and enforce size and time limits.
 - `impactlens/api.py` exposes the analyzer through FastAPI; `impactlens/web.py` serves the built frontend with it.
-- `video/` draws the demo video from the app's own map code.
+- `video/` draws the demo video and makes its sound.
 - `frontend/` contains the React interface, `tests/` the tests, `benchmarks/` the accuracy and performance checks, and `examples/` small repositories used by the tests.
