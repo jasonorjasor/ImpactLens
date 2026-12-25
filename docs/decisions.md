@@ -369,3 +369,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative: a Python script. Not chosen, because the lint rules reserve starting processes for `run_git_command`, and an exception for a helper was not worth it.
 - Limitation: the app check needs GitHub, and three comparisons do not measure accuracy. It never scores a benchmark set. Nothing in it looks at the page, so the skill asks for a manual look after frontend changes.
 - Evidence: all four parts pass on master, with 352 Python and 98 frontend tests. In a copy with planted faults, lint, Python, and frontend each failed. The app check failed on a dropped caller path and with GitHub blocked. It missed a fault in a return value the app does not use, which the Python tests caught.
+
+## 2026-12-24: Score the third set once, and count every suggestion
+
+- Choice: score ImpactLens on the frozen set with the web app's settings, and count every file it suggests, even a test file the answer key never ran. A separate row leaves those files out.
+- Reason: people see the whole list, so a wasted place in the top five is a real cost. The rule was chosen before the run.
+- Alternative: count only files that ran, because file names and an AI choose from those. Kept as the second row and not used as the main score, because it favors ImpactLens: 14 to 15 of 23 on the first set, and 44 to 46 of 96 here.
+- Limitation: the faults are artificial, ten projects are not a random sample, and faults in one project are alike. The set has now been seen, so it can no longer test a new ranking idea.
+- Evidence: every failing file is in the top five for 44 of 96 faults, against 32 for file names (78 is the most possible). ImpactLens wins on six projects and ties on four. A separate script counted the same 44 and 32. The scorer still gives the published numbers for the first two sets. A dry run without ImpactLens found that a `│` in one fault made the scorer hang on Windows; `tests/test_mutation_benchmark.py` now covers that.

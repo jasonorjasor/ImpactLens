@@ -2,7 +2,8 @@
 
 Ten projects not used in the first two sets, with small faults that look like
 ordinary slips. The fault list and the record of which tests each fault breaks
-are frozen. ImpactLens has not been run on any of it, and nothing is scored yet.
+were frozen before ImpactLens ran on any of it. It was scored once, on December 24,
+2026; the results are below.
 
 ## The faults
 
@@ -37,6 +38,11 @@ some of their faults contain the words "ImpactLens mutation".
 - Main measure: every failing test file is among the first five suggestions. A
   fault that breaks more than five files is a miss for every method.
 - Do not change the list, or tune ranking on it, after seeing a result.
+- Added December 24, 2026, before ImpactLens ran on any fault: it runs with the
+  web app's settings, so it finds the import root by itself. Its main score
+  counts every file it suggests, even one that was not run here and so cannot be
+  right. A second row leaves those out, because the other methods only choose
+  from the files that ran.
 
 ## What the faults broke
 
@@ -71,6 +77,51 @@ December 23, 2026. Faults ran in list order until 10 in a project broke a test.
   gave the same files as before; the other two were the ones above.
 - A separate script repeated 22 faults from the other six projects and found the
   same failing files each time.
+
+## Results: ImpactLens against file names
+
+Each cell counts the 96 faults that broke a test. The last column is the main
+measure, and 78 is the most any method can reach there.
+
+| Method | First pick fails | A failing file in the top 5 | Every failing file in the top 5 |
+| --- | ---: | ---: | ---: |
+| File names only | 47 | 61 | 32 |
+| Traced calls only | 31 | 33 | 18 |
+| ImpactLens, ties from A to Z | 47 | 72 | 42 |
+| **ImpactLens** | **55** | **74** | **44** |
+| ImpactLens, only files that ran | 58 | 76 | 46 |
+
+Main measure by project:
+
+| Project | File names only | ImpactLens | Faults |
+| --- | ---: | ---: | ---: |
+| cyclopts | 2 | 2 | 10 |
+| polyfactory | 1 | 2 | 10 |
+| dishka | 3 | 3 | 10 |
+| cattrs | 0 | 2 | 10 |
+| sqlite-utils | 4 | 6 | 10 |
+| cleo | 5 | 8 | 10 |
+| markdown-it-py | 3 | 3 | 10 |
+| hypercorn | 3 | 4 | 6 |
+| structlog | 7 | 7 | 10 |
+| glom | 4 | 7 | 10 |
+
+- ImpactLens alone gets 15 faults right on the main measure, and file names alone
+  get 3. A gap that uneven would come from luck about 1 time in 100. Treat that as
+  a guide, because faults in the same project are alike.
+- The gain comes from faults that break several files: 6 of 27 against 0 for two to
+  five files, and 38 of 51 against 32 for one file.
+- The first pick is a weaker win: 55 against 47 is a gap luck could explain.
+- Letting a matching file name break a tie was an idea from the second set. Here it
+  moved the first pick from 47 to 55 and the main measure from 42 to 44.
+- ImpactLens missed 34 faults it could have got right. In all 34, every failing file
+  was on its list, but at least one was below fifth place. Of those failing files, 61
+  were linked by imports only and 19 by a call.
+- It never listed 23 of the 329 failing results. All 23 are in polyfactory.
+
+To repeat the scoring (`results.json` holds every suggestion):
+
+    python -m benchmarks.mutation.score CHECKOUTS --set benchmarks/mutation/set3
 
 ## The projects
 

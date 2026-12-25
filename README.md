@@ -78,30 +78,28 @@ For routine use, replace `master` with a reviewed commit SHA.
 ## How well it works
 
 The benchmark breaks one function on purpose, runs the tests to see which fail, and checks
-whether ImpactLens suggested them. The three outside projects and their 30 changes were
-fixed before scoring.
+whether ImpactLens suggested them. The newest set makes small, realistic slips, such as `<`
+becoming `<=`, in ten outside projects. The slips, the answers, and the scoring rules were
+fixed before ImpactLens ran on them, once.
 
-- **It found every test file that failed**: 40 of 40 failing results, across 22 distinct
-  test files.
-- **A failing file was usually near the top**: among the first five suggestions for 23 of
-  the 25 changes that broke a test (16 of 18 without a project that has only three test files).
-- **It also suggests files you do not need**: about one in five suggested files runs the
-  changed code, so read the list as ranked, not minimal.
+The simple rule to beat reads no code at all: if `gzip.py` changed, run `test_gzip.py` first.
 
-A simpler rule reads no code at all: if `gzip.py` changed, run `test_gzip.py`. It does almost
-as well, and its first pick was better, so ImpactLens now uses matching names to break ties.
-
-| Of the 25 changes that broke a test | First pick fails | A failing file in the top 5 | Every failing file in the top 5 |
+| Of the 96 changes that broke a test | First pick fails | A failing file in the top 5 | Every failing file in the top 5 |
 | --- | ---: | ---: | ---: |
-| File names only | 21 | 23 | 18 |
-| ImpactLens without names | 16 | 23 | 20 |
-| ImpactLens now | 24 | 24 | 21 |
+| File names only | 47 | 61 | 32 |
+| ImpactLens | 55 | 74 | 44 |
 
-**The last row is not a fair test**, because the idea came from these same results. On an
-earlier set of 23 changes it made no difference. ImpactLens helps most when a change breaks a
-test with a different name; file names win when many tests load the changed file equally.
+- **It beats file names, with room to improve.** The most anyone could score in the last
+  column is 78, because 18 changes broke more than five files.
+- **It usually lists the right files, but often too low.** It listed 306 of the 329 failing
+  results; the 23 it missed are all in one project.
+- **It also suggests files you do not need**: half of the lists have 23 files or more, so read
+  the list as ranked, not minimal.
 
-[Benchmark details](benchmarks/mutation/set2/README.md)
+On an earlier, easier set of 25 changes, ImpactLens and file names alone tied: both had a
+failing file in the top five for 23.
+
+[Benchmark details](benchmarks/mutation/set3/README.md)
 
 ## What it can miss
 
@@ -116,7 +114,7 @@ ImpactLens reads source code without running it.
 
 ## Learn more
 
-- [Second held-out benchmark](benchmarks/mutation/set2/README.md) and [first held-out benchmark](benchmarks/mutation/README.md)
+- Held-out benchmarks: [third](benchmarks/mutation/set3/README.md), [second](benchmarks/mutation/set2/README.md), and [first](benchmarks/mutation/README.md)
 - [Real-PR casebook](benchmarks/PR_REVIEW.md): findings and limitations on nine frozen pull requests
 - [Hand-reviewed examples](benchmarks/ACCURACY.md), including a known missed dependency
 - [Repeatable demo walkthrough](DEMO.md) and [usability checkpoint](docs/usability/README.md)
