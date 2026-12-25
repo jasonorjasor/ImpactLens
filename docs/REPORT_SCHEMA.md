@@ -63,6 +63,10 @@ They indicate possible dependencies, not runtime failures or tests that were run
   that folder than from the repository root.
 - `import_root_detected` (optional): the same fields, when ImpactLens chose
   `import_root` itself. The web app and the GitHub Action do this; the CLI does not.
+- `subway` (optional): the subway map, with a `title`, the changed `parts`, the `stops` (each with the stop it comes
+  `from`, the line of code that shows the connection, and whether it is an `end`), `others` that also use the change,
+  and `dropped`, the number of connections the AI named that are not in the code. `POST /analyze-subway` returns this
+  object on its own. `subway_available` is `true` when the server can draw one.
 - `pull_request` (pull request analyses only): `number`, `title`, `html_url`,
   `state`, `merged`, `draft`, `repository` (the base repository GitHub reports,
   after any rename), `repository_url`, `base_ref`, `base_sha` (the base branch tip

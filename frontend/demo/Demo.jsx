@@ -32,7 +32,7 @@ export default function Demo({ example, report, error }) {
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       {!error && !report && <p role="status">Loading the example.</p>}
-      {report && <div className="result"><Report key={example.id} report={report} initialView="tests" /></div>}
+      {report && <div className="result"><Report key={example.id} report={report} initialView={report.subway ? 'subway' : 'tests'} /></div>}
     </main>
   )
 }

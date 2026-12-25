@@ -23,6 +23,17 @@ In a small project, just run every test.
 
 Code with no arrow to a test may still be tested. ImpactLens does not yet follow some calls, such as methods on pytest fixtures.
 
+## The subway map
+
+The demo opens on a simpler picture for people who do not read code. Each line runs from the
+change to something a person does, such as "Log in", and every stop has a name in everyday words.
+
+An AI finds and names the stops, so this view is off by default. ImpactLens looks up every
+connection in the code and leaves out any it cannot find. It cannot tell when the AI missed one or
+chose a wrong name. Nobody new to the project has tried it yet.
+
+[How to turn it on](docs/USAGE.md#draw-the-subway-map)
+
 ## Try it on your own code
 
 You need Git, Python 3.11 or newer, and Node.js. From a clone of this repository:
@@ -106,8 +117,8 @@ the 66 places that use the changed function, directly or one step further out. I
 31 of them, including all 18 direct calls. Claude Haiku 5.5 found all 66. Neither named a place
 that does not use the change.
 
-**If you already use an AI that can read your code, ask it.** ImpactLens needs no AI account and
-draws the connections as a map. Whether the map is easier to understand has not been tested.
+**If you already use an AI that can read your code, ask it.** ImpactLens draws the connections as a
+map, and only the subway map needs an AI account. Whether the map is easier to understand has not been tested.
 
 [Benchmark details](benchmarks/mutation/set3/README.md) and [the comparison of connections](benchmarks/evidence/README.md)
 
@@ -150,6 +161,7 @@ The Python code is the `impactlens` package:
 - `impactlens/pytest_facts.py` decides which symbols are tests and which functions are fixtures.
 - `impactlens/fastapi_analysis.py` adds FastAPI routes and `Depends()` dependencies.
 - `impactlens/git_analyzer.py` compares two versions and builds the report. `impactlens/git_reader.py` runs Git, `impactlens/changes.py` finds the changed lines and functions, and `impactlens/suggestions.py` ranks the test files.
+- `impactlens/subway_ai.py` asks Claude what uses a change; `impactlens/subway.py` checks the answer against the code.
 - `impactlens/cli.py` is the `impactlens` command; `cli.py` at the top level runs it from a source checkout.
 - `impactlens/github_summary.py` formats a report for pull request job summaries; `action.yml` runs it in GitHub Actions.
 - `impactlens/repository_loader.py`, `impactlens/git_process.py`, and `impactlens/request_budget.py` load repositories and enforce size and time limits.

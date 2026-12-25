@@ -13,10 +13,8 @@ from .resolution import ImportRootError, import_root_hint, normalize_import_root
 from .suggestions import suggest_tests
 
 
-def analyze_commit(repository, commit=None, *, import_root=None):
-    if commit is None:
-        return analyze_repository(repository, import_root=import_root)
-
+def read_python_files(repository, commit):
+    """The Python files of a commit, and an error for each file name that could not be read."""
     listing = run_git(repository, "ls-tree", "-r", "-z", commit, "--", binary=True)
     entries = []
     name_errors = []
@@ -34,9 +32,7 @@ def analyze_commit(repository, commit=None, *, import_root=None):
                                     "error": "The file name is not valid UTF-8."})
 
     if not entries:
-        report = analyze_sources({})
-        report["errors"] = name_errors
-        return report
+        return {}, name_errors
 
     object_ids = [object_id for _, object_id in entries]
     fetch_missing_files(repository, commit, object_ids)
@@ -61,7 +57,14 @@ def analyze_commit(repository, commit=None, *, import_root=None):
 
     if offset != len(output):
         raise ValueError("Git returned extra blob data")
-    report = analyze_sources(sources, import_root=import_root)
+    return sources, name_errors
+
+
+def analyze_commit(repository, commit=None, *, import_root=None):
+    if commit is None:
+        return analyze_repository(repository, import_root=import_root)
+    sources, name_errors = read_python_files(repository, commit)
+    report = analyze_sources(sources, import_root=import_root if sources else None)
     report["errors"] = name_errors + report["errors"]
     return report
 
