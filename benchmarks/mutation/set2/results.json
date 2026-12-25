@@ -655,6 +655,170 @@
           "mutations_with_no_suggestion": 0
         }
       }
+    },
+    "all, only files that ran": {
+      "overall": {
+        "mutations": 30,
+        "suggested_files": 306,
+        "coverage_recall": {
+          "hit": 58,
+          "total": 58,
+          "rate": 1.0
+        },
+        "coverage_precision": {
+          "hit": 58,
+          "total": 306,
+          "rate": 0.19
+        },
+        "failure_recall": {
+          "hit": 40,
+          "total": 40,
+          "rate": 1.0
+        },
+        "mutations_with_a_failing_file_suggested": {
+          "hit": 25,
+          "total": 25,
+          "rate": 1.0
+        },
+        "mutations_where_the_first_suggestion_fails": {
+          "hit": 24,
+          "total": 25,
+          "rate": 0.96
+        },
+        "mutations_with_a_failing_file_in_top_5": {
+          "hit": 24,
+          "total": 25,
+          "rate": 0.96
+        },
+        "mutations_with_every_failing_file_in_top_5": {
+          "hit": 21,
+          "total": 25,
+          "rate": 0.84
+        },
+        "mutations_with_no_suggestion": 0
+      },
+      "projects": {
+        "starlette": {
+          "mutations": 10,
+          "suggested_files": 217,
+          "coverage_recall": {
+            "hit": 37,
+            "total": 37,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 37,
+            "total": 217,
+            "rate": 0.171
+          },
+          "failure_recall": {
+            "hit": 20,
+            "total": 20,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 8,
+            "total": 9,
+            "rate": 0.889
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 5,
+            "total": 9,
+            "rate": 0.556
+          },
+          "mutations_with_no_suggestion": 0
+        },
+        "python-multipart": {
+          "mutations": 10,
+          "suggested_files": 30,
+          "coverage_recall": {
+            "hit": 10,
+            "total": 10,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 10,
+            "total": 30,
+            "rate": 0.333
+          },
+          "failure_recall": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 7,
+            "total": 7,
+            "rate": 1.0
+          },
+          "mutations_with_no_suggestion": 0
+        },
+        "pydantic-extra-types": {
+          "mutations": 10,
+          "suggested_files": 59,
+          "coverage_recall": {
+            "hit": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "coverage_precision": {
+            "hit": 11,
+            "total": 59,
+            "rate": 0.186
+          },
+          "failure_recall": {
+            "hit": 11,
+            "total": 11,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_suggested": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_where_the_first_suggestion_fails": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_a_failing_file_in_top_5": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_every_failing_file_in_top_5": {
+            "hit": 9,
+            "total": 9,
+            "rate": 1.0
+          },
+          "mutations_with_no_suggestion": 0
+        }
+      }
     }
   },
   "mutations": [

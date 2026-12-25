@@ -9,6 +9,7 @@ import json
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -19,10 +20,18 @@ from impactlens.git_analyzer import analyze_change  # noqa: E402
 from impactlens.suggestions import plain_name  # noqa: E402
 
 
-def _git(directory, *arguments, **options):
-    return subprocess.run(["git", "-c", "user.name=ImpactLens", "-c", "user.email=benchmark@invalid",
-                           "-C", str(directory), *arguments], capture_output=True, text=True, check=True,
-                          **options).stdout.strip()
+def _git(directory, *arguments, patch=""):
+    subprocess.run(["git", "-c", "core.autocrlf=false", "-c", "user.name=ImpactLens", "-c", "user.email=benchmark@invalid",
+                    "-C", str(directory), *arguments], input=patch.encode(), capture_output=True, check=True)
+
+
+def load_cases(set_dir):
+    """Every fault with a recorded answer: the change, the test files that failed, and all that were run."""
+    manifest, recorded = (json.loads((set_dir / name).read_text(encoding="utf-8"))
+                          for name in ("manifest.json", "groundtruth.json"))
+    truth = {item["id"]: item for item in recorded["mutations"]}
+    return [{**mutation, **truth[mutation["id"]], "test_files": recorded["projects"][mutation["project"]]["test_files"]}
+            for mutation in manifest["mutations"] if mutation["id"] in truth]
 
 
 def ranked_test_files(report):
@@ -47,20 +56,30 @@ def rank_by_name(changed, test_files):
     return sorted(test_files, key=place)
 
 
-def suggestions(checkouts, config, manifest):
+def suggest_for_project(checkout, project, cases):
     predicted = {}
-    for project in config["projects"]:
-        with tempfile.TemporaryDirectory() as directory:
-            clone = Path(directory) / project["id"]
-            subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout",
-                            str((checkouts / project["id"]).resolve()), str(clone)], check=True)
-            _git(clone, "checkout", "-q", project["commit"])
-            for mutation in (item for item in manifest if item["project"] == project["id"]):
-                _git(clone, "apply", "-", input=mutation["patch"])
-                _git(clone, "commit", "-q", "-am", mutation["id"])
-                report = analyze_change(clone, project["commit"], "HEAD")
-                predicted[mutation["id"]] = ranked_test_files(report)
-                _git(clone, "reset", "-q", "--hard", project["commit"])
+    with tempfile.TemporaryDirectory() as directory:
+        clone = Path(directory) / project["id"]
+        subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(checkout), str(clone)], check=True)
+        _git(clone, "checkout", "-q", project["commit"])
+        for case in cases:
+            _git(clone, "apply", "-", patch=case["patch"])
+            _git(clone, "commit", "-q", "-am", case["id"])
+            # The web app and the GitHub Action also find the import root by themselves.
+            report = analyze_change(clone, project["commit"], "HEAD", detect_import_root=True)
+            predicted[case["id"]] = ranked_test_files(report)
+            _git(clone, "reset", "-q", "--hard", project["commit"])
+    return predicted
+
+
+def suggestions(checkouts, config, cases):
+    predicted = {}
+    with ProcessPoolExecutor() as pool:
+        jobs = [pool.submit(suggest_for_project, (checkouts / project["id"]).resolve(), project,
+                            [case for case in cases if case["project"] == project["id"]])
+                for project in config["projects"]]
+        for job in jobs:
+            predicted.update(job.result())
     return predicted
 
 
@@ -70,14 +89,18 @@ def _ratio(hit, total):
 
 def score(rows, top=5):
     """Pair-level recall and precision for a set of suggestions, plus the share of mutations whose
-    first suggestion fails, and whose first `top` suggestions include one or every failing file."""
+    first suggestion fails, and whose first `top` suggestions include one or every failing file.
+    Coverage is scored only for a set that recorded it."""
     failing = [row for row in rows if not row["suite_broken"]]
     with_failures = [row for row in failing if row["F"]]
+    covered = sum(len(set(r["P"]) & r["C"]) for r in rows) if all("C" in r for r in rows) else None
     return {
         "mutations": len(rows),
         "suggested_files": sum(len(r["P"]) for r in rows),
-        "coverage_recall": _ratio(sum(len(set(r["P"]) & r["C"]) for r in rows), sum(len(r["C"]) for r in rows)),
-        "coverage_precision": _ratio(sum(len(set(r["P"]) & r["C"]) for r in rows), sum(len(r["P"]) for r in rows)),
+        **({} if covered is None else {
+            "coverage_recall": _ratio(covered, sum(len(r["C"]) for r in rows)),
+            "coverage_precision": _ratio(covered, sum(len(r["P"]) for r in rows)),
+        }),
         "failure_recall": _ratio(sum(len(set(r["P"]) & r["F"]) for r in failing), sum(len(r["F"]) for r in failing)),
         "mutations_with_a_failing_file_suggested": _ratio(
             sum(1 for r in with_failures if set(r["P"]) & r["F"]), len(with_failures)),
@@ -102,6 +125,7 @@ VIEWS = {
     "traced": lambda ranked, *_: [path for path, reason, _ in ranked if reason != "import"],
     "all, ties from A to Z": lambda ranked, *_: [path for path, _, _ in without_names(ranked)],
     "all": lambda ranked, *_: [path for path, _, _ in ranked],
+    "all, only files that ran": lambda ranked, _, test_files: [path for path, _, _ in ranked if path in test_files],
 }
 
 
@@ -114,36 +138,38 @@ def main():
     args = parser.parse_args()
     args.output = args.output or args.set_dir / "results.json"
     config = json.loads((args.set_dir / "projects.json").read_text(encoding="utf-8"))
-    manifest = json.loads((args.set_dir / "manifest.json").read_text(encoding="utf-8"))["mutations"]
-    recorded = json.loads((args.set_dir / "groundtruth.json").read_text(encoding="utf-8"))
-    truth = {item["id"]: item for item in recorded["mutations"]}
-    predicted = suggestions(args.checkouts, config, manifest)
+    cases = load_cases(args.set_dir)
+    predicted = suggestions(args.checkouts, config, cases)
 
     result = {"views": {}, "mutations": []}
     for view, select in VIEWS.items():
-        rows = [{"id": m["id"], "project": m["project"],
-                 "P": select(predicted[m["id"]], m["path"], recorded["projects"][m["project"]]["test_files"]),
-                 "C": set(truth[m["id"]]["covering_files"]), "F": set(truth[m["id"]]["failing_files"]),
-                 "suite_broken": truth[m["id"]]["suite_broken"]} for m in manifest]
+        rows = [{"id": case["id"], "project": case["project"],
+                 "P": select(predicted[case["id"]], case["path"], case["test_files"]),
+                 **({"C": set(case["covering_files"])} if "covering_files" in case else {}),
+                 "F": set(case["failing_files"]), "suite_broken": case["suite_broken"]} for case in cases]
         result["views"][view] = {
             "overall": score(rows),
             "projects": {p["id"]: score([r for r in rows if r["project"] == p["id"]]) for p in config["projects"]},
         }
-    for m in manifest:
-        ranked = predicted[m["id"]]
-        failing = set(truth[m["id"]]["failing_files"])
+    for case in cases:
+        ranked = predicted[case["id"]]
         result["mutations"].append({
-            "id": m["id"], "suggested": [{"path": path, "reason": reason} for path, reason, _ in ranked],
-            "first_failing_rank": next((rank for rank, (path, _, _) in enumerate(ranked, 1) if path in failing), None),
-            "suite_broken": truth[m["id"]]["suite_broken"],
+            "id": case["id"], "suggested": [{"path": path, "reason": reason} for path, reason, _ in ranked],
+            "first_failing_rank": next(
+                (rank for rank, (path, _, _) in enumerate(ranked, 1) if path in case["failing_files"]), None),
+            "suite_broken": case["suite_broken"],
         })
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
-    keys = ("coverage_recall", "coverage_precision", "failure_recall",
-            "mutations_with_a_failing_file_suggested", "mutations_where_the_first_suggestion_fails",
-            "mutations_with_a_failing_file_in_top_5", "mutations_with_every_failing_file_in_top_5")
-    print("| Suggestions | Scope | Coverage recall | Coverage precision | Failure recall | Mutations caught "
-          "| First fails | Caught in top 5 | Every failing file in top 5 |")
+    columns = {
+        "coverage_recall": "Coverage recall", "coverage_precision": "Coverage precision",
+        "failure_recall": "Failure recall", "mutations_with_a_failing_file_suggested": "Mutations caught",
+        "mutations_where_the_first_suggestion_fails": "First fails",
+        "mutations_with_a_failing_file_in_top_5": "Caught in top 5",
+        "mutations_with_every_failing_file_in_top_5": "Every failing file in top 5",
+    }
+    keys = [key for key in columns if key in result["views"]["all"]["overall"]]
+    print("| Suggestions | Scope | " + " | ".join(columns[key] for key in keys) + " |")
     print("| --- | --- |" + " ---: |" * len(keys))
     for view, value in result["views"].items():
         for name, numbers in [("All", value["overall"]), *value["projects"].items()]:
