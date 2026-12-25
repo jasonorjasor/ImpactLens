@@ -16,6 +16,7 @@ CUE = json.loads((Path(__file__).parent / "build" / "cues.json").read_text(encod
 S, LENGTH = CUE["SCENES"], CUE["SCENES"]["length"]
 RNG = np.random.default_rng(11)
 SIZE = int(RATE * (LENGTH + 1))
+MUSIC = 0.45      # how loud the music is next to the effects
 BUS = {name: np.zeros((SIZE, 2)) for name in ("drums", "bass", "music", "fx", "room", "hall", "echo")}
 
 
@@ -47,7 +48,7 @@ def put(bus, sound, start, level=1.0, pan=0.0, room=0.0, hall=0.0, echo=0.0):
         pan = pan[: len(sound)] if isinstance(pan, np.ndarray) else pan
         angle = (np.asarray(pan) + 1) * np.pi / 4
         sound = np.stack([sound * np.cos(angle), sound * np.sin(angle)], axis=1) * 1.2
-    sound = sound * level
+    sound = sound * level * (MUSIC if bus in ("drums", "bass", "music") else 1)
     for name, amount in ((bus, 1), ("room", room), ("hall", hall), ("echo", echo)):
         if amount:
             BUS[name][begin: begin + len(sound)] += sound * amount
@@ -77,7 +78,7 @@ def hat(start, level=1.0, long=False, pan=0.25):
 
 def tick(start, note, level=1.0, pan=0.0):
     t = span(0.09)
-    put("drums", np.sin(2 * np.pi * hz(note) * t) * np.exp(-t * 70), start, 0.2 * level, pan, room=0.25)
+    put("fx", np.sin(2 * np.pi * hz(note) * t) * np.exp(-t * 70), start, 0.175 * level, pan, room=0.25)
 
 
 def bass(note, start, length, level=1.0):
@@ -418,7 +419,7 @@ for bounce in range(1, 7):
 BUS["hall"] += echo * 0.25
 hall, room = convolve(BUS["hall"], tail(3.2, 2.0, 180, 9000, 0.024)), convolve(BUS["room"], tail(0.6, 9, 200, 10000, 0.006))
 music = band(BUS["music"].T, 140).T
-grit = np.tanh(band(BUS["bass"].T, 90).T * 9) * 0.075      # overtones, so small speakers can still play the bass line
+grit = np.tanh(band(BUS["bass"].T, 90).T * 9 / MUSIC) * 0.075 * MUSIC      # overtones, so small speakers can still play the bass line
 grit = band(band(grit.T, 220).T.T, high=2200).T
 mix = BUS["drums"] * 0.8 + (BUS["bass"] * 0.6 + grit + (music + echo) * 1.95) * duck[:, None] + BUS["fx"] * 0.92
 mix = mix + hall * (0.35 + 0.65 * duck[:, None]) * 0.95 + room * 0.8

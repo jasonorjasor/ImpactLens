@@ -20,7 +20,7 @@ npm --prefix video ci
 npm --prefix video run build
 node video/render.mjs frames --workers 5
 python video/soundtrack.py film.wav
-ffmpeg -framerate 60 -i frames/%05d.jpg -i film.wav -af "volume=-2.9dB,alimiter=limit=0.84:level=false" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest frontend/demo/public/impactlens-demo.mp4
+ffmpeg -framerate 60 -i frames/%05d.jpg -i film.wav -af "volume=-6.1dB,alimiter=limit=0.84:level=false" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest frontend/demo/public/impactlens-demo.mp4
 python video/loop.py frames docs/demo/impactlens-loop.webp
 ```
 
