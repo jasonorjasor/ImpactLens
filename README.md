@@ -10,7 +10,6 @@ sits, the sooner to run it.
 
 **[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)** with three real pull requests, nothing to install, or **[watch the 46-second video](https://www.youtube.com/watch?v=afL2LTuP2Ws)**.
 
-It helps most in a codebase you do not know well, or one where the full test suite is slow.
 In a small project, just run every test.
 
 ## How to read the map
@@ -103,7 +102,15 @@ The simple rule to beat reads no code at all: if `gzip.py` changed, run `test_gz
 On an earlier, easier set of 25 changes, ImpactLens and file names alone tied: both had a
 failing file in the top five for 23.
 
-[Benchmark details](benchmarks/mutation/set3/README.md)
+An AI that can read the code also finds more connections. For four pull requests, we listed
+the 66 places that use the changed function, directly or one step further out. ImpactLens found
+31 of them, including all 18 direct calls. Claude Haiku 5.5 found all 66. Neither named a place
+that does not use the change.
+
+**If you already use an AI that can read your code, ask it.** ImpactLens needs no AI account and
+draws the connections as a map. Whether the map is easier to understand has not been tested.
+
+[Benchmark details](benchmarks/mutation/set3/README.md) and [the comparison of connections](benchmarks/evidence/README.md)
 
 ## What it can miss
 

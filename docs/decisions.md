@@ -387,3 +387,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Limitation: one model and one prompt. The model may have seen these public projects in training. Claude Code adds some text of its own to every question.
 - Evidence: on the main measure the AI alone got 55 to 58 of 96, the AI with the list also got 55 to 58, and ImpactLens got 44 (78 is the most possible). A separate script counted the same numbers. Checksums of the rules, prompt, and data were the same before and after the run. Asked what it could see, the AI listed one tool, for giving its answer, and said it could not open the answers file.
 - What follows: do not claim that ImpactLens picks tests better than an AI, or that its list makes an AI better. The map's value has to come from what the AI's answer lacks, which is evidence a reviewer can check, and that has not been tested with people yet.
+
+## 2026-12-24: Stop adding analysis features
+
+- Choice: finish this version instead of teaching ImpactLens to follow more calls.
+- Reason: the entry above says the map's value has to come from evidence the AI's answer lacks. That was a guess, because the AI was only allowed to answer with file names. Given the code, it found the evidence too.
+- Alternative: follow calls through pytest fixtures and objects, which are most of what was missed. That would mainly catch up with a small AI.
+- Limitation: four changes from two projects, 48 of the 66 places in one change, and a key written by an AI assistant. It does not test whether a map is easier to understand than a list.
+- Evidence: of 66 places that use a change, ImpactLens found 31 and Claude Haiku 5.5 found 66, 66, and 65 in three runs. Both found all 18 direct calls, and neither named a place that does not use the change. What would count as a loss was written first. The answers and key are in `benchmarks/evidence`.
