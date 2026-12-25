@@ -85,6 +85,16 @@ test('starts on the non-test change with the most edited or traced tests, prefer
   assert.equal(defaultSelection(single).key, 'function:target:app/auth.py::verify')
 })
 
+test('the map starts at a change that other code uses, even when another change reaches more tests', () => {
+  const report = makeReport({ evidence_paths: [{ source: 'target', symbols: ['app/pay.py::charge', 'app/views.py::checkout'] }] })
+  report.changed_python_files = ['app/auth.py', 'app/pay.py', 'tests/test_auth.py']
+  report.changed_symbols = [...report.changed_symbols, { id: 'app/pay.py::charge', path: 'app/pay.py', qualname: 'charge', changed_lines: [3] }]
+  assert.equal(defaultSelection(report).id, 'app/pay.py::charge')
+  // A test helper that calls the change is not app code.
+  report.evidence_paths[0].symbols[1] = 'tests/utils.py::pay'
+  assert.equal(defaultSelection(report).path, 'app/auth.py')
+})
+
 test('crowded rings show the top items and count the rest', () => {
   const layout = ringLayout(rankedTests(makeReport(), changeTargets(makeReport())[0]), { innerLimit: 2, outerLimit: 8 })
   assert.deepEqual([layout.inner.length, layout.innerHidden, layout.outer.length, layout.outerHidden], [2, 1, 8, 1])

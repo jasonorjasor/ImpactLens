@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { besideCard, bringIntoView, connectedTo, edgePath, fitView, frameHeight, nameLength, shortName, zoomAt } from './mapScene.js'
+import { arrowPoints, besideCard, bringIntoView, connectedTo, edgePath, fitView, frameHeight, nameLength, shortName, zoomAt } from './mapScene.js'
 
 const START = { width: 940, height: 470 }
 const DRAG_DISTANCE = 4
@@ -29,10 +29,10 @@ function NodeContent({ node }) {
 }
 
 function Zone({ zone }) {
-  const className = `zone tone-${zone.tone} is-${zone.key.split(':')[0]}`
+  const className = `zone ${zone.file ? 'is-file' : `tone-${zone.tone}`} is-${zone.key.split(':')[0]}`
   return zone.shape === 'ellipse'
     ? <ellipse rx={zone.rx} ry={zone.ry} className={className} />
-    : <rect x={zone.left} y={zone.top} width={zone.right - zone.left} height={zone.bottom - zone.top} rx="16" className={className} />
+    : <rect x={zone.left} y={zone.top} width={zone.right - zone.left} height={zone.bottom - zone.top} rx={zone.file ? 10 : 16} className={className} />
 }
 
 /** Draws a scene that can be dragged, zoomed, and explored one box at a time. */
@@ -175,10 +175,15 @@ export default function MapCanvas({ scene, sceneKey, selectedKey, openAt, onSele
             {scene.zones.filter((zone) => zone.key === 'far').map((zone) => <Zone key={zone.key} zone={zone} />)}
             {(scene.ripples || []).map((ring) => <ellipse key={ring.rx} rx={ring.rx} ry={ring.ry} className="ripple" />)}
             {scene.zones.filter((zone) => zone.key !== 'far').map((zone) => <Zone key={zone.key} zone={zone} />)}
-            {[...scene.edges].sort((left, right) => path.has(left.key) - path.has(right.key)).map((edge) => <path key={edge.key} d={edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.trunk)}
-              className={`ring-edge is-${edge.kind} ${edge.former ? 'is-former' : ''} ${path.has(edge.key) ? 'is-selected' : ''} ${focus && !focus.edges.has(edge.key) ? 'is-dim' : ''}`} />)}
+            {[...scene.edges].sort((left, right) => path.has(left.key) - path.has(right.key)).map((edge) => {
+              const state = `is-${edge.kind} ${edge.former ? 'is-former' : ''} ${path.has(edge.key) ? 'is-selected' : ''} ${focus && !focus.edges.has(edge.key) ? 'is-dim' : ''}`
+              return <g key={edge.key}>
+                <path d={edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.route)} className={`ring-edge ${state}`} />
+                {scene.arrows && edge.route && <polygon points={arrowPoints(edge)} className={`edge-arrow ${state}`} />}
+              </g>
+            })}
           </svg>
-          {scene.zones.map((zone) => <span key={zone.key} className={`zone-label tone-${zone.tone}`} style={{ left: zone.labelX, top: zone.labelY }}>{zone.label}</span>)}
+          {scene.zones.map((zone) => <span key={zone.key} className={`zone-label ${zone.file ? 'is-file' : `tone-${zone.tone}`}`} style={{ left: zone.labelX, top: zone.labelY }}>{zone.file ? shortName(zone.label, 32) : zone.label}</span>)}
           {scene.nodes.map((node) => {
             const props = {
               className: nodeClass(node, { selected: node.key === selectedKey, dim: focus && !focus.nodes.has(node.key) }),

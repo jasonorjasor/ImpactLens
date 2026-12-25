@@ -1,7 +1,7 @@
 import { symbolLabel } from './connections.js'
-import { findRoutes } from './functionFacts.js'
+import { findLocation, findRoutes } from './functionFacts.js'
 import {
-  fileName, folderName, INNER_LIMIT, OUTER_LIMIT, rankedTests, ringLayout, ringSlots, selectionLabel, shortLabel,
+  fileName, folderName, INNER_LIMIT, isTestPath, OUTER_LIMIT, pathsFrom, rankedTests, ringLayout, ringSlots, selectionLabel, shortLabel,
 } from './testMap.js'
 
 // A scene is plain data: boxes with a center and a size, and lines between them. The canvas and the
@@ -16,10 +16,16 @@ const GAP = 18
 const ZONE_PAD = 20
 const ZONE_HEAD = 38
 export const NEAR_LABEL = 'Run these first'
-export const FAR_LABEL = 'Only load the changed file'
-// The steps view uses slimmer boxes, so that a test three steps away still fits without shrinking.
+export const FAR_LABEL = 'Load the changed file'
+export const CODE_LABEL = 'Code that uses it'
+export const TESTS_LABEL = 'Tests'
+// The code view uses slimmer boxes, so that a test three steps away still fits without shrinking.
 const STEP = 204
 const COLUMN = 264
+const FRAME = { pad: 8, head: 28, gap: 14, row: 8 }
+const CODE_PAD = 12
+const TEST_ROW = 10
+const LANE = 10
 const MAX_HEIGHT = 640
 const MIN_ZOOM = 0.2
 const MAX_ZOOM = 3
@@ -60,11 +66,11 @@ function sideBySide(items, side) {
 }
 
 /** A shaded area behind a group of boxes, with its meaning written at the top. Tone 0 is the strongest. */
-function zoneAround(key, nodes, label, tone, span) {
+function zoneAround(key, nodes, label, tone) {
   if (!nodes.length) return []
   const box = sceneBounds({ nodes })
-  const top = (span?.top ?? box.top) - ZONE_HEAD
-  const bottom = (span?.bottom ?? box.bottom) + ZONE_PAD
+  const top = box.top - ZONE_HEAD
+  const bottom = box.bottom + ZONE_PAD
   const left = box.left - ZONE_PAD
   const right = box.right + ZONE_PAD
   return [{ key, shape: 'rect', left, top, right, bottom, label, tone, labelX: (left + right) / 2, labelY: top + ZONE_HEAD / 2 }]
@@ -72,7 +78,7 @@ function zoneAround(key, nodes, label, tone, span) {
 
 /** In a labelled far zone the label already says how the test is linked, so its box shows only the name. */
 function nameOnly(nodes) {
-  return nodes.map((node) => (node.kind === 'test' && node.item.group === 2 && !node.former ? { ...node, lines: nameLines(node) } : node))
+  return nodes.map((node) => (node.kind === 'test' && node.item.group === 2 && !node.former && !node.item.helper ? { ...node, lines: nameLines(node) } : node))
 }
 
 /** The far zone is larger than the frame, so it reads as the ground around the near one. */
@@ -106,9 +112,9 @@ export function ringScene(selection, items, { expanded = false } = {}) {
   }
 }
 
-/** Every function or file between the selected change and its tests, left to right, then other code
- * that uses the change. Tests are added first, so the limit hides other code before it hides tests. */
-export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}) {
+/** The change on the left, the code that uses it in the middle, and the tests that reach that code on
+ * the right. Paths to tests are added first, so the limit hides other code before it hides tests. */
+export function codeScene(report, selection, items, { limit = STEP_LIMIT } = {}) {
   const nodes = new Map([['change', changeNode(selection, STEP)]])
   const edges = new Map()
   const skipped = new Set()
@@ -120,148 +126,163 @@ export function stepsScene(report, selection, items, { limit = STEP_LIMIT } = {}
     const { file, name } = symbolLabel(id)
     const owner = name.split('.').slice(0, -1).join('.')
     return {
-      key: `code:${source}:${id}`, kind: 'code', ...CODE, width: STEP, symbol: id, source, title: id, name: `${name.split('.').at(-1)}()`,
-      detail: owner ? `${owner} in ${fileName(file)}` : fileName(file),
+      key: `code:${source}:${id}`, kind: 'code', ...CODE, width: STEP, symbol: id, source, title: id, file, name: `${name.split('.').at(-1)}()`,
+      detail: findLocation(report, source, id)?.description || (owner && `in ${owner}`),
       route: route && `${route.method} ${route.path}${otherRoutes.length ? ` +${otherRoutes.length}` : ''}`,
       changed: report.changed_symbols.some((symbol) => symbol.id === id && (symbol.change_type === 'deleted') === (source === 'base')),
     }
   }
-  function fileNode(source, path) {
-    return { key: `file:${source}:${path}`, kind: 'code', ...CODE, width: STEP, symbol: path, source, title: path, name: fileName(path), detail: folderName(path) }
-  }
-
-  function add(chain, kind, source, former) {
-    const fresh = chain.filter((node) => !nodes.has(node.key))
-    if (nodes.size + fresh.length > limit) {
-      fresh.forEach((node) => skipped.add(node.key))
-      return
-    }
+  function add(chain, kind, source) {
     let from = 'change'
     for (const [index, node] of chain.entries()) {
+      if (!nodes.has(node.key) && nodes.size >= limit) {
+        chain.slice(index).filter((item) => !nodes.has(item.key)).forEach((item) => skipped.add(item.key))
+        return
+      }
       if (!nodes.has(node.key)) nodes.set(node.key, node)
       const key = `${from}>${node.key}`
       // A file box only contains its changed functions, so the first line there is not a call.
       const callee = index ? chain[index - 1].symbol : isFile ? null : selection.id
-      if (kind !== 'self' && node.key !== from && !edges.has(key)) {
-        edges.set(key, { key, from, to: node.key, kind, former, source, caller: node.symbol, callee })
+      if (kind && !edges.has(key)) {
+        edges.set(key, { key, from, to: node.key, kind, former: source === 'base', source, caller: node.symbol, callee })
       }
       from = node.key
     }
   }
+  /** A path stops at the first suggested test file, which stands for all the code inside it. */
+  function addCalls(symbols, source) {
+    const ids = symbols.filter((id) => !id.endsWith(' (cycle)')).slice(isFile ? 0 : 1)
+    const end = ids.findIndex((id) => itemFor.has(symbolLabel(id).file))
+    add((end === -1 ? ids : ids.slice(0, end + 1)).map((id, index) => {
+      if (index !== end) return codeNode(source, id)
+      const item = itemFor.get(symbolLabel(id).file)
+      return { ...testNode(item, 0, 0, STEP), ...(item.helper && { connection: 'call' }), symbol: id }
+    }), 'call', source)
+  }
 
   for (const item of items) {
-    if (item.connection === 'self') { add([testNode(item, 0, 0, STEP)], 'self'); continue }
-    const isCall = item.connection === 'call'
-    const link = isCall ? item.call : item.imported
-    const between = link.chain.slice(isCall && isFile ? 0 : 1, -1)
-    const steps = between.map((id) => (isCall ? codeNode(link.source, id) : fileNode(link.source, id)))
-    add([...steps, { ...testNode(item, 0, 0, STEP), symbol: link.chain.at(-1) }], item.connection, link.source, item.former)
+    if (item.connection === 'call') addCalls(item.call.chain, item.call.source)
+    else if (item.helper) addCalls(item.helper.chain, item.helper.source)
+    else if (item.group === 0) add([testNode(item, 0, 0, STEP)], item.connection === 'import' && 'import', item.imported?.source)
   }
-  for (const path of report.evidence_paths || []) {
-    const starts = isFile ? path.symbols[0].startsWith(`${selection.path}::`)
-      : path.symbols[0] === selection.id && path.source === selection.source
-    if (!starts) continue
-    const tests = (path.source === 'base' ? report.historical_impact : report)?.related_tests || []
-    const symbols = path.symbols.filter((id) => !id.endsWith(' (cycle)')).slice(isFile ? 0 : 1)
-    const end = symbols.findIndex((id) => tests.includes(id))
-    const chain = (end === -1 ? symbols : symbols.slice(0, end + 1)).map((id) => {
-      const item = tests.includes(id) && itemFor.get(symbolLabel(id).file)
-      return item ? { ...testNode(item, 0, 0, STEP), symbol: id } : codeNode(path.source, id)
-    })
-    add(chain, 'call', path.source, path.source === 'base')
-  }
-  const placed = columns(nodes, edges)
-  return { shape: 'flow', grows: true, zones: stepZones(placed), nodes: nameOnly(placed), edges: trunks(placed, [...edges.values()]), hidden: skipped.size }
+  for (const { symbols, source } of pathsFrom(report, selection)) addCalls(symbols, source)
+  const unlinked = items.filter((item) => item.group === 2 && !nodes.has(`test:${item.path}`) && !skipped.has(`test:${item.path}`)).length
+  return { shape: 'flow', grows: true, arrows: true, hidden: skipped.size, ...codeLayout(nodes, [...edges.values()], unlinked) }
 }
 
-/** Lines from one box to the next column share one vertical trunk, so they do not fan out side by side.
- * Each box, and each kind of link, gets its own trunk in the space between two columns. */
-function trunks(nodes, edges) {
+/** How many calls each piece of code is from the change. */
+function callDepths(edges) {
+  const depth = new Map([['change', 0]])
+  for (const [key, steps] of depth) {
+    for (const edge of edges) if (edge.from === key && !depth.has(edge.to)) depth.set(edge.to, steps + 1)
+  }
+  return depth
+}
+
+/** One column for each step through the code, with the functions of one file in a shared frame, then a
+ * column of tests in the order to run them. */
+function codeLayout(nodes, edges, unlinked) {
+  const depth = callDepths(edges)
+  const all = [...nodes.values()]
+  const columns = []
+  for (const node of all.filter((item) => item.kind === 'code')) (columns[depth.get(node.key) - 1] ||= []).push(node)
+  const y = new Map([['change', 0]])
+  const placed = []
+  const frames = []
+
+  for (const [index, column] of columns.entries()) {
+    const x = (index + 1) * COLUMN
+    const pull = (node) => {
+      const from = edges.filter((edge) => edge.to === node.key && y.has(edge.from)).map((edge) => y.get(edge.from))
+      return from.reduce((sum, value) => sum + value, 0) / from.length
+    }
+    const ordered = column.map((node) => ({ node, pull: pull(node) })).sort((left, right) => left.pull - right.pull)
+    const files = new Map()
+    for (const { node } of ordered) files.set(node.file, [...(files.get(node.file) || []), node])
+    let top = 0
+    for (const [file, members] of files) {
+      const first = top + FRAME.head + CODE.height / 2
+      members.forEach((node, row) => {
+        y.set(node.key, first + row * (CODE.height + FRAME.row))
+        placed.push({ ...node, x, y: y.get(node.key) })
+      })
+      const bottom = y.get(members.at(-1).key) + CODE.height / 2 + FRAME.pad
+      const left = x - STEP / 2 - FRAME.pad
+      frames.push({
+        key: `file:${index}:${file}`, shape: 'rect', file: true, tone: 'file', left, right: x + STEP / 2 + FRAME.pad, top, bottom,
+        label: `${file.split('/').slice(-2).join('/')}${isTestPath(file) ? ' (test helper)' : ''}`, labelX: left + FRAME.pad, labelY: top + FRAME.head / 2,
+      })
+      top = bottom + FRAME.gap
+    }
+  }
+
+  const codeRight = columns.length * COLUMN + STEP / 2 + FRAME.pad + CODE_PAD
+  const testX = columns.length ? codeRight + 40 + CODE_PAD + STEP / 2 : COLUMN
+  const tests = all.filter((node) => node.kind === 'test').sort((left, right) => left.rank - right.rank)
+    .map((node, row) => ({ ...node, x: testX, y: TEST.height / 2 + row * (TEST.height + TEST_ROW) }))
+  const code = columns.length ? [{
+    key: 'code', shape: 'rect', left: COLUMN - STEP / 2 - FRAME.pad - CODE_PAD, right: codeRight, top: -ZONE_HEAD,
+    bottom: Math.max(...frames.map((frame) => frame.bottom)) + CODE_PAD, label: CODE_LABEL, tone: 0,
+  }] : []
+  const zones = [...code, ...tests.length ? [{
+    key: 'tests', shape: 'rect', left: testX - STEP / 2 - CODE_PAD, right: testX + STEP / 2 + CODE_PAD, top: -ZONE_HEAD,
+    bottom: tests.at(-1).y + TEST.height / 2 + CODE_PAD, label: TESTS_LABEL, tone: 2,
+  }] : []].map((zone) => ({ ...zone, labelX: zone.key === 'code' ? COLUMN : testX, labelY: zone.top + ZONE_HEAD / 2 }))
+
+  // The change sits level with the middle of what it reaches, but a long map must open with it in view.
+  const rows = (columns.length ? placed.filter((node) => node.x === COLUMN) : tests).map((node) => node.y)
+  const middle = rows.length ? (Math.min(...rows) + Math.max(...rows)) / 2 : TEST.height / 2
+  const change = { ...nodes.get('change'), y: middle > 170 ? rows.findLast((row) => row <= 170) ?? 170 : middle }
+  const more = unlinked ? [{
+    key: 'more:unlinked', kind: 'more', x: testX, y: tests.length ? zones.at(-1).bottom + 26 : TEST.height / 2, ...MORE, width: STEP + 24,
+    name: `${unlinked} test ${unlinked === 1 ? 'file only loads' : 'files only load'} this file`,
+  }] : []
+  const drawn = [change, ...placed, ...tests, ...more]
+  return { zones: [...zones, ...frames], nodes: drawn, edges: routes(drawn, edges, depth, columns.length, codeRight) }
+}
+
+/** Lines from one box share a vertical trunk, so they do not fan out side by side. Each box, and each
+ * kind of link, has its own trunk. A line that skips code runs above it instead of behind it. */
+function routes(nodes, edges, depth, codeColumns, codeRight) {
   const at = new Map(nodes.map((node) => [node.key, node]))
-  const gaps = new Map()
+  const isTest = (edge) => at.get(edge.to).kind === 'test'
+  const forward = (edge) => isTest(edge) || depth.get(edge.to) > depth.get(edge.from)
   const name = (edge) => `${edge.from} ${edge.kind}`
-  const forward = (edge) => at.get(edge.to).x > at.get(edge.from).x
+  const gaps = Array.from({ length: codeColumns + 1 }, () => [])
+  const lanes = []
+  const once = (list, value) => { if (!list.includes(value)) list.push(value) }
   for (const edge of edges.filter(forward)) {
-    const { x } = at.get(edge.from)
-    if (!gaps.has(x)) gaps.set(x, new Set())
-    if (at.get(edge.to).y !== at.get(edge.from).y) gaps.get(x).add(name(edge))
+    once(gaps[depth.get(edge.from)], name(edge))
+    if (isTest(edge)) once(gaps[codeColumns], name(edge))
+    if (isTest(edge) && depth.get(edge.from) < codeColumns) once(lanes, name(edge))
+  }
+  function trunk(gap, edge) {
+    const names = gaps[gap]
+    const middle = !codeColumns ? COLUMN / 2 : gap === codeColumns ? codeRight + 20 : gap === 0 ? COLUMN / 2 - CODE_PAD / 2 : (gap + 0.5) * COLUMN
+    return middle + (names.indexOf(name(edge)) - (names.length - 1) / 2) * Math.min(8, 34 / names.length)
   }
   return edges.map((edge) => {
-    const { x } = at.get(edge.from)
-    const names = [...(gaps.get(x) || [])]
-    if (!forward(edge) || !names.includes(name(edge))) return edge
-    const space = Math.min(9, (COLUMN - STEP - 24) / names.length)
-    return { ...edge, trunk: x + COLUMN / 2 + (names.indexOf(name(edge)) - (names.length - 1) / 2) * space }
+    if (!forward(edge)) return edge
+    const [from, to] = [at.get(edge.from), at.get(edge.to)]
+    const start = [from.x + from.width / 2, from.y]
+    const end = [to.x - to.width / 2, to.y]
+    const first = trunk(depth.get(edge.from), edge)
+    if (!lanes.includes(name(edge)) || !isTest(edge)) return { ...edge, route: [start, [first, from.y], [first, to.y], end] }
+    const lane = -ZONE_HEAD - LANE * (lanes.indexOf(name(edge)) + 1)
+    const last = trunk(codeColumns, edge)
+    return { ...edge, route: [start, [first, from.y], [first, lane], [last, lane], [last, to.y], end] }
   })
-}
-
-/** One lane for each step away from the change, paler as the distance grows. */
-function stepZones(nodes) {
-  const span = sceneBounds({ nodes })
-  const steps = [...new Set(nodes.map((node) => node.x / COLUMN))].filter((step) => step > 0).sort((left, right) => left - right)
-  return steps.flatMap((step) => zoneAround(`step:${step}`, nodes.filter((node) => node.x === step * COLUMN),
-    `${step} ${step === 1 ? 'step' : 'steps'} away`, Math.min(step - 1, 2), span))
 }
 
 /** Opens the function that a link in the report points to, with the box that stands for it. */
 export function focusedStart(report, selection, items, identifier) {
   const path = symbolLabel(identifier).file
-  const scene = stepsScene(report, selection, items)
+  const scene = codeScene(report, selection, items)
   const find = ({ nodes }) => nodes.find((node) => node.kind === 'code' && node.symbol === identifier)
     || nodes.find((node) => node.kind === 'test' && node.title === path)
   const limit = identifier === selection.id || find(scene) ? STEP_LIMIT : Infinity
-  const node = identifier === selection.id ? null : find(limit === STEP_LIMIT ? scene : stepsScene(report, selection, items, { limit }))
+  const node = identifier === selection.id ? null : find(limit === STEP_LIMIT ? scene : codeScene(report, selection, items, { limit }))
   return { limit, cardKey: node?.key || null, testPath: node?.kind === 'test' ? path : null }
-}
-
-/** One column for each step away from the change, read from the top: the route to the first test in a
- * straight line, then calls, then imports. Inside each group, a box sits near the boxes that lead to it. */
-function columns(nodes, edges) {
-  const next = new Map()
-  const before = new Map()
-  for (const edge of edges.values()) {
-    if (!next.has(edge.from)) next.set(edge.from, [])
-    if (!before.has(edge.to)) before.set(edge.to, [])
-    next.get(edge.from).push(edge.to)
-    before.get(edge.to).push(edge.from)
-  }
-  const depth = new Map([['change', 0]])
-  const queue = ['change']
-  for (const key of queue) {
-    for (const to of next.get(key) || []) {
-      if (!depth.has(to)) { depth.set(to, depth.get(key) + 1); queue.push(to) }
-    }
-  }
-  const route = new Set()
-  let step = [...nodes.values()].find((node) => node.rank === 1)?.key
-  while (step && !route.has(step)) {
-    route.add(step)
-    const near = depth.get(step) - 1
-    step = (before.get(step) || []).find((key) => depth.get(key) === near)
-  }
-  const called = new Set([...edges.values()].filter((edge) => edge.kind === 'call').map((edge) => edge.to))
-  const tier = ({ key }) => (route.has(key) ? 0 : called.has(key) ? 1 : 2)
-  const layers = []
-  for (const node of nodes.values()) {
-    const column = depth.get(node.key) ?? 1
-    layers[column] ||= []
-    layers[column].push(node)
-  }
-  const y = new Map()
-  const positioned = []
-  for (const [column, layer] of layers.entries()) {
-    const pull = (node) => {
-      const from = (before.get(node.key) || []).filter((key) => depth.get(key) < column)
-      return from.length ? from.reduce((sum, key) => sum + y.get(key), 0) / from.length : Number.MAX_VALUE
-    }
-    const ordered = layer.map((node, index) => ({ node, index, pull: pull(node) }))
-      .sort((left, right) => tier(left.node) - tier(right.node) || left.pull - right.pull || left.index - right.index)
-    for (const [index, { node }] of ordered.entries()) {
-      y.set(node.key, index * (TEST.height + GAP))
-      positioned.push({ ...node, x: column * COLUMN, y: y.get(node.key) })
-    }
-  }
-  return positioned
 }
 
 /** Changed files in the middle, edited and traced tests on the right, import-only tests on the left. */
@@ -325,13 +346,14 @@ export function sceneBounds(scene) {
   }
 }
 
-/** The boxes together with the zones that must stay visible around them. */
+/** The boxes together with the zones and lines that must stay visible around them. */
 function drawnBounds(scene) {
   const box = sceneBounds(scene)
   const lanes = (scene.zones || []).filter((zone) => zone.shape === 'rect')
+  const heights = scene.edges.flatMap((edge) => (edge.route || []).map(([, y]) => y))
   return {
     left: Math.min(box.left, ...lanes.map((zone) => zone.left)), right: Math.max(box.right, ...lanes.map((zone) => zone.right)),
-    top: Math.min(box.top, ...lanes.map((zone) => zone.top)), bottom: Math.max(box.bottom, ...lanes.map((zone) => zone.bottom)),
+    top: Math.min(box.top, ...lanes.map((zone) => zone.top), ...heights), bottom: Math.max(box.bottom, ...lanes.map((zone) => zone.bottom)),
   }
 }
 
@@ -347,7 +369,7 @@ export function fitView(scene, width, height, smallest = MIN_ZOOM) {
   const box = drawnBounds(scene)
   const wide = box.right - box.left + 32
   const tall = box.bottom - box.top + 24
-  // A tall steps view opens at a readable size from the top, and the rest is below.
+  // A tall code view opens at a readable size from the top, and the rest is below.
   const opens = scene.grows && smallest > MIN_ZOOM
   const k = Math.max(smallest, Math.min(1, width / wide, Math.max(height / tall, opens ? 0.85 : 0)))
   const startsLeft = wide * k > width + 1 && scene.nodes.some((node) => node.key === 'change') && scene.shape === 'flow'
@@ -397,16 +419,27 @@ function borderPoint(from, to) {
 
 const CORNER = 8
 
-function trunkPath(from, to, x) {
-  const start = `M ${from.x + from.width / 2} ${from.y}`
-  const end = to.x - to.width / 2
-  if (from.y === to.y) return `${start} L ${end} ${to.y}`
-  const turn = Math.sign(to.y - from.y) * CORNER
-  return `${start} L ${x - CORNER} ${from.y} Q ${x} ${from.y}, ${x} ${from.y + turn} L ${x} ${to.y - turn} Q ${x} ${to.y}, ${x + CORNER} ${to.y} L ${end} ${to.y}`
+/** A line through these points, with its corners rounded. */
+function routePath(points) {
+  const [first, ...rest] = points.filter(([x, y], index) => !index || x !== points[index - 1][0] || y !== points[index - 1][1])
+  const parts = [`M ${first[0]} ${first[1]}`]
+  let before = first
+  rest.forEach((point, index) => {
+    const after = rest[index + 1]
+    if (!after) { parts.push(`L ${point[0]} ${point[1]}`); return }
+    const toward = (other) => {
+      const length = Math.hypot(other[0] - point[0], other[1] - point[1])
+      const part = Math.min(CORNER, length / 2) / length
+      return `${point[0] + (other[0] - point[0]) * part} ${point[1] + (other[1] - point[1]) * part}`
+    }
+    parts.push(`L ${toward(before)} Q ${point[0]} ${point[1]}, ${toward(after)}`)
+    before = point
+  })
+  return parts.join(' ')
 }
 
-export function edgePath(scene, from, to, trunk) {
-  if (trunk !== undefined) return trunkPath(from, to, trunk)
+export function edgePath(scene, from, to, route) {
+  if (route) return routePath(route)
   if (scene.shape === 'radial') {
     const start = borderPoint(from, to)
     const end = borderPoint(to, from)
@@ -456,7 +489,7 @@ function svgText(x, y, value, size, color, extra = '') {
 
 const COLORS = {
   ink: '#14213d', muted: '#4c5872', change: '#1a44c2', first: '#ffd043', firstBorder: '#a97800', call: '#1a44c2', import: '#9aa6c0', former: '#6b7280',
-  zones: ['#cfdcfd', '#e1e9fe', '#f0f4ff'],
+  zones: ['#cfdcfd', '#e1e9fe', '#f0f4ff'], frame: '#b9c6e6',
 }
 
 function svgNode(node) {
@@ -483,21 +516,32 @@ function svgNode(node) {
     return frame + rank.replaceAll(`cy="${y + 18}"`, `cy="${node.y}"`).replaceAll(`y="${y + 22}"`, `y="${node.y + 4}"`)
       + node.lines.map((line, index) => svgText(start, top + index * 17, line, 13, COLORS.ink, MONO)).join('')
   }
-  return frame + rank + svgText(start, y + 21, shortName(node.name, nameLength(node)), node.name.length > 20 ? 11 : 13, target ? '#fff' : COLORS.ink, MONO)
-    + svgText(start, y + 38, shortName(node.route || node.detail || '', nameLength(node) + 4), 11, target ? '#fff' : first ? COLORS.ink : COLORS.muted)
+  const detail = node.route || node.detail
+  return frame + rank + svgText(start, detail ? y + 21 : node.y + 4, shortName(node.name, nameLength(node)), node.name.length > 20 ? 11 : 13, target ? '#fff' : COLORS.ink, MONO)
+    + svgText(start, y + 38, shortName(detail || '', nameLength(node) + 4), 11, target ? '#fff' : first ? COLORS.ink : COLORS.muted)
 }
 
 function svgZone(zone) {
-  const fill = COLORS.zones[zone.tone]
+  const fill = zone.file ? '#fff' : COLORS.zones[zone.tone]
   return zone.shape === 'ellipse'
     ? `<ellipse cx="0" cy="0" rx="${zone.rx}" ry="${zone.ry}" fill="${fill}"/>`
-    : `<rect x="${zone.left}" y="${zone.top}" width="${zone.right - zone.left}" height="${zone.bottom - zone.top}" rx="16" fill="${fill}"/>`
+    : `<rect x="${zone.left}" y="${zone.top}" width="${zone.right - zone.left}" height="${zone.bottom - zone.top}" rx="${zone.file ? 10 : 16}" fill="${fill}"${zone.file ? ` stroke="${COLORS.frame}"` : ''}/>`
+}
+
+/** The three corners of the arrowhead where a line reaches its box. */
+export function arrowPoints(edge) {
+  const [x, y] = edge.route.at(-1)
+  return `${x - 9},${y - 5} ${x},${y} ${x - 9},${y + 5}`
+}
+
+function svgArrow(edge, color) {
+  return `<polygon points="${arrowPoints(edge)}" fill="${color}"/>`
 }
 
 function svgEdge(scene, edge, nodes) {
   const color = edge.former ? COLORS.former : edge.kind === 'call' ? COLORS.call : COLORS.import
   const dash = edge.former ? 'stroke-dasharray="2 3"' : edge.kind === 'import' ? 'stroke-dasharray="6 5"' : ''
-  return `<path d="${edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.trunk)}" fill="none" stroke="${color}" stroke-width="${edge.kind === 'call' ? 2.5 : 1.5}" ${dash}/>`
+  return `<path d="${edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.route)}" fill="none" stroke="${color}" stroke-width="${edge.kind === 'call' ? 2.5 : 1.5}" ${dash}/>${scene.arrows && edge.route ? svgArrow(edge, color) : ''}`
 }
 
 /** The whole scene as a standalone image, whatever part of it is on screen. */
@@ -516,9 +560,10 @@ export function sceneToSvg(scene, title) {
     ...scene.zones.filter((zone) => zone.key !== 'far').map(svgZone),
     svgText(left + 24, top + 30, title, 16, COLORS.ink, 'font-weight="600"'),
     ...scene.edges.map((edge) => svgEdge(scene, edge, nodes)),
-    ...scene.zones.map((zone) => svgText(zone.labelX, zone.labelY + 4, zone.label, 13, COLORS.ink, `${CENTERED} font-weight="600"`)),
+    ...scene.zones.map((zone) => (zone.file ? svgText(zone.labelX, zone.labelY + 4, shortName(zone.label, 32), 12, COLORS.muted, MONO)
+      : svgText(zone.labelX, zone.labelY + 4, zone.label, 13, COLORS.ink, `${CENTERED} font-weight="600"`))),
     ...scene.nodes.map(svgNode),
-    svgText(left + 24, top + height - 14, 'ImpactLens. Solid: calls the change. Dashed: only loads the file. Read from source code, not run.', 11, COLORS.muted),
+    svgText(left + 24, top + height - 14, `ImpactLens. ${scene.arrows ? 'Each arrow leads to a caller. Code with no arrow to a test may still be tested.' : 'Solid: calls the change.'} Dashed: only loads the file. Read from source code, not run.`, 11, COLORS.muted),
     '</svg>',
   ].join('')
 }

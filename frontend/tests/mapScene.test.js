@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { changeTargets, rankedTests, WHOLE_CHANGE } from '../src/testMap.js'
-import { besideCard, bringIntoView, connectedTo, edgePath, fitView, focusedStart, nameLines, overviewScene, ringScene, sceneToSvg, shortName, stepsScene, zoomAt } from '../src/mapScene.js'
+import { changeTargets, rankedTests, runFirstReason, shortLabel, WHOLE_CHANGE } from '../src/testMap.js'
+import { besideCard, bringIntoView, codeScene, connectedTo, edgePath, fitView, focusedStart, nameLines, overviewScene, ringScene, sceneToSvg, shortName, zoomAt } from '../src/mapScene.js'
 import { renderComponent } from './renderComponent.js'
 
 const call = (changed, chain, source = 'target') => ({ kind: 'call', changed, distance: chain.length - 1, source, chain })
@@ -64,13 +64,13 @@ function crossings(scene) {
   const nodes = new Map(scene.nodes.map((node) => [node.key, node]))
   const found = []
   for (const edge of scene.edges) {
-    const numbers = edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.trunk).match(/-?[\d.]+(?:e-?\d+)?/g).map(Number)
+    const numbers = edgePath(scene, nodes.get(edge.from), nodes.get(edge.to), edge.route).match(/-?[\d.]+(?:e-?\d+)?/g).map(Number)
     const points = []
     for (let index = 0; index < numbers.length; index += 2) points.push([numbers[index], numbers[index + 1]])
     const samples = []
     const line = ([a, b]) => { for (let t = 0; t <= 1; t += 0.01) samples.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) }
     if (points.length === 2) line(points)
-    else if (edge.trunk !== undefined) points.slice(1).forEach((point, index) => line([points[index], point]))
+    else if (edge.route) points.slice(1).forEach((point, index) => line([points[index], point]))
     else {
       const [p, q, r, s] = points
       for (let t = 0; t <= 1; t += 0.01) samples.push([0, 1].map((axis) => (1 - t) ** 3 * p[axis] + 3 * (1 - t) ** 2 * t * q[axis] + 3 * (1 - t) * t ** 2 * r[axis] + t ** 3 * s[axis]))
@@ -141,102 +141,159 @@ test('a file name wraps after an underscore instead of losing its middle', () =>
   assert.ok(lines(`test_${'x'.repeat(80)}.py`).every((line) => line.length <= 22))
 })
 
-test('the steps map draws the code between a change and its tests, and other code that uses it', () => {
-  const report = makeReport()
-  const selection = verify(report)
-  const scene = stepsScene(report, selection, rankedTests(report, selection))
-  const edges = scene.edges.map((edge) => `${edge.from} > ${edge.to} ${edge.kind}`)
+const paths = (...lists) => lists.map((names) => ({ source: 'target', symbols: ['app/auth.py::verify', ...names] }))
+const codeMap = (report, options) => codeScene(report, verify(report), rankedTests(report, verify(report)), options)
+const boxNamed = (scene, name) => scene.nodes.find((node) => node.name === name)
 
+test('the code map reads from the change, through the code that uses it, to the tests', () => {
+  const scene = codeMap(makeReport())
+  const edges = scene.edges.map((edge) => `${edge.from} > ${edge.to} ${edge.kind}`)
   assert.ok(edges.includes('change > code:target:app/views.py::login call'))
   assert.ok(edges.includes('code:target:app/views.py::login > test:tests/test_login.py call'))
-  assert.ok(edges.includes('change > file:target:app/views.py import'))
-  assert.ok(edges.includes('file:target:app/views.py > test:tests/test_mail.py import'))
-  // Reached code without a test is shown too; the cycle back to the change and the older version are not.
+  // Code without a traced test is shown too; the cycle back to the change and the older version are not.
   assert.ok(edges.includes('change > code:target:app/admin.py::audit call'))
   assert.ok(!scene.nodes.some((node) => /cycle|old\.py/.test(node.key)))
-  assert.equal(scene.nodes.find((node) => node.name === 'login()').route, 'POST /login')
+  assert.equal(boxNamed(scene, 'login()').route, 'POST /login')
   assert.deepEqual(overlaps(scene), [])
-  const x = (key) => scene.nodes.find((node) => node.key === key).x
-  assert.ok(x('change') < x('code:target:app/views.py::login'))
-  assert.ok(x('code:target:app/views.py::login') < x('test:tests/test_login.py'))
+  const code = scene.nodes.filter((node) => node.kind === 'code')
+  const tests = scene.nodes.filter((node) => node.kind === 'test')
+  assert.ok(code.every((node) => node.x > boxNamed(scene, 'verify()').x && tests.every((item) => item.x > node.x)))
+  assert.deepEqual(scene.zones.filter((zone) => !zone.file).map((zone) => zone.label), ['Code that uses it', 'Tests'])
 })
 
-test('the steps map reads from the top: the route to the first test, then calls, then imports', () => {
-  const report = makeReport({ evidence_paths: Array.from({ length: 5 }, (_, i) => ({
-    source: 'target', symbols: ['app/auth.py::verify', `app/many.py::caller_${i}`] })) })
-  report.test_suggestions = report.test_suggestions.filter((item) => item.reason === 'call')
-  const selection = verify(report)
-  const items = rankedTests(report, selection)
-  const scene = stepsScene(report, selection, items)
-  const first = scene.nodes.find((node) => node.rank === 1)
-  const route = [first.key]
-  while (route[0] !== 'change') route.unshift(scene.edges.find((edge) => edge.to === route[0]).from)
-  assert.ok(route.length > 2)
-  assert.deepEqual(route.map((key) => scene.nodes.find((node) => node.key === key).y), route.map(() => 0))
-  const y = (key) => scene.nodes.find((node) => node.key === key).y
-  assert.ok(scene.nodes.every((node) => node.y >= 0))
-  const [weak] = stepsScene(makeReport(), selection, rankedTests(makeReport(), selection)).nodes.filter((node) => node.key === 'file:target:app/views.py')
-  assert.ok(weak.y > y('code:target:app/views.py::login'))
-  assert.deepEqual(overlaps(scene), [])
+test('a test file that only loads the change is counted, unless the change edits it', () => {
+  const scene = codeMap(makeReport())
+  assert.equal(boxNamed(scene, 'test_mail.py'), undefined)
+  assert.equal(scene.nodes.find((node) => node.kind === 'more').name, '1 test file only loads this file')
+  assert.equal(boxNamed(scene, 'test_auth.py').edited, true)
+  assert.equal(scene.edges.find((edge) => edge.to === 'test:tests/test_auth.py').kind, 'import')
+  assert.equal(scene.hidden, 0)
+})
+
+test('code inside a test file is drawn as that test file, and other test code is labeled', () => {
+  const scene = codeMap(makeReport({ evidence_paths: paths(
+    ['tests/test_mail.py::token._token'], ['tests/utils.py::sign_in', 'tests/conftest.py::headers']) }))
+  assert.ok(!scene.nodes.some((node) => node.name === '_token()'))
+  const mail = boxNamed(scene, 'test_mail.py')
+  assert.equal(mail.detail, 'A helper calls it')
+  assert.equal(scene.edges.find((edge) => edge.to === mail.key).kind, 'call')
+  assert.equal(boxNamed(scene, 'sign_in()').kind, 'code')
+  assert.deepEqual(scene.zones.filter((zone) => zone.file).map((zone) => zone.label).sort(),
+    ['app/views.py', 'tests/conftest.py (test helper)', 'tests/utils.py (test helper)'])
+})
+
+test('the list agrees with the map about a helper that calls the change, and keeps its rank', async () => {
+  const before = rankedTests(makeReport(), verify(makeReport())).map((item) => item.path)
+  const report = makeReport({ evidence_paths: paths(['tests/test_mail.py::token._token'], ['tests/utils.py::sign_in']) })
+  const items = rankedTests(report, verify(report))
+  assert.deepEqual(items.map((item) => item.path), before)
+  assert.deepEqual(items.map(shortLabel), ['Edited · loads the file', 'Calls it indirectly', 'A helper calls it'])
+  assert.match(runFirstReason(items.slice(2), verify(report), 'comparison').text, /^A helper in it reaches verify\(\), but no test function was linked to it\.$/)
+  const html = await renderComponent('/src/TestMap.jsx', 'TestEvidence', { report, item: items[2], selection: verify(report) })
+  assert.match(html, /<code>_token\(\)<\/code>, a helper or fixture in this file, reaches <code>verify\(\)<\/code>/)
+  assert.doesNotMatch(html, /No call to/)
+})
+
+test('functions of one file share a frame, with their own descriptions', () => {
+  const scene = codeMap(makeReport({
+    evidence_paths: paths(['app/a.py::Manager.one'], ['app/b.py::other'], ['app/a.py::Manager.two']),
+    symbol_locations: [{ source: 'target', id: 'app/a.py::Manager.one', path: 'app/a.py', qualname: 'Manager.one', line_start: 1, line_end: 2, description: 'Start a password reset.' }],
+  }))
+  assert.equal(boxNamed(scene, 'one()').detail, 'Start a password reset.')
+  assert.equal(boxNamed(scene, 'two()').detail, 'in Manager')
+  const frames = scene.zones.filter((zone) => zone.file)
+  assert.equal(frames.length, 3)
+  for (const frame of frames) {
+    const inside = scene.nodes.filter((node) => node.x > frame.left && node.x < frame.right && node.y > frame.top && node.y < frame.bottom)
+    assert.ok(inside.length && inside.every((node) => node.title.startsWith(`${frame.label}::`)), frame.label)
+    assert.ok(inside.every((node) => node.y - node.height / 2 > frame.labelY && node.y + node.height / 2 < frame.bottom), frame.label)
+    for (const other of frames) assert.ok(other === frame || other.top >= frame.bottom || other.bottom <= frame.top || other.left >= frame.right || other.right <= frame.left)
+  }
 })
 
 test('a test three steps away is still easy to read beside the list of changes', () => {
   const chain = ['app/auth.py::verify', 'app/a.py::one', 'app/b.py::two', 'tests/test_far.py::test_far']
-  const report = makeReport({ evidence_paths: [], related_tests: [chain.at(-1)], test_suggestions: [{
+  const scene = codeMap(makeReport({ evidence_paths: [], related_tests: [chain.at(-1)], test_suggestions: [{
     path: 'tests/test_far.py', reason: 'call', distance: 3, source: 'target',
-    links: [{ kind: 'call', changed: chain[0], distance: 3, source: 'target', chain }] }] })
-  const selection = verify(report)
-  const scene = stepsScene(report, selection, rankedTests(report, selection))
+    links: [{ kind: 'call', changed: chain[0], distance: 3, source: 'target', chain }] }] }))
   assert.ok(fitView(scene, 910, 470).k > 0.85)
 })
 
-test('lines from one box share a trunk that no other box uses, and pass behind no box', () => {
-  const symbols = [['one', 'two'], ['one', 'three'], ['four', 'five'], ['four', 'six'], ['seven']]
-  const report = makeReport({ evidence_paths: symbols.map((names) => ({
-    source: 'target', symbols: ['app/auth.py::verify', ...names.map((name) => `app/many.py::${name}`)] })) })
-  const selection = verify(report)
-  const scene = stepsScene(report, selection, rankedTests(report, selection))
+test('lines share one trunk for each box, and a direct test is reached above the code, behind no box', () => {
+  const direct = ['app/auth.py::verify', 'tests/test_direct.py::test_direct']
+  const early = ['app/auth.py::verify', 'app/many.py::one', 'tests/test_early.py::test_early']
+  const report = makeReport({ evidence_paths: paths(['app/many.py::one', 'app/many.py::two'], ['app/many.py::one', 'app/b.py::three'], ['app/b.py::four', 'app/b.py::five'], ['app/c.py::seven']) })
+  report.test_suggestions.push(...[direct, early].map((chain) => ({
+    path: chain.at(-1).split('::')[0], reason: 'call', distance: chain.length - 1, source: 'target', links: [call(chain[0], chain)] })))
+  const scene = codeMap(report)
+  assert.deepEqual(overlaps(scene), [])
+  assert.deepEqual(crossings(scene), [])
   const owners = new Map()
-  for (const edge of scene.edges.filter((item) => item.trunk !== undefined)) {
-    owners.set(edge.trunk, (owners.get(edge.trunk) || new Set()).add(`${edge.from} ${edge.kind}`))
+  for (const edge of scene.edges) {
+    for (const [x] of edge.route.slice(1, -1)) owners.set(x, (owners.get(x) || new Set()).add(`${edge.from} ${edge.kind}`))
   }
   assert.ok([...owners.values()].every((names) => names.size === 1))
-  assert.ok(owners.size < scene.edges.length)
-  assert.deepEqual(crossings(scene), [])
+  const { top, label, labelX, labelY } = scene.zones.find((zone) => zone.key === 'code')
+  const behindLabel = scene.edges.flatMap(({ route }) => route.slice(1).map((point, index) => [route[index], point]))
+    .filter(([a, b]) => a[0] === b[0] && Math.abs(a[0] - labelX) < label.length * 4 && Math.min(a[1], b[1]) < labelY && Math.max(a[1], b[1]) > labelY)
+  assert.deepEqual(behindLabel, [])
+  const highest = (name) => Math.min(...scene.edges.find((edge) => edge.to === `test:tests/${name}`).route.map(([, y]) => y))
+  assert.ok(highest('test_direct.py') < top && highest('test_early.py') < top)
+  assert.notEqual(highest('test_direct.py'), highest('test_early.py'))
+  const view = fitView(scene, 910, 640)
+  assert.ok(highest('test_direct.py') * view.k + view.y > 0)
 })
 
-test('a long steps map opens at the top with its labels, and Fit still shows all of it', () => {
-  const report = makeReport({ evidence_paths: Array.from({ length: 30 }, (_, i) => ({
-    source: 'target', symbols: ['app/auth.py::verify', `app/many.py::Helper.caller_${i}`] })) })
-  const selection = verify(report)
-  const scene = stepsScene(report, selection, rankedTests(report, selection))
+test('a long code map opens at the top with its labels, and Fit still shows all of it', () => {
+  const scene = codeMap(makeReport({ evidence_paths: paths(...Array.from({ length: 30 }, (_, i) => [`app/many.py::Helper.caller_${i}`])) }))
   const view = fitView(scene, 910, 640, 0.65)
   assert.ok(view.k >= 0.85)
-  assert.ok(scene.zones.every((zone) => zone.labelY * view.k + view.y > 0))
+  assert.ok(scene.zones.every((zone) => zone.file || zone.labelY * view.k + view.y > 0))
+  const change = boxNamed(scene, 'verify()')
+  assert.ok((change.y + change.height / 2) * view.k + view.y < 640)
   const all = fitView(scene, 910, 640)
   assert.ok(scene.nodes.every((node) => (node.y + node.height / 2) * all.k + all.y <= 640))
-  const method = scene.nodes.find((node) => node.title === 'app/many.py::Helper.caller_1')
-  assert.deepEqual([method.name, method.detail], ['caller_1()', 'Helper in many.py'])
 })
 
-test('a whole-file steps map starts from the changed function that each call reaches', () => {
+test('a whole-file code map starts from the changed function that each call reaches', () => {
   const report = makeReport()
   const file = changeTargets(report)[0]
-  const scene = stepsScene(report, file, rankedTests(report, file))
+  const scene = codeScene(report, file, rankedTests(report, file))
   const edges = scene.edges.map((edge) => `${edge.from} > ${edge.to}`)
   assert.ok(edges.includes('change > code:target:app/auth.py::verify'))
   assert.ok(edges.includes('code:target:app/auth.py::verify > code:target:app/views.py::login'))
 })
 
-test('the steps map stops at its limit and says how many boxes are left', () => {
-  const report = makeReport({ evidence_paths: Array.from({ length: 90 }, (_, i) => ({
-    source: 'target', symbols: ['app/auth.py::verify', `app/many.py::caller_${i}`] })) })
-  const selection = verify(report)
-  const scene = stepsScene(report, selection, rankedTests(report, selection), { limit: 40 })
-  assert.equal(scene.nodes.length, 40)
+test('the code map stops at its limit and says how many boxes are left', () => {
+  const report = makeReport({ evidence_paths: paths(...Array.from({ length: 90 }, (_, i) => [`app/many.py::caller_${i}`])) })
+  const scene = codeMap(report, { limit: 40 })
+  assert.equal(scene.nodes.filter((node) => node.kind !== 'more').length, 40)
   assert.ok(scene.hidden > 0)
-  assert.ok(scene.nodes.some((node) => node.key === 'test:tests/test_login.py'), 'tests come before other callers')
-  assert.equal(stepsScene(report, selection, rankedTests(report, selection), { limit: 200 }).hidden, 0)
+  assert.ok(boxNamed(scene, 'test_login.py'), 'tests come before other callers')
+  assert.equal(codeMap(report, { limit: 200 }).hidden, 0)
+})
+
+test('a path longer than the limit shows its first part, not an empty map', async () => {
+  const report = makeReport({ test_suggestions: [], evidence_paths: paths(Array.from({ length: 70 }, (_, i) => `app/deep.py::step_${i}`)) })
+  const scene = codeMap(report, { limit: 40 })
+  assert.equal(scene.nodes.length, 40)
+  assert.equal(scene.hidden, 31)
+  assert.ok(boxNamed(scene, 'step_38()') && !boxNamed(scene, 'step_39()'))
+  assert.doesNotMatch(await renderComponent('/src/TestMap.jsx', 'default', { report }), /No other code/)
+})
+
+test('one caller sits level with the change, so the line between them is straight', () => {
+  const scene = codeMap(makeReport({ test_suggestions: [], evidence_paths: paths(['app/a.py::one']) }))
+  assert.equal(boxNamed(scene, 'one()').y, boxNamed(scene, 'verify()').y)
+})
+
+test('the map opens on the code when other code uses the change, and on the tests when none does', async () => {
+  const pressed = async (report) => (await renderComponent('/src/TestMap.jsx', 'default', { report })).match(/aria-pressed="true">(Code|Tests)</)[1]
+  assert.equal(await pressed(makeReport()), 'Code')
+  const direct = ['app/auth.py::verify', 'tests/test_login.py::test_login']
+  const report = makeReport({ evidence_paths: paths([direct[1]], ['tests/utils.py::sign_in']) })
+  report.test_suggestions[1].links = [call(direct[0], direct)]
+  assert.equal(await pressed(report), 'Tests')
 })
 
 test('the whole change map connects every changed file to its tests', () => {
@@ -257,9 +314,7 @@ test('the whole change map connects every changed file to its tests', () => {
 })
 
 test('highlighting follows a box to the change and to its tests, not to its neighbors', () => {
-  const report = makeReport()
-  const selection = verify(report)
-  const scene = stepsScene(report, selection, rankedTests(report, selection))
+  const scene = codeMap(makeReport())
   const found = connectedTo(scene, 'code:target:app/views.py::login')
   assert.deepEqual([...found.nodes].sort(), ['change', 'code:target:app/views.py::login', 'test:tests/test_login.py'])
   assert.equal(found.edges.size, 2)
@@ -296,8 +351,8 @@ test('the saved image contains every box and escapes names', () => {
 
 test('the map offers its views, zoom controls, and a whole change choice', async () => {
   const html = await renderComponent('/src/TestMap.jsx', 'default', { report: makeReport() })
-  assert.match(html, /aria-pressed="true">Tests<\/button>/)
-  assert.match(html, /aria-pressed="false">How they connect<\/button>/)
+  assert.match(html, /aria-pressed="true">Code<\/button>/)
+  assert.match(html, /aria-pressed="false">Tests<\/button>/)
   for (const label of ['Zoom in', 'Zoom out']) assert.match(html, new RegExp(`aria-label="${label}"`))
   assert.match(html, /Save image/)
   assert.match(html, /Whole comparison/)

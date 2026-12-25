@@ -2,7 +2,10 @@
 
 The 46-second video is drawn by code, one frame at a time. It uses the app's own map layout
 (`frontend/src/mapScene.js`) and a real saved report, so the boxes, ranks, and code lines
-match what the app shows. The app window uses screenshots in `shots/`.
+match what the app showed when it was made. The app window uses screenshots in `shots/`.
+
+The map has changed since: it now opens on the code that uses a change. To rebuild this video,
+check out commit `898ac65` first.
 
 - `cues.json`: when each scene starts. The picture and the sound both read it.
 - `film.html` and `film.js`: the scenes. Every frame depends only on its time.

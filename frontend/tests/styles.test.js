@@ -52,7 +52,7 @@ const SELECTED = '[aria-pressed="true"]'
 const mapModes = [['.map-bar'], ['.map-modes']]
 
 test('the text of a selected button stays readable under the mouse', () => {
-  const groups = { 'Tests / How they connect': [['button'], mapModes], 'Map / List': [['button'], [['.view-switch']]],
+  const groups = { 'Code / Tests': [['button'], mapModes], 'Map / List': [['button'], [['.view-switch']]],
     'Pull request link / Two commits': [['button'], [['.mode-switch']]], 'Changed code': [['button', '.target-button'], []] }
   for (const [name, [button, parents]] of Object.entries(groups)) {
     for (const state of [[], [':hover']]) {
