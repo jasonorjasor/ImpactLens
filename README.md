@@ -10,7 +10,6 @@ line of code behind its connection.
 
 **[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)** with three real pull requests, nothing to install, or **[watch the 46-second video](https://www.youtube.com/watch?v=afL2LTuP2Ws)**.
 
-It helps most in a codebase you do not know well, or one where the full test suite is slow.
 In a small project, just run every test.
 
 ## How to read the map
@@ -87,9 +86,13 @@ The simple rule to beat reads no code at all: if `gzip.py` changed, run `test_gz
 | --- | ---: | ---: | ---: |
 | File names only | 47 | 61 | 32 |
 | ImpactLens | 55 | 74 | 44 |
+| A small AI model (Claude Haiku 5.5) | 64 to 67 | 89 to 91 | 55 to 58 |
+| The same AI with ImpactLens's list | 68 to 72 | 88 to 92 | 55 to 58 |
 
-- **It beats file names, with room to improve.** The most anyone could score in the last
-  column is 78, because 18 changes broke more than five files.
+- **It beats file names, but a small AI model beats it.** The AI saw only the change and the
+  names of the test files, and was asked three times. ImpactLens's list did not help it in the
+  last column. The most anyone could score there is 78, because 18 changes broke more than
+  five files.
 - **It usually lists the right files, but often too low.** It listed 306 of the 329 failing
   results; the 23 it missed are all in one project.
 - **It also suggests files you do not need**: half of the lists have 23 files or more, so read
@@ -98,7 +101,15 @@ The simple rule to beat reads no code at all: if `gzip.py` changed, run `test_gz
 On an earlier, easier set of 25 changes, ImpactLens and file names alone tied: both had a
 failing file in the top five for 23.
 
-[Benchmark details](benchmarks/mutation/set3/README.md)
+An AI that can read the code also finds more connections. For four pull requests, we listed
+the 66 places that use the changed function, directly or one step further out. ImpactLens found
+31 of them, including all 18 direct calls. Claude Haiku 5.5 found all 66. Neither named a place
+that does not use the change.
+
+**If you already use an AI that can read your code, ask it.** ImpactLens needs no AI account and
+draws the connections as a map. Whether the map is easier to understand has not been tested.
+
+[Benchmark details](benchmarks/mutation/set3/README.md) and [the comparison of connections](benchmarks/evidence/README.md)
 
 ## What it can miss
 

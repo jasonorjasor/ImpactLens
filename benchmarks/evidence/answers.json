@@ -1,0 +1,840 @@
+{
+ "jwt": {
+  "repository": "https://github.com/fastapi-users/fastapi-users",
+  "commit": "783bfe51268f68e320c8721894ddc45c1b5f1c4f",
+  "changed": [
+   "fastapi_users/jwt.py::generate_jwt"
+  ],
+  "key": [
+   [
+    2,
+    "fastapi_users/authentication/backend.py",
+    "AuthenticationBackend.login",
+    [
+     [45, 45]
+    ]
+   ],
+   [
+    1,
+    "fastapi_users/authentication/strategy/jwt.py",
+    "JWTStrategy.write_token",
+    [
+     [67, 69]
+    ]
+   ],
+   [
+    1,
+    "fastapi_users/manager.py",
+    "BaseUserManager.request_verify",
+    [
+     [299, 303]
+    ]
+   ],
+   [
+    1,
+    "fastapi_users/manager.py",
+    "BaseUserManager.forgot_password",
+    [
+     [379, 383]
+    ]
+   ],
+   [
+    1,
+    "fastapi_users/router/oauth.py",
+    "generate_state_token",
+    [
+     [27, 27]
+    ]
+   ],
+   [
+    2,
+    "fastapi_users/router/oauth.py",
+    "get_oauth_router.authorize",
+    [
+     [68, 68]
+    ]
+   ],
+   [
+    2,
+    "fastapi_users/router/oauth.py",
+    "get_oauth_associate_router.authorize",
+    [
+     [202, 202]
+    ]
+   ],
+   [
+    2,
+    "fastapi_users/router/reset.py",
+    "get_reset_password_router.forgot_password",
+    [
+     [57, 57]
+    ]
+   ],
+   [
+    2,
+    "fastapi_users/router/verify.py",
+    "get_verify_router.request_verify_token",
+    [
+     [29, 29]
+    ]
+   ],
+   [
+    1,
+    "tests/test_authentication_strategy_jwt.py",
+    "token._token",
+    [
+     [83, 85]
+    ]
+   ],
+   [
+    2,
+    "tests/test_authentication_strategy_jwt.py",
+    "TestReadToken.test_valid_token_missing_user_payload",
+    [
+     [111, 111]
+    ]
+   ],
+   [
+    2,
+    "tests/test_authentication_strategy_jwt.py",
+    "TestReadToken.test_valid_token_invalid_uuid",
+    [
+     [118, 118]
+    ]
+   ],
+   [
+    2,
+    "tests/test_authentication_strategy_jwt.py",
+    "TestReadToken.test_valid_token_not_existing_user",
+    [
+     [126, 126]
+    ]
+   ],
+   [
+    2,
+    "tests/test_authentication_strategy_jwt.py",
+    "TestReadToken.test_valid_token",
+    [
+     [134, 134]
+    ]
+   ],
+   [
+    2,
+    "tests/test_authentication_strategy_jwt.py",
+    "test_write_token",
+    [
+     [143, 143]
+    ]
+   ],
+   [
+    1,
+    "tests/test_jwt.py",
+    "test_generate_decode_jwt",
+    [
+     [11, 11]
+    ]
+   ],
+   [
+    1,
+    "tests/test_manager.py",
+    "verify_token._verify_token",
+    [
+     [41, 41]
+    ]
+   ],
+   [
+    1,
+    "tests/test_manager.py",
+    "forgot_password_token._forgot_password_token",
+    [
+     [60, 60]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestRequestVerifyUser.test_user_inactive",
+    [
+     [298, 298]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestRequestVerifyUser.test_user_verified",
+    [
+     [304, 304]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestRequestVerifyUser.test_user_active_not_verified",
+    [
+     [309, 309]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_token_expired",
+    [
+     [336, 336]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_missing_user_id",
+    [
+     [343, 343]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_missing_user_email",
+    [
+     [350, 350]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_invalid_user_id",
+    [
+     [357, 357]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_invalid_email",
+    [
+     [364, 364]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_email_id_mismatch",
+    [
+     [375, 375]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_verified_user",
+    [
+     [385, 385]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_inactive_user",
+    [
+     [394, 394]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestVerifyUser.test_active_user",
+    [
+     [403, 403]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestForgotPassword.test_user_inactive",
+    [
+     [417, 417]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestForgotPassword.test_user_active",
+    [
+     [423, 423]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestResetPassword.test_token_expired",
+    [
+     [460, 462]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestResetPassword.test_valid_token_bad_payload",
+    [
+     [477, 477]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestResetPassword.test_not_existing_user",
+    [
+     [488, 491]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestResetPassword.test_already_used_token",
+    [
+     [505, 505]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestResetPassword.test_inactive_user",
+    [
+     [519, 522]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestResetPassword.test_invalid_password",
+    [
+     [536, 538]
+    ]
+   ],
+   [
+    2,
+    "tests/test_manager.py",
+    "TestResetPassword.test_valid_user_password",
+    [
+     [550, 550]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestCallback.test_already_exists_error",
+    [
+     [172, 172]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestCallback.test_active_user",
+    [
+     [202, 202]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestCallback.test_inactive_user",
+    [
+     [232, 232]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestCallback.test_redirect_url_router",
+    [
+     [260, 260]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestCallback.test_email_not_available",
+    [
+     [295, 295]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestAssociateCallback.test_state_with_different_user_id",
+    [
+     [449, 449]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestAssociateCallback.test_active_user",
+    [
+     [473, 473]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestAssociateCallback.test_redirect_url_router",
+    [
+     [502, 502]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "TestAssociateCallback.test_not_available_email",
+    [
+     [537, 537]
+    ]
+   ]
+  ],
+  "impactlens": [
+   [1, "fastapi_users/authentication/strategy/jwt.py", "JWTStrategy.write_token", 67],
+   [1, "fastapi_users/manager.py", "BaseUserManager.forgot_password", 379],
+   [1, "fastapi_users/manager.py", "BaseUserManager.request_verify", 299],
+   [1, "fastapi_users/router/oauth.py", "generate_state_token", 27],
+   [1, "tests/test_authentication_strategy_jwt.py", "token._token", 83],
+   [1, "tests/test_jwt.py", "test_generate_decode_jwt", 11],
+   [1, "tests/test_manager.py", "forgot_password_token._forgot_password_token", 60],
+   [1, "tests/test_manager.py", "verify_token._verify_token", 41],
+   [2, "fastapi_users/router/oauth.py", "get_oauth_associate_router.authorize", 202],
+   [2, "fastapi_users/router/oauth.py", "get_oauth_router.authorize", 68],
+   [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_active_user", 473],
+   [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_not_available_email", 537],
+   [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_redirect_url_router", 502],
+   [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_state_with_different_user_id", 449],
+   [2, "tests/test_router_oauth.py", "TestCallback.test_active_user", 202],
+   [2, "tests/test_router_oauth.py", "TestCallback.test_already_exists_error", 172],
+   [2, "tests/test_router_oauth.py", "TestCallback.test_email_not_available", 295],
+   [2, "tests/test_router_oauth.py", "TestCallback.test_inactive_user", 232],
+   [2, "tests/test_router_oauth.py", "TestCallback.test_redirect_url_router", 260]
+  ],
+  "ai_runs": [
+   [
+    [1, "fastapi_users/authentication/strategy/jwt.py", "write_token", 67],
+    [1, "fastapi_users/manager.py", "request_verify", 299],
+    [1, "fastapi_users/manager.py", "forgot_password", 379],
+    [1, "fastapi_users/router/oauth.py", "generate_state_token", 27],
+    [1, "tests/test_authentication_strategy_jwt.py", "_token", 83],
+    [1, "tests/test_jwt.py", "test_generate_decode_jwt", 11],
+    [1, "tests/test_manager.py", "_verify_token", 41],
+    [1, "tests/test_manager.py", "_forgot_password_token", 60],
+    [2, "fastapi_users/authentication/backend.py", "login", 45],
+    [2, "fastapi_users/router/verify.py", "request_verify_token", 29],
+    [2, "fastapi_users/router/reset.py", "forgot_password", 57],
+    [2, "fastapi_users/router/oauth.py", "authorize (get_oauth_router)", 68],
+    [2, "fastapi_users/router/oauth.py", "authorize (get_oauth_associate_router)", 202],
+    [2, "tests/test_authentication_strategy_jwt.py", "test_valid_token_missing_user_payload", 111],
+    [2, "tests/test_authentication_strategy_jwt.py", "test_valid_token_invalid_uuid", 118],
+    [2, "tests/test_authentication_strategy_jwt.py", "test_valid_token_not_existing_user", 126],
+    [2, "tests/test_authentication_strategy_jwt.py", "test_valid_token", 134],
+    [2, "tests/test_authentication_strategy_jwt.py", "test_write_token", 143],
+    [2, "tests/test_router_oauth.py", "test_already_exists_error", 172],
+    [2, "tests/test_router_oauth.py", "test_active_user (line 193)", 202],
+    [2, "tests/test_router_oauth.py", "test_inactive_user (line 223)", 232],
+    [2, "tests/test_router_oauth.py", "test_redirect_url_router (line 251)", 260],
+    [2, "tests/test_router_oauth.py", "test_email_not_available", 295],
+    [2, "tests/test_router_oauth.py", "test_state_with_different_user_id", 449],
+    [2, "tests/test_router_oauth.py", "test_active_user (line 464)", 473],
+    [2, "tests/test_router_oauth.py", "test_redirect_url_router (line 493)", 502],
+    [2, "tests/test_router_oauth.py", "test_not_available_email", 537],
+    [2, "tests/test_manager.py", "test_user_inactive (line 294)", 298],
+    [2, "tests/test_manager.py", "test_user_verified", 304],
+    [2, "tests/test_manager.py", "test_user_active_not_verified", 309],
+    [2, "tests/test_manager.py", "test_token_expired (line 332)", 336],
+    [2, "tests/test_manager.py", "test_missing_user_id", 343],
+    [2, "tests/test_manager.py", "test_missing_user_email", 350],
+    [2, "tests/test_manager.py", "test_invalid_user_id", 357],
+    [2, "tests/test_manager.py", "test_invalid_email", 364],
+    [2, "tests/test_manager.py", "test_email_id_mismatch", 375],
+    [2, "tests/test_manager.py", "test_verified_user", 385],
+    [2, "tests/test_manager.py", "test_inactive_user (line 388)", 394],
+    [2, "tests/test_manager.py", "test_active_user (line 400)", 403],
+    [2, "tests/test_manager.py", "test_user_inactive (line 413)", 417],
+    [2, "tests/test_manager.py", "test_user_active", 423],
+    [2, "tests/test_manager.py", "test_token_expired (line 452)", 460],
+    [2, "tests/test_manager.py", "test_valid_token_bad_payload", 477],
+    [2, "tests/test_manager.py", "test_not_existing_user (line 483)", 488],
+    [2, "tests/test_manager.py", "test_already_used_token", 505],
+    [2, "tests/test_manager.py", "test_inactive_user (line 511)", 519],
+    [2, "tests/test_manager.py", "test_invalid_password", 536],
+    [2, "tests/test_manager.py", "test_valid_user_password", 550]
+   ],
+   [
+    [1, "fastapi_users/authentication/strategy/jwt.py", "JWTStrategy.write_token", 67],
+    [1, "fastapi_users/manager.py", "BaseUserManager.request_verify", 299],
+    [1, "fastapi_users/manager.py", "BaseUserManager.forgot_password", 379],
+    [1, "fastapi_users/router/oauth.py", "generate_state_token", 27],
+    [1, "tests/test_jwt.py", "test_generate_decode_jwt", 11],
+    [1, "tests/test_authentication_strategy_jwt.py", "token._token", 83],
+    [1, "tests/test_manager.py", "verify_token._verify_token", 41],
+    [1, "tests/test_manager.py", "forgot_password_token._forgot_password_token", 60],
+    [2, "fastapi_users/authentication/backend.py", "AuthenticationBackend.login", 45],
+    [2, "tests/test_authentication_strategy_jwt.py", "test_write_token", 143],
+    [2, "fastapi_users/manager.py", "BaseUserManager.request_verify", 299],
+    [2, "fastapi_users/router/verify.py", "get_verify_router.request_verify_token", 29],
+    [2, "fastapi_users/router/reset.py", "get_reset_password_router.forgot_password", 57],
+    [2, "fastapi_users/router/oauth.py", "get_oauth_router.authorize", 68],
+    [2, "fastapi_users/router/oauth.py", "get_oauth_associate_router.authorize", 202],
+    [2, "tests/test_manager.py", "TestRequestVerifyUser.test_user_inactive", 298],
+    [2, "tests/test_manager.py", "TestRequestVerifyUser.test_user_verified", 304],
+    [2, "tests/test_manager.py", "TestRequestVerifyUser.test_user_active_not_verified", 309],
+    [2, "tests/test_manager.py", "TestForgotPassword.test_user_inactive", 417],
+    [2, "tests/test_manager.py", "TestForgotPassword.test_user_active", 423],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_already_exists_error", 172],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_active_user", 202],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_inactive_user", 232],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_redirect_url_router", 260],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_email_not_available", 295],
+    [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_state_with_different_user_id", 449],
+    [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_active_user", 473],
+    [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_redirect_url_router", 502],
+    [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_not_available_email", 537],
+    [2, "tests/test_authentication_strategy_jwt.py", "TestReadToken.test_valid_token_missing_user_payload", 111],
+    [2, "tests/test_authentication_strategy_jwt.py", "TestReadToken.test_valid_token_invalid_uuid", 118],
+    [2, "tests/test_authentication_strategy_jwt.py", "TestReadToken.test_valid_token_not_existing_user", 126],
+    [2, "tests/test_authentication_strategy_jwt.py", "TestReadToken.test_valid_token", 134],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_invalid_token_expired", 336],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_missing_user_id", 343],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_missing_user_email", 350],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_invalid_user_id", 357],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_invalid_email", 364],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_email_id_mismatch", 375],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_verified_user", 385],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_inactive_user", 394],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_active_user", 403],
+    [2, "tests/test_manager.py", "TestResetPassword.test_token_expired", 460],
+    [2, "tests/test_manager.py", "TestResetPassword.test_valid_token_bad_payload", 477],
+    [2, "tests/test_manager.py", "TestResetPassword.test_not_existing_user", 488],
+    [2, "tests/test_manager.py", "TestResetPassword.test_already_used_token", 505],
+    [2, "tests/test_manager.py", "TestResetPassword.test_inactive_user", 519],
+    [2, "tests/test_manager.py", "TestResetPassword.test_invalid_password", 536],
+    [2, "tests/test_manager.py", "TestResetPassword.test_valid_user_password", 550]
+   ],
+   [
+    [1, "fastapi_users/authentication/strategy/jwt.py", "JWTStrategy.write_token", 67],
+    [1, "fastapi_users/manager.py", "BaseUserManager.request_verify", 299],
+    [1, "fastapi_users/manager.py", "BaseUserManager.forgot_password", 379],
+    [1, "fastapi_users/router/oauth.py", "generate_state_token", 27],
+    [1, "tests/test_authentication_strategy_jwt.py", "_token", 83],
+    [1, "tests/test_jwt.py", "test_generate_decode_jwt", 11],
+    [1, "tests/test_manager.py", "_verify_token", 41],
+    [1, "tests/test_manager.py", "_forgot_password_token", 60],
+    [2, "fastapi_users/authentication/backend.py", "AuthenticationBackend.login", 45],
+    [2, "tests/test_authentication_strategy_jwt.py", "test_write_token", 143],
+    [2, "fastapi_users/router/verify.py", "request_verify_token", 29],
+    [2, "tests/test_manager.py", "TestRequestVerifyUser.test_user_inactive", 298],
+    [2, "tests/test_manager.py", "TestRequestVerifyUser.test_user_verified", 304],
+    [2, "tests/test_manager.py", "TestRequestVerifyUser.test_user_active_not_verified", 309],
+    [2, "fastapi_users/router/reset.py", "forgot_password", 57],
+    [2, "tests/test_manager.py", "TestForgotPassword.test_user_inactive", 417],
+    [2, "tests/test_manager.py", "TestForgotPassword.test_user_active", 423],
+    [2, "fastapi_users/router/oauth.py", "authorize (get_oauth_router)", 68],
+    [2, "fastapi_users/router/oauth.py", "authorize (get_oauth_associate_router)", 202],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_already_exists_error", 172],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_active_user", 202],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_inactive_user", 232],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_redirect_url_router", 260],
+    [2, "tests/test_router_oauth.py", "TestCallback.test_email_not_available", 295],
+    [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_state_with_different_user_id", 449],
+    [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_active_user", 473],
+    [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_redirect_url_router", 502],
+    [2, "tests/test_router_oauth.py", "TestAssociateCallback.test_not_available_email", 537],
+    [2, "tests/test_authentication_strategy_jwt.py", "TestReadToken.test_valid_token_missing_user_payload", 111],
+    [2, "tests/test_authentication_strategy_jwt.py", "TestReadToken.test_valid_token_invalid_uuid", 118],
+    [2, "tests/test_authentication_strategy_jwt.py", "TestReadToken.test_valid_token_not_existing_user", 125],
+    [2, "tests/test_authentication_strategy_jwt.py", "TestReadToken.test_valid_token", 134],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_token_expired", 336],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_missing_user_id", 343],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_missing_user_email", 350],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_invalid_user_id", 357],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_invalid_email", 364],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_email_id_mismatch", 375],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_verified_user", 385],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_inactive_user", 394],
+    [2, "tests/test_manager.py", "TestVerifyUser.test_active_user", 403],
+    [2, "tests/test_manager.py", "TestResetPassword.test_token_expired", 460],
+    [2, "tests/test_manager.py", "TestResetPassword.test_valid_token_bad_payload", 477],
+    [2, "tests/test_manager.py", "TestResetPassword.test_not_existing_user", 488],
+    [2, "tests/test_manager.py", "TestResetPassword.test_already_used_token", 505],
+    [2, "tests/test_manager.py", "TestResetPassword.test_inactive_user", 519],
+    [2, "tests/test_manager.py", "TestResetPassword.test_invalid_password", 536],
+    [2, "tests/test_manager.py", "TestResetPassword.test_valid_user_password", 550]
+   ]
+  ]
+ },
+ "oauth": {
+  "repository": "https://github.com/fastapi-users/fastapi-users",
+  "commit": "5ae52548836588156bac49ccca0641bc2288c7a5",
+  "changed": [
+   "fastapi_users/router/oauth.py::get_oauth_router",
+   "fastapi_users/router/oauth.py::get_oauth_associate_router"
+  ],
+  "key": [
+   [
+    2,
+    "examples/beanie-oauth/app/app.py",
+    "<module>",
+    [
+     [54, 54]
+    ]
+   ],
+   [
+    2,
+    "examples/sqlalchemy-oauth/app/app.py",
+    "<module>",
+    [
+     [49, 49]
+    ]
+   ],
+   [
+    1,
+    "fastapi_users/fastapi_users.py",
+    "FastAPIUsers.get_oauth_router",
+    [
+     [117, 125]
+    ]
+   ],
+   [
+    1,
+    "fastapi_users/fastapi_users.py",
+    "FastAPIUsers.get_oauth_associate_router",
+    [
+     [146, 154]
+    ]
+   ],
+   [
+    2,
+    "tests/test_fastapi_users.py",
+    "test_app_client",
+    [
+     [30, 30],
+     [33, 33]
+    ]
+   ],
+   [
+    2,
+    "tests/test_openapi.py",
+    "test_app",
+    [
+     [24, 24]
+    ]
+   ],
+   [
+    1,
+    "tests/test_router_oauth.py",
+    "app_factory._app_factory",
+    [
+     [33, 39],
+     [40, 48]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "test_app",
+    [
+     [60, 60]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "test_app_redirect_url",
+    [
+     [65, 65]
+    ]
+   ],
+   [
+    2,
+    "tests/test_router_oauth.py",
+    "test_app_requires_verification",
+    [
+     [70, 70]
+    ]
+   ]
+  ],
+  "impactlens": [
+   [1, "fastapi_users/fastapi_users.py", "FastAPIUsers.get_oauth_associate_router", 146],
+   [1, "fastapi_users/fastapi_users.py", "FastAPIUsers.get_oauth_router", 117],
+   [1, "tests/test_router_oauth.py", "app_factory._app_factory", 33],
+   [1, "tests/test_router_oauth.py", "app_factory._app_factory", 40],
+   [2, "tests/test_openapi.py", "test_app", 24]
+  ],
+  "ai_runs": [
+   [
+    [1, "fastapi_users/fastapi_users.py", "FastAPIUsers.get_oauth_router", 117],
+    [1, "fastapi_users/fastapi_users.py", "FastAPIUsers.get_oauth_associate_router", 146],
+    [1, "tests/test_router_oauth.py", "_app_factory", 33],
+    [2, "tests/test_fastapi_users.py", "test_app_client", 30],
+    [2, "tests/test_openapi.py", "test_app", 24],
+    [2, "examples/sqlalchemy-oauth/app/app.py", "<module>", 49],
+    [2, "examples/beanie-oauth/app/app.py", "<module>", 54],
+    [2, "tests/test_router_oauth.py", "test_app", 60],
+    [2, "tests/test_router_oauth.py", "test_app_redirect_url", 65],
+    [2, "tests/test_router_oauth.py", "test_app_requires_verification", 70]
+   ],
+   [
+    [1, "fastapi_users/fastapi_users.py", "FastAPIUsers.get_oauth_router", 117],
+    [1, "fastapi_users/fastapi_users.py", "FastAPIUsers.get_oauth_associate_router", 146],
+    [1, "tests/test_router_oauth.py", "_app_factory", 33],
+    [2, "examples/sqlalchemy-oauth/app/app.py", "<module>", 49],
+    [2, "examples/beanie-oauth/app/app.py", "<module>", 54],
+    [2, "tests/test_fastapi_users.py", "test_app_client", 30],
+    [2, "tests/test_openapi.py", "test_app", 24],
+    [2, "tests/test_router_oauth.py", "test_app", 60],
+    [2, "tests/test_router_oauth.py", "test_app_redirect_url", 65],
+    [2, "tests/test_router_oauth.py", "test_app_requires_verification", 70]
+   ],
+   [
+    [1, "fastapi_users/fastapi_users.py", "FastAPIUsers.get_oauth_router", 117],
+    [1, "fastapi_users/fastapi_users.py", "FastAPIUsers.get_oauth_associate_router", 146],
+    [1, "tests/test_router_oauth.py", "_app_factory", 33],
+    [2, "tests/test_router_oauth.py", "test_app", 60],
+    [2, "tests/test_router_oauth.py", "test_app_redirect_url", 65],
+    [2, "tests/test_router_oauth.py", "test_app_requires_verification", 70],
+    [2, "tests/test_fastapi_users.py", "test_app_client", 30],
+    [2, "tests/test_openapi.py", "test_app", 24],
+    [2, "examples/beanie-oauth/app/app.py", "<module>", 54],
+    [2, "examples/sqlalchemy-oauth/app/app.py", "<module>", 49]
+   ]
+  ]
+ },
+ "login": {
+  "repository": "https://github.com/fastapi/full-stack-fastapi-template",
+  "commit": "624d25e3ae265d4c4400082d37eb72384ef57ed7",
+  "changed": [
+   "backend/app/crud.py::authenticate"
+  ],
+  "key": [
+   [
+    1,
+    "backend/app/api/routes/login.py",
+    "login_access_token",
+    [
+     [30, 32]
+    ]
+   ],
+   [
+    1,
+    "backend/tests/crud/test_user.py",
+    "test_authenticate_user",
+    [
+     [25, 25]
+    ]
+   ],
+   [
+    1,
+    "backend/tests/crud/test_user.py",
+    "test_not_authenticate_user",
+    [
+     [33, 33]
+    ]
+   ],
+   [
+    1,
+    "backend/tests/crud/test_user.py",
+    "test_authenticate_user_with_bcrypt_upgrades_to_argon2",
+    [
+     [116, 116]
+    ]
+   ]
+  ],
+  "impactlens": [
+   [1, "backend/app/api/routes/login.py", "login_access_token", 30],
+   [1, "backend/tests/crud/test_user.py", "test_authenticate_user", 25],
+   [1, "backend/tests/crud/test_user.py", "test_authenticate_user_with_bcrypt_upgrades_to_argon2", 116],
+   [1, "backend/tests/crud/test_user.py", "test_not_authenticate_user", 33]
+  ],
+  "ai_runs": [
+   [
+    [1, "backend/app/api/routes/login.py", "login_access_token", 30],
+    [1, "backend/tests/crud/test_user.py", "test_authenticate_user", 25],
+    [1, "backend/tests/crud/test_user.py", "test_not_authenticate_user", 33],
+    [1, "backend/tests/crud/test_user.py", "test_authenticate_user_with_bcrypt_upgrades_to_argon2", 116]
+   ],
+   [
+    [1, "backend/app/api/routes/login.py", "login_access_token", 30],
+    [1, "backend/tests/crud/test_user.py", "test_authenticate_user", 25],
+    [1, "backend/tests/crud/test_user.py", "test_not_authenticate_user", 33],
+    [1, "backend/tests/crud/test_user.py", "test_authenticate_user_with_bcrypt_upgrades_to_argon2", 116]
+   ],
+   [
+    [1, "backend/app/api/routes/login.py", "login_access_token", 30],
+    [1, "backend/tests/crud/test_user.py", "test_authenticate_user", 25],
+    [1, "backend/tests/crud/test_user.py", "test_not_authenticate_user", 33],
+    [1, "backend/tests/crud/test_user.py", "test_authenticate_user_with_bcrypt_upgrades_to_argon2", 116]
+   ]
+  ]
+ },
+ "update": {
+  "repository": "https://github.com/fastapi/full-stack-fastapi-template",
+  "commit": "97f1b270bb9173b063027576813451e34aa9dee9",
+  "changed": [
+   "backend/app/crud.py::update_user"
+  ],
+  "key": [
+   [
+    1,
+    "backend/app/api/routes/users.py",
+    "update_user",
+    [
+     [192, 192]
+    ]
+   ],
+   [
+    2,
+    "backend/app/tests/conftest.py",
+    "normal_user_token_headers",
+    [
+     [40, 42]
+    ]
+   ],
+   [
+    1,
+    "backend/app/tests/crud/test_user.py",
+    "test_update_user",
+    [
+     [87, 87]
+    ]
+   ],
+   [
+    1,
+    "backend/app/tests/utils/user.py",
+    "authentication_token_from_email",
+    [
+     [47, 47]
+    ]
+   ]
+  ],
+  "impactlens": [
+   [1, "backend/app/api/routes/users.py", "update_user", 192],
+   [1, "backend/app/tests/crud/test_user.py", "test_update_user", 87],
+   [1, "backend/app/tests/utils/user.py", "authentication_token_from_email", 47],
+   [2, "backend/app/tests/conftest.py", "normal_user_token_headers", 40]
+  ],
+  "ai_runs": [
+   [
+    [1, "backend/app/api/routes/users.py", "update_user", 192],
+    [1, "backend/app/tests/crud/test_user.py", "test_update_user", 87],
+    [1, "backend/app/tests/utils/user.py", "authentication_token_from_email", 47],
+    [2, "backend/app/tests/conftest.py", "normal_user_token_headers", 40]
+   ],
+   [
+    [1, "backend/app/api/routes/users.py", "update_user", 192],
+    [1, "backend/app/tests/crud/test_user.py", "test_update_user", 87],
+    [1, "backend/app/tests/utils/user.py", "authentication_token_from_email", 47],
+    [2, "backend/app/tests/conftest.py", "normal_user_token_headers", 40]
+   ],
+   [
+    [1, "backend/app/api/routes/users.py", "update_user", 192],
+    [1, "backend/app/tests/crud/test_user.py", "test_update_user", 87],
+    [1, "backend/app/tests/utils/user.py", "authentication_token_from_email", 47],
+    [2, "backend/app/tests/conftest.py", "normal_user_token_headers", 40]
+   ]
+  ]
+ }
+}

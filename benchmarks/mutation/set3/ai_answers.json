@@ -1,0 +1,6338 @@
+{
+ "claude-haiku-5-5_alone_1_cattrs-01": {
+  "files": [
+   "tests/test_v.py",
+   "tests/test_errors.py",
+   "tests/test_validation.py",
+   "tests/test_structure.py",
+   "tests/test_converter.py"
+  ],
+  "price": 0.0007716,
+  "seconds": 3.655
+ },
+ "claude-haiku-5-5_alone_1_cattrs-02": {
+  "files": [
+   "tests/test_recursive.py",
+   "tests/test_cols.py",
+   "tests/test_self.py",
+   "tests/test_structure_attrs.py",
+   "tests/test_gen_dict.py"
+  ],
+  "price": 0.0007735,
+  "seconds": 3.688
+ },
+ "claude-haiku-5-5_alone_1_cattrs-03": {
+  "files": [
+   "tests/test_generics.py",
+   "tests/test_generics_nested.py",
+   "tests/test_generics_604.py",
+   "tests/test_generics_649.py",
+   "tests/test_generics_696.py"
+  ],
+  "price": 0.0008796,
+  "seconds": 4.446
+ },
+ "claude-haiku-5-5_alone_1_cattrs-04": {
+  "files": [
+   "tests/test_factory_hooks.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py",
+   "tests/strategies/test_include_subclasses.py",
+   "tests/test_generics.py"
+  ],
+  "price": 0.0016828,
+  "seconds": 11.129
+ },
+ "claude-haiku-5-5_alone_1_cattrs-05": {
+  "files": [
+   "tests/test_literals.py",
+   "tests/test_unions.py",
+   "tests/strategies/test_union_passthrough.py",
+   "tests/strategies/test_tagged_unions.py",
+   "tests/test_disambiguators.py"
+  ],
+  "price": 0.0009782,
+  "seconds": 5.696
+ },
+ "claude-haiku-5-5_alone_1_cattrs-06": {
+  "files": [
+   "tests/test_cols.py",
+   "tests/test_unstructure_collections.py",
+   "tests/test_gen_collections.py",
+   "tests/test_generics.py",
+   "tests/test_converter.py"
+  ],
+  "price": 0.0012271,
+  "seconds": 7.365
+ },
+ "claude-haiku-5-5_alone_1_cattrs-07": {
+  "files": [
+   "tests/test_optionals.py",
+   "tests/test_unions.py",
+   "tests/test_converter.py",
+   "tests/test_structure.py",
+   "tests/test_baseconverter.py"
+  ],
+  "price": 0.000736,
+  "seconds": 3.076
+ },
+ "claude-haiku-5-5_alone_1_cattrs-08": {
+  "files": [
+   "tests/test_literals.py",
+   "tests/test_structure.py",
+   "tests/test_converter.py",
+   "tests/test_unions.py",
+   "tests/test_preconf.py"
+  ],
+  "price": 0.0006317,
+  "seconds": 2.39
+ },
+ "claude-haiku-5-5_alone_1_cattrs-09": {
+  "files": [
+   "tests/test_multistrategy_dispatch.py",
+   "tests/test_typeddicts.py",
+   "tests/test_converter_inheritance.py",
+   "tests/test_dicts.py",
+   "tests/test_function_dispatch.py"
+  ],
+  "price": 0.0011097,
+  "seconds": 6.462
+ },
+ "claude-haiku-5-5_alone_1_cattrs-12": {
+  "files": [
+   "tests/test_baseconverter.py",
+   "tests/test_unstructure.py",
+   "tests/test_converter.py",
+   "tests/test_structure_attrs.py",
+   "tests/test_unstructure_collections.py"
+  ],
+  "price": 0.00093,
+  "seconds": 4.893
+ },
+ "claude-haiku-5-5_alone_1_cleo-03": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py"
+  ],
+  "price": 0.0007494000000000001,
+  "seconds": 4.144
+ },
+ "claude-haiku-5-5_alone_1_cleo-05": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/commands/test_command.py"
+  ],
+  "price": 0.0009599000000000001,
+  "seconds": 5.932
+ },
+ "claude-haiku-5-5_alone_1_cleo-06": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.0006613000000000001,
+  "seconds": 3.242
+ },
+ "claude-haiku-5-5_alone_1_cleo-08": {
+  "files": [
+   "tests/io/inputs/test_argv_input.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.0007599,
+  "seconds": 4.094
+ },
+ "claude-haiku-5-5_alone_1_cleo-09": {
+  "files": [
+   "tests/ui/test_table.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.0007737,
+  "seconds": 4.406
+ },
+ "claude-haiku-5-5_alone_1_cleo-10": {
+  "files": [
+   "tests/ui/test_progress_bar.py",
+   "tests/ui/test_progress_indicator.py",
+   "tests/io/outputs/test_section_output.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.0007927000000000001,
+  "seconds": 4.13
+ },
+ "claude-haiku-5-5_alone_1_cleo-11": {
+  "files": [
+   "tests/loaders/test_factory_command_loader.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.0006655,
+  "seconds": 3.255
+ },
+ "claude-haiku-5-5_alone_1_cleo-12": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.0008992,
+  "seconds": 5.9
+ },
+ "claude-haiku-5-5_alone_1_cleo-14": {
+  "files": [
+   "tests/ui/test_exception_trace.py",
+   "tests/ui/exception_trace/test_frame.py",
+   "tests/ui/exception_trace/test_inspector.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.000678,
+  "seconds": 3.105
+ },
+ "claude-haiku-5-5_alone_1_cleo-17": {
+  "files": [
+   "tests/io/inputs/test_option.py",
+   "tests/io/inputs/test_argv_input.py",
+   "tests/test_application.py",
+   "tests/commands/test_command.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.0008719,
+  "seconds": 5.193
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-01": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_error_formatter.py",
+   "tests/test_short_alias.py",
+   "tests/test_parse_mode_fuzz.py"
+  ],
+  "price": 0.0010208,
+  "seconds": 3.37
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-02": {
+  "files": [
+   "tests/test_parameter_allow_leading_hyphen.py",
+   "tests/test_utils.py",
+   "tests/test_bind_negative_keys.py",
+   "tests/types/test_types_number.py",
+   "tests/test_parse_mode_fuzz.py"
+  ],
+  "price": 0.0012504999999999999,
+  "seconds": 5.647
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-03": {
+  "files": [
+   "tests/test_bind_tuple.py",
+   "tests/test_annotations.py",
+   "tests/types/test_types_nested_annotations.py",
+   "tests/test_coercion.py",
+   "tests/test_bind_dataclasses.py"
+  ],
+  "price": 0.0012664,
+  "seconds": 5.637
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-05": {
+  "files": [
+   "tests/test_coercion.py",
+   "tests/test_bind_converter_validator.py",
+   "tests/test_bind_custom_type.py",
+   "tests/test_bind_basic.py",
+   "tests/test_docs_types.py"
+  ],
+  "price": 0.0011365,
+  "seconds": 3.958
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-06": {
+  "files": [
+   "tests/validators/test_validator_group.py",
+   "tests/test_group.py",
+   "tests/test_group_extractors.py",
+   "tests/test_validate_command.py",
+   "tests/test_help.py"
+  ],
+  "price": 0.0010911,
+  "seconds": 3.988
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-08": {
+  "files": [
+   "tests/test_error_formatter.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_runtime_exceptions.py",
+   "tests/test_error_console.py",
+   "tests/test_tokenization_error.py"
+  ],
+  "price": 0.0010725,
+  "seconds": 3.975
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-09": {
+  "files": [
+   "tests/validators/test_validator_path.py",
+   "tests/types/test_types_path.py",
+   "tests/test_bind_converter_validator.py",
+   "tests/test_validate_command.py",
+   "tests/test_coercion.py"
+  ],
+  "price": 0.0010747,
+  "seconds": 3.943
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-10": {
+  "files": [
+   "tests/test_enum_flag.py",
+   "tests/test_issue_643_flag_change_bug.py",
+   "tests/test_argument.py",
+   "tests/test_bind_boolean_flag.py",
+   "tests/test_bind_list.py"
+  ],
+  "price": 0.0012033,
+  "seconds": 5.106
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-11": {
+  "files": [
+   "tests/test_json_string_dict.py",
+   "tests/test_json_string_list.py",
+   "tests/test_json_string_special_types.py",
+   "tests/types/test_types_json.py",
+   "tests/test_argument.py"
+  ],
+  "price": 0.000994,
+  "seconds": 3.18
+ },
+ "claude-haiku-5-5_alone_1_cyclopts-12": {
+  "files": [
+   "tests/completion/test_zsh.py",
+   "tests/completion/test_behavior.py",
+   "tests/completion/test_dynamic.py",
+   "tests/cli/test_complete.py",
+   "tests/completion/test_install.py"
+  ],
+  "price": 0.0010725,
+  "seconds": 4.375
+ },
+ "claude-haiku-5-5_alone_1_dishka-01": {
+  "files": [
+   "tests/unit/text_rendering/test_path.py",
+   "tests/unit/container/test_recursive.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/container/when/test_activation_errors.py"
+  ],
+  "price": 0.0009047,
+  "seconds": 4.372
+ },
+ "claude-haiku-5-5_alone_1_dishka-02": {
+  "files": [
+   "tests/unit/plotter/test_transform.py",
+   "tests/unit/plotter/test_wrappers.py",
+   "tests/unit/container/test_components.py",
+   "tests/unit/test_registry.py",
+   "tests/unit/test_quickstart_example.py"
+  ],
+  "price": 0.0008401000000000001,
+  "seconds": 4.242
+ },
+ "claude-haiku-5-5_alone_1_dishka-03": {
+  "files": [
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/when/test_factory.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/override/test_alias.py",
+   "tests/unit/container/when/test_provider_when.py"
+  ],
+  "price": 0.0007388,
+  "seconds": 2.851
+ },
+ "claude-haiku-5-5_alone_1_dishka-06": {
+  "files": [
+   "tests/unit/container/test_enter_exit.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_concurrency.py",
+   "tests/unit/container/test_resolve.py"
+  ],
+  "price": 0.0008417,
+  "seconds": 4.559
+ },
+ "claude-haiku-5-5_alone_1_dishka-08": {
+  "files": [
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/when/test_decorator.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/when/test_provider_when.py"
+  ],
+  "price": 0.001011,
+  "seconds": 5.531
+ },
+ "claude-haiku-5-5_alone_1_dishka-09": {
+  "files": [
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_collect.py",
+   "tests/unit/container/test_alias.py",
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/test_dynamic.py"
+  ],
+  "price": 0.0008879000000000001,
+  "seconds": 4.572
+ },
+ "claude-haiku-5-5_alone_1_dishka-10": {
+  "files": [
+   "tests/unit/test_entities.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_enter_exit.py",
+   "tests/unit/container/when/test_activation_errors.py",
+   "tests/unit/container/test_context_vars.py"
+  ],
+  "price": 0.0008554000000000001,
+  "seconds": 4.395
+ },
+ "claude-haiku-5-5_alone_1_dishka-11": {
+  "files": [
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_alias.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/test_entities.py"
+  ],
+  "price": 0.0007811000000000001,
+  "seconds": 3.628
+ },
+ "claude-haiku-5-5_alone_1_dishka-13": {
+  "files": [
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/integrations/base/test_wrap_injection.py",
+   "tests/integrations/base/test_add_params.py",
+   "tests/unit/container/override/test_provide.py"
+  ],
+  "price": 0.0012278,
+  "seconds": 7.536
+ },
+ "claude-haiku-5-5_alone_1_dishka-17": {
+  "files": [
+   "tests/unit/container/test_components.py",
+   "tests/integrations/base/test_wrap_injection.py",
+   "tests/integrations/base/test_wrap_injection_custom_scope.py",
+   "tests/integrations/base/test_wrap_injection_provide_context.py",
+   "tests/unit/test_registry.py"
+  ],
+  "price": 0.0008924,
+  "seconds": 4.395
+ },
+ "claude-haiku-5-5_alone_1_glom-01": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_mutation.py"
+  ],
+  "price": 0.0008641,
+  "seconds": 5.442
+ },
+ "claude-haiku-5-5_alone_1_glom-02": {
+  "files": [
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_scope_vars.py"
+  ],
+  "price": 0.0008206999999999999,
+  "seconds": 4.921
+ },
+ "claude-haiku-5-5_alone_1_glom-03": {
+  "files": [
+   "glom/test/test_target_types.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_path_and_t.py"
+  ],
+  "price": 0.000763,
+  "seconds": 4.729
+ },
+ "claude-haiku-5-5_alone_1_glom-04": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_error.py"
+  ],
+  "price": 0.0005878000000000001,
+  "seconds": 2.887
+ },
+ "claude-haiku-5-5_alone_1_glom-05": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_streaming.py"
+  ],
+  "price": 0.0006123000000000001,
+  "seconds": 3.071
+ },
+ "claude-haiku-5-5_alone_1_glom-06": {
+  "files": [
+   "glom/test/test_scope_vars.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py"
+  ],
+  "price": 0.0006914,
+  "seconds": 3.903
+ },
+ "claude-haiku-5-5_alone_1_glom-07": {
+  "files": [
+   "glom/test/test_check.py",
+   "glom/test/test_match.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_error.py"
+  ],
+  "price": 0.0008888,
+  "seconds": 5.86
+ },
+ "claude-haiku-5-5_alone_1_glom-08": {
+  "files": [
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_grouping.py"
+  ],
+  "price": 0.0007845,
+  "seconds": 4.932
+ },
+ "claude-haiku-5-5_alone_1_glom-09": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_streaming.py"
+  ],
+  "price": 0.0007868,
+  "seconds": 4.683
+ },
+ "claude-haiku-5-5_alone_1_glom-10": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_check.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_error.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.0005927,
+  "seconds": 3.17
+ },
+ "claude-haiku-5-5_alone_1_hypercorn-01": {
+  "files": [
+   "tests/protocol/test_h11.py",
+   "tests/asyncio/test_keep_alive.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py"
+  ],
+  "price": 0.0007041,
+  "seconds": 3.497
+ },
+ "claude-haiku-5-5_alone_1_hypercorn-02": {
+  "files": [
+   "tests/trio/test_sanity.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/trio/test_lifespan.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py"
+  ],
+  "price": 0.0009803000000000001,
+  "seconds": 6.126
+ },
+ "claude-haiku-5-5_alone_1_hypercorn-13": {
+  "files": [
+   "tests/protocol/test_ws_stream.py",
+   "tests/protocol/test_h11.py",
+   "tests/protocol/test_h2.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py"
+  ],
+  "price": 0.0007152,
+  "seconds": 3.808
+ },
+ "claude-haiku-5-5_alone_1_hypercorn-15": {
+  "files": [
+   "tests/test_config.py",
+   "tests/test___main__.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/test_utils.py"
+  ],
+  "price": 0.0009314000000000001,
+  "seconds": 6.591
+ },
+ "claude-haiku-5-5_alone_1_hypercorn-19": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/asyncio/test_tcp_server.py",
+   "tests/asyncio/test_keep_alive.py"
+  ],
+  "price": 0.0008966,
+  "seconds": 5.271
+ },
+ "claude-haiku-5-5_alone_1_hypercorn-20": {
+  "files": [
+   "tests/protocol/test_quic.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/asyncio/test_tcp_server.py"
+  ],
+  "price": 0.0006478,
+  "seconds": 3.127
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-01": {
+  "files": [
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py",
+   "tests/test_cli.py",
+   "tests/test_api/test_renderer_results.py"
+  ],
+  "price": 0.0009178000000000001,
+  "seconds": 6.022
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-02": {
+  "files": [
+   "tests/test_html_inline.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py"
+  ],
+  "price": 0.0009925000000000001,
+  "seconds": 5.941
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-03": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_parser_progress.py"
+  ],
+  "price": 0.0008006,
+  "seconds": 4.287
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-04": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_references.py",
+   "tests/test_port/test_reference_labels.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.0006748,
+  "seconds": 3.182
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-05": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_main.py",
+   "tests/test_api/test_renderer_results.py",
+   "tests/test_port/test_whitespace.py"
+  ],
+  "price": 0.0010968,
+  "seconds": 7.618
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-07": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_html_inline.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.0007825,
+  "seconds": 4.37
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-08": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_port/test_references.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.0008799000000000001,
+  "seconds": 5.446
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-09": {
+  "files": [
+   "tests/test_api/test_highlight_verbatim.py",
+   "tests/test_api/test_renderer_results.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_cmark_spec/test_spec.py"
+  ],
+  "price": 0.0010403,
+  "seconds": 6.351
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-10": {
+  "files": [
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_task_block_content.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.0007812,
+  "seconds": 4.64
+ },
+ "claude-haiku-5-5_alone_1_markdown-it-py-11": {
+  "files": [
+   "tests/test_port/test_whitespace.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_state_block.py"
+  ],
+  "price": 0.0006933,
+  "seconds": 3.337
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-01": {
+  "files": [
+   "tests/constraints/test_int_constraints.py",
+   "tests/test_number_generation.py",
+   "tests/constraints/test_float_constraints.py",
+   "tests/constraints/test_decimal_constraints.py",
+   "tests/constraints/test_string_constraints.py"
+  ],
+  "price": 0.0008534,
+  "seconds": 4.005
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-03": {
+  "files": [
+   "tests/test_provider_map.py",
+   "tests/test_auto_registration.py",
+   "tests/test_base_factories.py",
+   "tests/test_complex_types.py",
+   "tests/test_new_types.py"
+  ],
+  "price": 0.0008844,
+  "seconds": 4.246
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-04": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/test_persistence_handlers.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_base_factories.py"
+  ],
+  "price": 0.0009741,
+  "seconds": 4.8
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-05": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/constraints/test_constraint_placement.py",
+   "tests/test_persistence_handlers.py"
+  ],
+  "price": 0.0010002000000000001,
+  "seconds": 4.784
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-06": {
+  "files": [
+   "tests/test_attrs_factory.py",
+   "tests/test_auto_registration.py",
+   "tests/test_base_factories.py",
+   "tests/utils/test_predicates.py",
+   "tests/test_factory_configuration.py"
+  ],
+  "price": 0.0009892,
+  "seconds": 4.981
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-07": {
+  "files": [
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_mapping_constraints.py",
+   "tests/constraints/test_set_constraints.py",
+   "tests/test_collection_length.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.0009822000000000001,
+  "seconds": 4.848
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-08": {
+  "files": [
+   "tests/test_complex_types.py",
+   "tests/test_collection_length.py",
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_set_constraints.py",
+   "tests/constraints/test_mapping_constraints.py"
+  ],
+  "price": 0.0007614,
+  "seconds": 2.855
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-09": {
+  "files": [
+   "tests/test_build.py",
+   "tests/test_base_factories.py",
+   "tests/test_passing_build_args_to_child_factories.py",
+   "tests/test_factory_subclassing.py",
+   "tests/test_factory_configuration.py"
+  ],
+  "price": 0.0008623999999999999,
+  "seconds": 4.173
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-10": {
+  "files": [
+   "tests/test_build.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_fields.py",
+   "tests/test_dataclass_factory.py",
+   "tests/test_factory_configuration.py"
+  ],
+  "price": 0.0010100999999999999,
+  "seconds": 5.499
+ },
+ "claude-haiku-5-5_alone_1_polyfactory-12": {
+  "files": [
+   "tests/test_msgspec_factory.py",
+   "tests/test_factory_fields.py",
+   "tests/test_build.py",
+   "tests/test_complex_types.py",
+   "tests/test_base_factories.py"
+  ],
+  "price": 0.0009078000000000001,
+  "seconds": 4.183
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-02": {
+  "files": [
+   "tests/test_foreign_keys.py",
+   "tests/test_extract.py",
+   "tests/test_extracts.py",
+   "tests/test_m2m.py",
+   "tests/test_create.py"
+  ],
+  "price": 0.0007934,
+  "seconds": 3.689
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-03": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_suggest_column_types.py",
+   "tests/test_sniff.py",
+   "tests/test_cli_insert.py",
+   "tests/test_create.py"
+  ],
+  "price": 0.0007469,
+  "seconds": 3.775
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-04": {
+  "files": [
+   "tests/test_analyze.py",
+   "tests/test_analyze_tables.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_introspect.py"
+  ],
+  "price": 0.0011033000000000002,
+  "seconds": 6.381
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-05": {
+  "files": [
+   "tests/test_default_value.py",
+   "tests/test_introspect.py",
+   "tests/test_transform.py",
+   "tests/test_create.py",
+   "tests/test_conversions.py"
+  ],
+  "price": 0.0009445,
+  "seconds": 5.779
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-07": {
+  "files": [
+   "tests/test_fts.py",
+   "tests/test_hypothesis.py",
+   "tests/test_cli.py",
+   "tests/test_query.py",
+   "tests/test_utils.py"
+  ],
+  "price": 0.0009383000000000001,
+  "seconds": 5.778
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-08": {
+  "files": [
+   "tests/test_recipes.py",
+   "tests/test_convert.py",
+   "tests/test_conversions.py",
+   "tests/test_cli_convert.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.000834,
+  "seconds": 4.573
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-09": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_migrations_file.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.0007521,
+  "seconds": 3.518
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-10": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.0007159,
+  "seconds": 2.82
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-11": {
+  "files": [
+   "tests/test_create_view.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_fts.py",
+   "tests/test_recreate.py"
+  ],
+  "price": 0.0009868,
+  "seconds": 5.679
+ },
+ "claude-haiku-5-5_alone_1_sqlite-utils-13": {
+  "files": [
+   "tests/test_plugins.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_register_function.py",
+   "tests/test_utils.py"
+  ],
+  "price": 0.0009067,
+  "seconds": 4.686
+ },
+ "claude-haiku-5-5_alone_1_structlog-01": {
+  "files": [
+   "tests/processors/test_processors.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/test_stdlib.py"
+  ],
+  "price": 0.0010365,
+  "seconds": 6.387
+ },
+ "claude-haiku-5-5_alone_1_structlog-02": {
+  "files": [
+   "tests/test_testing.py",
+   "tests/test_base.py",
+   "tests/test_config.py",
+   "tests/processors/test_processors.py",
+   "tests/test_generic.py"
+  ],
+  "price": 0.0011692,
+  "seconds": 7.844
+ },
+ "claude-haiku-5-5_alone_1_structlog-03": {
+  "files": [
+   "tests/processors/test_renderers.py",
+   "tests/processors/test_processors.py",
+   "tests/test_output.py",
+   "tests/test_config.py",
+   "tests/test_dev.py"
+  ],
+  "price": 0.0007732,
+  "seconds": 4.632
+ },
+ "claude-haiku-5-5_alone_1_structlog-04": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_testing.py",
+   "tests/test_config.py",
+   "tests/test_dev.py",
+   "tests/test_processors.py"
+  ],
+  "price": 0.0007594,
+  "seconds": 4.745
+ },
+ "claude-haiku-5-5_alone_1_structlog-05": {
+  "files": [
+   "tests/test_native.py",
+   "tests/test_stdlib.py",
+   "tests/processors/test_processors.py",
+   "tests/test_base.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.0010325,
+  "seconds": 7.391
+ },
+ "claude-haiku-5-5_alone_1_structlog-06": {
+  "files": [
+   "tests/test_output.py",
+   "tests/test_config.py",
+   "tests/test_base.py",
+   "tests/test_generic.py",
+   "tests/test_twisted.py"
+  ],
+  "price": 0.0008259999999999999,
+  "seconds": 5.028
+ },
+ "claude-haiku-5-5_alone_1_structlog-07": {
+  "files": [
+   "tests/test_dev.py",
+   "tests/processors/test_renderers.py",
+   "tests/processors/test_processors.py",
+   "tests/test_output.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.0008187,
+  "seconds": 5.234
+ },
+ "claude-haiku-5-5_alone_1_structlog-08": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/test_base.py",
+   "tests/test_twisted.py"
+  ],
+  "price": 0.0007051,
+  "seconds": 4.323
+ },
+ "claude-haiku-5-5_alone_1_structlog-10": {
+  "files": [
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/processors/test_renderers.py",
+   "tests/processors/test_processors.py",
+   "tests/test_frames.py"
+  ],
+  "price": 0.0007439,
+  "seconds": 4.116
+ },
+ "claude-haiku-5-5_alone_1_structlog-11": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/test_contextvars.py",
+   "tests/test_processors.py"
+  ],
+  "price": 0.0011141,
+  "seconds": 7.699
+ },
+ "claude-haiku-5-5_alone_2_cattrs-01": {
+  "files": [
+   "tests/test_v.py",
+   "tests/test_errors.py",
+   "tests/test_validation.py",
+   "tests/test_structure.py",
+   "tests/test_converter.py"
+  ],
+  "price": 0.00032507,
+  "seconds": 3.167
+ },
+ "claude-haiku-5-5_alone_2_cattrs-02": {
+  "files": [
+   "tests/test_recursive.py",
+   "tests/test_cols.py",
+   "tests/test_self.py",
+   "tests/test_structure_attrs.py",
+   "tests/test_generics_nested.py"
+  ],
+  "price": 0.00045299,
+  "seconds": 3.998
+ },
+ "claude-haiku-5-5_alone_2_cattrs-03": {
+  "files": [
+   "tests/test_generics.py",
+   "tests/test_generics_nested.py",
+   "tests/test_generics_604.py",
+   "tests/test_generics_649.py",
+   "tests/test_generics_696.py"
+  ],
+  "price": 0.00026526999999999996,
+  "seconds": 2.795
+ },
+ "claude-haiku-5-5_alone_2_cattrs-04": {
+  "files": [
+   "tests/test_factory_hooks.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py",
+   "tests/test_function_dispatch.py",
+   "tests/test_multistrategy_dispatch.py"
+  ],
+  "price": 0.00051078,
+  "seconds": 4.851
+ },
+ "claude-haiku-5-5_alone_2_cattrs-05": {
+  "files": [
+   "tests/test_unions.py",
+   "tests/strategies/test_union_passthrough.py",
+   "tests/strategies/test_tagged_unions.py",
+   "tests/test_disambiguators.py",
+   "tests/preconf/test_msgspec_cpython.py"
+  ],
+  "price": 0.00049725,
+  "seconds": 5.092
+ },
+ "claude-haiku-5-5_alone_2_cattrs-06": {
+  "files": [
+   "tests/test_cols.py",
+   "tests/test_structure.py",
+   "tests/test_tuples.py",
+   "tests/test_dicts.py",
+   "tests/test_unstructure_collections.py"
+  ],
+  "price": 0.0009331700000000001,
+  "seconds": 8.69
+ },
+ "claude-haiku-5-5_alone_2_cattrs-07": {
+  "files": [
+   "tests/test_optionals.py",
+   "tests/test_unions.py",
+   "tests/test_structure.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py"
+  ],
+  "price": 0.00043554,
+  "seconds": 4.204
+ },
+ "claude-haiku-5-5_alone_2_cattrs-08": {
+  "files": [
+   "tests/test_literals.py",
+   "tests/test_unions.py",
+   "tests/test_structure.py",
+   "tests/test_optionals.py",
+   "tests/test_disambiguators.py"
+  ],
+  "price": 0.00031820000000000004,
+  "seconds": 3.318
+ },
+ "claude-haiku-5-5_alone_2_cattrs-09": {
+  "files": [
+   "tests/test_dicts.py",
+   "tests/test_multistrategy_dispatch.py",
+   "tests/test_function_dispatch.py",
+   "tests/test_converter_inheritance.py",
+   "tests/test_unstructure.py"
+  ],
+  "price": 0.0007967,
+  "seconds": 7.358
+ },
+ "claude-haiku-5-5_alone_2_cattrs-12": {
+  "files": [
+   "tests/test_baseconverter.py",
+   "tests/test_unstructure.py",
+   "tests/test_converter.py",
+   "tests/test_preconf.py",
+   "tests/preconf/test_pyyaml.py"
+  ],
+  "price": 0.00048589000000000005,
+  "seconds": 4.441
+ },
+ "claude-haiku-5-5_alone_2_cleo-03": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.00042376,
+  "seconds": 4.428
+ },
+ "claude-haiku-5-5_alone_2_cleo-05": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/loaders/test_factory_command_loader.py"
+  ],
+  "price": 0.00067421,
+  "seconds": 6.638
+ },
+ "claude-haiku-5-5_alone_2_cleo-06": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.00032843000000000005,
+  "seconds": 3.34
+ },
+ "claude-haiku-5-5_alone_2_cleo-08": {
+  "files": [
+   "tests/io/inputs/test_argv_input.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.00036436000000000004,
+  "seconds": 3.814
+ },
+ "claude-haiku-5-5_alone_2_cleo-09": {
+  "files": [
+   "tests/ui/test_table.py",
+   "tests/io/outputs/test_section_output.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py",
+   "tests/test_helpers.py"
+  ],
+  "price": 0.0004883,
+  "seconds": 4.881
+ },
+ "claude-haiku-5-5_alone_2_cleo-10": {
+  "files": [
+   "tests/ui/test_progress_bar.py",
+   "tests/ui/test_progress_indicator.py",
+   "tests/io/outputs/test_section_output.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.0006757,
+  "seconds": 6.219
+ },
+ "claude-haiku-5-5_alone_2_cleo-11": {
+  "files": [
+   "tests/loaders/test_factory_command_loader.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.00041029,
+  "seconds": 4.202
+ },
+ "claude-haiku-5-5_alone_2_cleo-12": {
+  "files": [
+   "tests/test_application.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.000449,
+  "seconds": 4.114
+ },
+ "claude-haiku-5-5_alone_2_cleo-14": {
+  "files": [
+   "tests/ui/test_exception_trace.py",
+   "tests/ui/exception_trace/test_frame.py",
+   "tests/ui/exception_trace/test_inspector.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.00052154,
+  "seconds": 5.224
+ },
+ "claude-haiku-5-5_alone_2_cleo-17": {
+  "files": [
+   "tests/io/inputs/test_option.py",
+   "tests/io/inputs/test_argv_input.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/test_application.py",
+   "tests/test_command.py"
+  ],
+  "price": 0.00040516,
+  "seconds": 4.366
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-01": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_error_formatter.py",
+   "tests/test_short_alias.py",
+   "tests/test_parse_mode.py"
+  ],
+  "price": 0.00042593,
+  "seconds": 3.798
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-02": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_parameter_allow_leading_hyphen.py",
+   "tests/types/test_types_number.py",
+   "tests/test_bind_negative_keys.py",
+   "tests/test_parse_mode_fuzz.py"
+  ],
+  "price": 0.00076869,
+  "seconds": 6.681
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-03": {
+  "files": [
+   "tests/test_bind_tuple.py",
+   "tests/test_annotations.py",
+   "tests/types/test_types_nested_annotations.py",
+   "tests/test_structured_type_parameter_kinds.py",
+   "tests/test_coercion.py"
+  ],
+  "price": 0.00059681,
+  "seconds": 5.355
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-05": {
+  "files": [
+   "tests/test_coercion.py",
+   "tests/test_bind_converter_validator.py",
+   "tests/test_bind_custom_type.py",
+   "tests/test_bind_basic.py",
+   "tests/test_bind_generic_class.py"
+  ],
+  "price": 0.00045339,
+  "seconds": 3.999
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-06": {
+  "files": [
+   "tests/validators/test_validator_group.py",
+   "tests/test_group.py",
+   "tests/test_group_extractors.py",
+   "tests/test_validate_command.py",
+   "tests/test_help.py"
+  ],
+  "price": 0.00055642,
+  "seconds": 4.922
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-08": {
+  "files": [
+   "tests/test_exceptions_rich.py",
+   "tests/test_error_formatter.py",
+   "tests/test_exceptions.py",
+   "tests/test_error_console.py",
+   "tests/test_runtime_exceptions.py"
+  ],
+  "price": 0.00040799,
+  "seconds": 3.794
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-09": {
+  "files": [
+   "tests/validators/test_validator_path.py",
+   "tests/types/test_types_path.py",
+   "tests/py312/test_stdio_path.py",
+   "tests/test_validate_command.py",
+   "tests/test_docs_types.py"
+  ],
+  "price": 0.0005057,
+  "seconds": 4.155
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-10": {
+  "files": [
+   "tests/test_enum_flag.py",
+   "tests/test_issue_643_flag_change_bug.py",
+   "tests/test_argument.py",
+   "tests/test_coercion.py",
+   "tests/test_bind_basic.py"
+  ],
+  "price": 0.00043903,
+  "seconds": 3.893
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-11": {
+  "files": [
+   "tests/test_json_string_dict.py",
+   "tests/test_json_string_list.py",
+   "tests/test_json_string_special_types.py",
+   "tests/types/test_types_json.py",
+   "tests/test_bind_dict.py"
+  ],
+  "price": 0.00037589,
+  "seconds": 3.255
+ },
+ "claude-haiku-5-5_alone_2_cyclopts-12": {
+  "files": [
+   "tests/completion/test_zsh.py",
+   "tests/completion/test_behavior.py",
+   "tests/completion/test_dynamic.py",
+   "tests/cli/test_complete.py",
+   "tests/completion/test_install.py"
+  ],
+  "price": 0.00042639,
+  "seconds": 3.694
+ },
+ "claude-haiku-5-5_alone_2_dishka-01": {
+  "files": [
+   "tests/unit/text_rendering/test_path.py",
+   "tests/unit/container/test_recursive.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_alias.py",
+   "tests/unit/container/test_dynamic.py"
+  ],
+  "price": 0.00048160000000000005,
+  "seconds": 4.386
+ },
+ "claude-haiku-5-5_alone_2_dishka-02": {
+  "files": [
+   "tests/unit/plotter/test_transform.py",
+   "tests/unit/plotter/test_wrappers.py",
+   "tests/unit/test_quickstart_example.py",
+   "tests/unit/test_registry.py",
+   "tests/unit/test_entities.py"
+  ],
+  "price": 0.00044802000000000004,
+  "seconds": 4.4
+ },
+ "claude-haiku-5-5_alone_2_dishka-03": {
+  "files": [
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/override/test_alias.py",
+   "tests/unit/container/override/test_context_var.py",
+   "tests/unit/container/when/test_factory.py"
+  ],
+  "price": 0.00051513,
+  "seconds": 4.861
+ },
+ "claude-haiku-5-5_alone_2_dishka-06": {
+  "files": [
+   "tests/unit/container/test_enter_exit.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_concurrency.py",
+   "tests/unit/container/test_resolve.py"
+  ],
+  "price": 0.00036935,
+  "seconds": 3.405
+ },
+ "claude-haiku-5-5_alone_2_dishka-08": {
+  "files": [
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/when/test_decorator.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_components.py",
+   "tests/unit/container/override/test_provide.py"
+  ],
+  "price": 0.00044284,
+  "seconds": 4.101
+ },
+ "claude-haiku-5-5_alone_2_dishka-09": {
+  "files": [
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/test_collect.py",
+   "tests/unit/container/when/test_collect.py",
+   "tests/unit/container/test_type_alias_type.py"
+  ],
+  "price": 0.00051251,
+  "seconds": 4.9
+ },
+ "claude-haiku-5-5_alone_2_dishka-10": {
+  "files": [
+   "tests/unit/test_entities.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_enter_exit.py",
+   "tests/integrations/base/test_wrap_injection_custom_scope.py",
+   "tests/unit/container/test_components.py"
+  ],
+  "price": 0.00043771,
+  "seconds": 4.424
+ },
+ "claude-haiku-5-5_alone_2_dishka-11": {
+  "files": [
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_collect.py"
+  ],
+  "price": 0.00034342000000000004,
+  "seconds": 3.486
+ },
+ "claude-haiku-5-5_alone_2_dishka-13": {
+  "files": [
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/container/test_decorator.py"
+  ],
+  "price": 0.00069553,
+  "seconds": 6.526
+ },
+ "claude-haiku-5-5_alone_2_dishka-17": {
+  "files": [
+   "tests/unit/test_registry.py",
+   "tests/integrations/base/test_wrap_injection.py",
+   "tests/unit/container/test_components.py",
+   "tests/integrations/base/test_add_params.py",
+   "tests/unit/test_provider.py"
+  ],
+  "price": 0.00044086,
+  "seconds": 6.422
+ },
+ "claude-haiku-5-5_alone_2_glom-01": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_mutation.py"
+  ],
+  "price": 0.00052397,
+  "seconds": 5.426
+ },
+ "claude-haiku-5-5_alone_2_glom-02": {
+  "files": [
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_error.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.000547,
+  "seconds": 5.349
+ },
+ "claude-haiku-5-5_alone_2_glom-03": {
+  "files": [
+   "glom/test/test_target_types.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_path_and_t.py"
+  ],
+  "price": 0.00051134,
+  "seconds": 4.909
+ },
+ "claude-haiku-5-5_alone_2_glom-04": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_error.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_mutation.py"
+  ],
+  "price": 0.00048208,
+  "seconds": 4.97
+ },
+ "claude-haiku-5-5_alone_2_glom-05": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_streaming.py"
+  ],
+  "price": 0.00042863,
+  "seconds": 4.408
+ },
+ "claude-haiku-5-5_alone_2_glom-06": {
+  "files": [
+   "glom/test/test_scope_vars.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py"
+  ],
+  "price": 0.00034186000000000004,
+  "seconds": 3.547
+ },
+ "claude-haiku-5-5_alone_2_glom-07": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_check.py",
+   "glom/test/test_error.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.00055588,
+  "seconds": 5.28
+ },
+ "claude-haiku-5-5_alone_2_glom-08": {
+  "files": [
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_target_types.py"
+  ],
+  "price": 0.00035269,
+  "seconds": 3.585
+ },
+ "claude-haiku-5-5_alone_2_glom-09": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_spec.py"
+  ],
+  "price": 0.00045703,
+  "seconds": 4.547
+ },
+ "claude-haiku-5-5_alone_2_glom-10": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_error.py"
+  ],
+  "price": 0.00027805,
+  "seconds": 3.126
+ },
+ "claude-haiku-5-5_alone_2_hypercorn-01": {
+  "files": [
+   "tests/protocol/test_h11.py",
+   "tests/asyncio/test_keep_alive.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py"
+  ],
+  "price": 0.00048757,
+  "seconds": 4.4
+ },
+ "claude-haiku-5-5_alone_2_hypercorn-02": {
+  "files": [
+   "tests/trio/test_sanity.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/trio/test_lifespan.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py"
+  ],
+  "price": 0.0008493800000000001,
+  "seconds": 7.447
+ },
+ "claude-haiku-5-5_alone_2_hypercorn-13": {
+  "files": [
+   "tests/protocol/test_ws_stream.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/asyncio/test_tcp_server.py",
+   "tests/test_app_wrappers.py"
+  ],
+  "price": 0.00051875,
+  "seconds": 4.56
+ },
+ "claude-haiku-5-5_alone_2_hypercorn-15": {
+  "files": [
+   "tests/test_config.py",
+   "tests/test___main__.py",
+   "tests/test_logging.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py"
+  ],
+  "price": 0.0007527100000000001,
+  "seconds": 7.557
+ },
+ "claude-haiku-5-5_alone_2_hypercorn-19": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/asyncio/test_task_group.py",
+   "tests/asyncio/test_lifespan.py"
+  ],
+  "price": 0.00059317,
+  "seconds": 5.166
+ },
+ "claude-haiku-5-5_alone_2_hypercorn-20": {
+  "files": [
+   "tests/protocol/test_quic.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.00041018,
+  "seconds": 3.954
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-01": {
+  "files": [
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py",
+   "tests/test_cli.py",
+   "tests/test_linkify.py"
+  ],
+  "price": 0.0007749800000000001,
+  "seconds": 7.37
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-02": {
+  "files": [
+   "tests/test_html_inline.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_renderer_results.py"
+  ],
+  "price": 0.00057569,
+  "seconds": 5.155
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-03": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_parser_progress.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00042822,
+  "seconds": 4.332
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-04": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_reference_labels.py",
+   "tests/test_port/test_references.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00043763,
+  "seconds": 4.577
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-05": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_parser_progress.py",
+   "tests/test_port/test_whitespace.py"
+  ],
+  "price": 0.00055993,
+  "seconds": 5.284
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-07": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_port/test_references.py",
+   "tests/test_html_inline.py"
+  ],
+  "price": 0.0005451900000000001,
+  "seconds": 5.545
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-08": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.00037776000000000004,
+  "seconds": 4.402
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-09": {
+  "files": [
+   "tests/test_api/test_highlight_verbatim.py",
+   "tests/test_api/test_renderer_results.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.0005531799999999999,
+  "seconds": 5.347
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-10": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_task_block_content.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00049105,
+  "seconds": 4.932
+ },
+ "claude-haiku-5-5_alone_2_markdown-it-py-11": {
+  "files": [
+   "tests/test_api/test_utils.py",
+   "tests/test_port/test_whitespace.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.0005324300000000001,
+  "seconds": 5.006
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-01": {
+  "files": [
+   "tests/constraints/test_int_constraints.py",
+   "tests/constraints/test_float_constraints.py",
+   "tests/constraints/test_decimal_constraints.py",
+   "tests/test_number_generation.py",
+   "tests/constraints/test_list_constraints.py"
+  ],
+  "price": 0.0005738099999999999,
+  "seconds": 5.202
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-03": {
+  "files": [
+   "tests/test_provider_map.py",
+   "tests/test_auto_registration.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_configuration.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.00030031,
+  "seconds": 2.942
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-04": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_persistence_handlers.py",
+   "tests/test_factory_configuration.py"
+  ],
+  "price": 0.00046827,
+  "seconds": 5.327
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-05": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/constraints/test_constraint_placement.py",
+   "tests/test_persistence_handlers.py"
+  ],
+  "price": 0.00054125,
+  "seconds": 4.551
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-06": {
+  "files": [
+   "tests/test_attrs_factory.py",
+   "tests/test_auto_registration.py",
+   "tests/test_base_factories.py",
+   "tests/test_options_validation.py",
+   "tests/test_factory_configuration.py"
+  ],
+  "price": 0.0008216,
+  "seconds": 7.351
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-07": {
+  "files": [
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_set_constraints.py",
+   "tests/constraints/test_mapping_constraints.py",
+   "tests/constraints/test_frozen_set_constraints.py",
+   "tests/constraints/test_get_field_value_constraints.py"
+  ],
+  "price": 0.0006125000000000001,
+  "seconds": 5.821
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-08": {
+  "files": [
+   "tests/test_complex_types.py",
+   "tests/test_collection_length.py",
+   "tests/constraints/test_list_constraints.py",
+   "tests/test_dicts.py",
+   "tests/constraints/test_mapping_constraints.py"
+  ],
+  "price": 0.00038861,
+  "seconds": 3.643
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-09": {
+  "files": [
+   "tests/test_factory_subclassing.py",
+   "tests/test_base_factories.py",
+   "tests/test_build.py",
+   "tests/test_factory_fields.py",
+   "tests/test_factory_configuration.py"
+  ],
+  "price": 0.00049171,
+  "seconds": 4.409
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-10": {
+  "files": [
+   "tests/test_build.py",
+   "tests/test_factory_fields.py",
+   "tests/test_dataclass_factory.py",
+   "tests/test_pydantic_factory.py",
+   "tests/test_base_factories.py"
+  ],
+  "price": 0.00046717,
+  "seconds": 4.593
+ },
+ "claude-haiku-5-5_alone_2_polyfactory-12": {
+  "files": [
+   "tests/test_msgspec_factory.py",
+   "tests/test_build.py",
+   "tests/test_factory_fields.py",
+   "tests/test_base_factories.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.00038752999999999997,
+  "seconds": 3.657
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-02": {
+  "files": [
+   "tests/test_foreign_keys.py",
+   "tests/test_cli.py",
+   "tests/test_extracts.py",
+   "tests/test_create.py",
+   "tests/test_transform.py"
+  ],
+  "price": 0.00051661,
+  "seconds": 4.969
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-03": {
+  "files": [
+   "tests/test_suggest_column_types.py",
+   "tests/test_utils.py",
+   "tests/test_hypothesis.py",
+   "tests/test_cli_insert.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00044571,
+  "seconds": 4.517
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-04": {
+  "files": [
+   "tests/test_analyze_tables.py",
+   "tests/test_analyze.py",
+   "tests/test_cli.py",
+   "tests/test_hypothesis.py",
+   "tests/test_tracer.py"
+  ],
+  "price": 0.00047263,
+  "seconds": 4.385
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-05": {
+  "files": [
+   "tests/test_default_value.py",
+   "tests/test_introspect.py",
+   "tests/test_create.py",
+   "tests/test_transform.py",
+   "tests/test_conversions.py"
+  ],
+  "price": 0.00040824,
+  "seconds": 4.333
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-07": {
+  "files": [
+   "tests/test_fts.py",
+   "tests/test_hypothesis.py",
+   "tests/test_cli.py",
+   "tests/test_utils.py",
+   "tests/test_query.py"
+  ],
+  "price": 0.00046198,
+  "seconds": 4.258
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-08": {
+  "files": [
+   "tests/test_recipes.py",
+   "tests/test_convert.py",
+   "tests/test_cli_convert.py",
+   "tests/test_conversions.py",
+   "tests/test_docs.py"
+  ],
+  "price": 0.0005838400000000001,
+  "seconds": 5.569
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-09": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00030292,
+  "seconds": 2.879
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-10": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00031316,
+  "seconds": 2.897
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-11": {
+  "files": [
+   "tests/test_create_view.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_tracer.py",
+   "tests/test_mutator_transactions.py"
+  ],
+  "price": 0.0006024800000000001,
+  "seconds": 5.678
+ },
+ "claude-haiku-5-5_alone_2_sqlite-utils-13": {
+  "files": [
+   "tests/test_plugins.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_tracer.py",
+   "tests/test_register_function.py"
+  ],
+  "price": 0.0004574,
+  "seconds": 4.609
+ },
+ "claude-haiku-5-5_alone_2_structlog-01": {
+  "files": [
+   "tests/test_tracebacks.py",
+   "tests/processors/test_processors.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_dev.py",
+   "tests/test_stdlib.py"
+  ],
+  "price": 0.00053814,
+  "seconds": 4.903
+ },
+ "claude-haiku-5-5_alone_2_structlog-02": {
+  "files": [
+   "tests/test_testing.py",
+   "tests/test_output.py",
+   "tests/test_config.py",
+   "tests/test_base.py",
+   "tests/processors/test_renderers.py"
+  ],
+  "price": 0.0009716000000000001,
+  "seconds": 8.347
+ },
+ "claude-haiku-5-5_alone_2_structlog-03": {
+  "files": [
+   "tests/processors/test_renderers.py",
+   "tests/processors/test_processors.py",
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_dev.py"
+  ],
+  "price": 0.0005106,
+  "seconds": 4.864
+ },
+ "claude-haiku-5-5_alone_2_structlog-04": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_tracebacks.py",
+   "tests/processors/test_processors.py",
+   "tests/test_testing.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.00035360999999999997,
+  "seconds": 3.611
+ },
+ "claude-haiku-5-5_alone_2_structlog-05": {
+  "files": [
+   "tests/test_native.py",
+   "tests/test_base.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/processors/test_processors.py"
+  ],
+  "price": 0.00053219,
+  "seconds": 5.47
+ },
+ "claude-haiku-5-5_alone_2_structlog-06": {
+  "files": [
+   "tests/test_output.py",
+   "tests/test_config.py",
+   "tests/test_base.py",
+   "tests/test_generic.py",
+   "tests/test_twisted.py"
+  ],
+  "price": 0.00067324,
+  "seconds": 6.065
+ },
+ "claude-haiku-5-5_alone_2_structlog-07": {
+  "files": [
+   "tests/test_dev.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_tracebacks.py",
+   "tests/test_output.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.0007994499999999999,
+  "seconds": 7.551
+ },
+ "claude-haiku-5-5_alone_2_structlog-08": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/test_output.py",
+   "tests/test_processors.py"
+  ],
+  "price": 0.00051697,
+  "seconds": 5.208
+ },
+ "claude-haiku-5-5_alone_2_structlog-10": {
+  "files": [
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/processors/test_processors.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_stdlib.py"
+  ],
+  "price": 0.00048571,
+  "seconds": 4.561
+ },
+ "claude-haiku-5-5_alone_2_structlog-11": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_generic.py",
+   "tests/processors/test_processors.py",
+   "tests/test_threadlocal.py"
+  ],
+  "price": 0.0006320200000000001,
+  "seconds": 6.201
+ },
+ "claude-haiku-5-5_alone_3_cattrs-01": {
+  "files": [
+   "tests/test_v.py",
+   "tests/test_validation.py",
+   "tests/test_errors.py",
+   "tests/test_structure.py",
+   "tests/test_converter.py"
+  ],
+  "price": 0.00043256999999999996,
+  "seconds": 4.313
+ },
+ "claude-haiku-5-5_alone_3_cattrs-02": {
+  "files": [
+   "tests/test_recursive.py",
+   "tests/test_cols.py",
+   "tests/test_self.py",
+   "tests/test_structure_attrs.py",
+   "tests/test_gen_dict.py"
+  ],
+  "price": 0.00044699000000000003,
+  "seconds": 4.383
+ },
+ "claude-haiku-5-5_alone_3_cattrs-03": {
+  "files": [
+   "tests/test_generics.py",
+   "tests/test_generics_nested.py",
+   "tests/test_generics_696.py",
+   "tests/test_generics_695.py",
+   "tests/test_generics_604.py"
+  ],
+  "price": 0.00041377,
+  "seconds": 4.084
+ },
+ "claude-haiku-5-5_alone_3_cattrs-04": {
+  "files": [
+   "tests/test_factory_hooks.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py",
+   "tests/test_function_dispatch.py",
+   "tests/strategies/test_include_subclasses.py"
+  ],
+  "price": 0.00094378,
+  "seconds": 8.608
+ },
+ "claude-haiku-5-5_alone_3_cattrs-05": {
+  "files": [
+   "tests/test_unions.py",
+   "tests/strategies/test_union_passthrough.py",
+   "tests/strategies/test_union_passthrough_695.py",
+   "tests/strategies/test_tagged_unions.py",
+   "tests/test_disambiguators.py"
+  ],
+  "price": 0.00040275,
+  "seconds": 3.661
+ },
+ "claude-haiku-5-5_alone_3_cattrs-06": {
+  "files": [
+   "tests/test_cols.py",
+   "tests/test_gen_collections.py",
+   "tests/test_unstructure_collections.py",
+   "tests/test_tuples.py",
+   "tests/test_dicts.py"
+  ],
+  "price": 0.0005866700000000001,
+  "seconds": 5.713
+ },
+ "claude-haiku-5-5_alone_3_cattrs-07": {
+  "files": [
+   "tests/test_optionals.py",
+   "tests/test_unions.py",
+   "tests/test_structure.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py"
+  ],
+  "price": 0.00031054,
+  "seconds": 3.387
+ },
+ "claude-haiku-5-5_alone_3_cattrs-08": {
+  "files": [
+   "tests/test_literals.py",
+   "tests/test_converter.py",
+   "tests/test_structure.py",
+   "tests/test_unions.py",
+   "tests/test_preconf.py"
+  ],
+  "price": 0.0002947,
+  "seconds": 3.146
+ },
+ "claude-haiku-5-5_alone_3_cattrs-09": {
+  "files": [
+   "tests/test_multistrategy_dispatch.py",
+   "tests/test_converter_inheritance.py",
+   "tests/test_function_dispatch.py",
+   "tests/test_unstructure.py",
+   "tests/test_dicts.py"
+  ],
+  "price": 0.0004667,
+  "seconds": 4.466
+ },
+ "claude-haiku-5-5_alone_3_cattrs-12": {
+  "files": [
+   "tests/test_unstructure.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py",
+   "tests/test_dataclasses.py",
+   "tests/test_structure_attrs.py"
+  ],
+  "price": 0.00048289000000000003,
+  "seconds": 4.517
+ },
+ "claude-haiku-5-5_alone_3_cleo-03": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.00041076000000000003,
+  "seconds": 3.932
+ },
+ "claude-haiku-5-5_alone_3_cleo-05": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.00067371,
+  "seconds": 6.491
+ },
+ "claude-haiku-5-5_alone_3_cleo-06": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.00030593000000000005,
+  "seconds": 3.084
+ },
+ "claude-haiku-5-5_alone_3_cleo-08": {
+  "files": [
+   "tests/io/inputs/test_argv_input.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py"
+  ],
+  "price": 0.00036836000000000003,
+  "seconds": 3.634
+ },
+ "claude-haiku-5-5_alone_3_cleo-09": {
+  "files": [
+   "tests/ui/test_table.py",
+   "tests/test_application.py",
+   "tests/commands/test_command.py",
+   "tests/io/outputs/test_section_output.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.0003418,
+  "seconds": 3.926
+ },
+ "claude-haiku-5-5_alone_3_cleo-10": {
+  "files": [
+   "tests/ui/test_progress_bar.py",
+   "tests/io/outputs/test_section_output.py",
+   "tests/ui/test_progress_indicator.py",
+   "tests/io/outputs/test_stream_output.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.0003692,
+  "seconds": 3.357
+ },
+ "claude-haiku-5-5_alone_3_cleo-11": {
+  "files": [
+   "tests/loaders/test_factory_command_loader.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.00035829,
+  "seconds": 3.339
+ },
+ "claude-haiku-5-5_alone_3_cleo-12": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/test_command.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.0006295,
+  "seconds": 6.338
+ },
+ "claude-haiku-5-5_alone_3_cleo-14": {
+  "files": [
+   "tests/ui/test_exception_trace.py",
+   "tests/ui/exception_trace/test_frame.py",
+   "tests/ui/exception_trace/test_inspector.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.00040004,
+  "seconds": 4.015
+ },
+ "claude-haiku-5-5_alone_3_cleo-17": {
+  "files": [
+   "tests/io/inputs/test_option.py",
+   "tests/io/inputs/test_argv_input.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/test_application.py",
+   "tests/commands/test_command.py"
+  ],
+  "price": 0.0004896599999999999,
+  "seconds": 4.951
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-01": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_error_formatter.py",
+   "tests/test_short_alias.py",
+   "tests/test_parse_mode.py"
+  ],
+  "price": 0.00049493,
+  "seconds": 4.348
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-02": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_parameter_allow_leading_hyphen.py",
+   "tests/test_bind_negative_keys.py",
+   "tests/types/test_types_number.py",
+   "tests/test_parse_mode_fuzz.py"
+  ],
+  "price": 0.00065569,
+  "seconds": 5.847
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-03": {
+  "files": [
+   "tests/test_annotations.py",
+   "tests/test_bind_tuple.py",
+   "tests/test_structured_type_parameter_kinds.py",
+   "tests/types/test_types_nested_annotations.py",
+   "tests/test_bind_dataclasses.py"
+  ],
+  "price": 0.00057281,
+  "seconds": 4.914
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-05": {
+  "files": [
+   "tests/test_coercion.py",
+   "tests/test_bind_basic.py",
+   "tests/test_bind_custom_type.py",
+   "tests/test_bind_converter_validator.py",
+   "tests/test_docs_types.py"
+  ],
+  "price": 0.0005498899999999999,
+  "seconds": 4.911
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-06": {
+  "files": [
+   "tests/validators/test_validator_group.py",
+   "tests/test_group.py",
+   "tests/test_group_extractors.py",
+   "tests/test_bind_union.py",
+   "tests/test_help.py"
+  ],
+  "price": 0.00061942,
+  "seconds": 6.004
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-08": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_error_formatter.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_runtime_exceptions.py",
+   "tests/test_error_console.py"
+  ],
+  "price": 0.00037998999999999997,
+  "seconds": 3.406
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-09": {
+  "files": [
+   "tests/validators/test_validator_path.py",
+   "tests/types/test_types_path.py",
+   "tests/test_parameter.py",
+   "tests/test_validate_command.py",
+   "tests/py312/test_stdio_path.py"
+  ],
+  "price": 0.0004952,
+  "seconds": 4.937
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-10": {
+  "files": [
+   "tests/test_enum_flag.py",
+   "tests/test_issue_643_flag_change_bug.py",
+   "tests/test_argument.py",
+   "tests/test_coercion.py",
+   "tests/test_bind_basic.py"
+  ],
+  "price": 0.00049103,
+  "seconds": 4.244
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-11": {
+  "files": [
+   "tests/test_json_string_dict.py",
+   "tests/test_json_string_list.py",
+   "tests/test_json_string_special_types.py",
+   "tests/types/test_types_json.py",
+   "tests/test_bind_dict.py"
+  ],
+  "price": 0.00051439,
+  "seconds": 4.568
+ },
+ "claude-haiku-5-5_alone_3_cyclopts-12": {
+  "files": [
+   "tests/completion/test_zsh.py",
+   "tests/completion/test_behavior.py",
+   "tests/cli/test_complete.py",
+   "tests/completion/test_install.py",
+   "tests/completion/test_dynamic.py"
+  ],
+  "price": 0.00036389,
+  "seconds": 3.403
+ },
+ "claude-haiku-5-5_alone_3_dishka-01": {
+  "files": [
+   "tests/unit/text_rendering/test_path.py",
+   "tests/unit/container/test_recursive.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/container/test_generic.py"
+  ],
+  "price": 0.0005431,
+  "seconds": 4.975
+ },
+ "claude-haiku-5-5_alone_3_dishka-02": {
+  "files": [
+   "tests/unit/plotter/test_transform.py",
+   "tests/unit/plotter/test_wrappers.py",
+   "tests/unit/test_quickstart_example.py",
+   "tests/unit/test_registry.py",
+   "tests/unit/container/test_components.py"
+  ],
+  "price": 0.00041452000000000004,
+  "seconds": 3.948
+ },
+ "claude-haiku-5-5_alone_3_dishka-03": {
+  "files": [
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/override/test_alias.py",
+   "tests/unit/container/override/test_context_var.py",
+   "tests/unit/container/when/test_factory.py"
+  ],
+  "price": 0.00045563,
+  "seconds": 4.431
+ },
+ "claude-haiku-5-5_alone_3_dishka-06": {
+  "files": [
+   "tests/unit/container/test_enter_exit.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/container/test_concurrency.py",
+   "tests/unit/test_provider.py"
+  ],
+  "price": 0.00043735,
+  "seconds": 4.223
+ },
+ "claude-haiku-5-5_alone_3_dishka-08": {
+  "files": [
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/when/test_decorator.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/test_components.py"
+  ],
+  "price": 0.00050184,
+  "seconds": 4.73
+ },
+ "claude-haiku-5-5_alone_3_dishka-09": {
+  "files": [
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_collect.py",
+   "tests/unit/container/when/test_collect.py",
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/when/test_decorator.py"
+  ],
+  "price": 0.00049301,
+  "seconds": 4.996
+ },
+ "claude-haiku-5-5_alone_3_dishka-10": {
+  "files": [
+   "tests/unit/test_entities.py",
+   "tests/unit/container/test_enter_exit.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/container/test_context_vars.py"
+  ],
+  "price": 0.00047821,
+  "seconds": 4.542
+ },
+ "claude-haiku-5-5_alone_3_dishka-11": {
+  "files": [
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/test_entities.py"
+  ],
+  "price": 0.00037092,
+  "seconds": 3.497
+ },
+ "claude-haiku-5-5_alone_3_dishka-13": {
+  "files": [
+   "tests/unit/test_provider.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/when/test_factory.py"
+  ],
+  "price": 0.00076953,
+  "seconds": 7.099
+ },
+ "claude-haiku-5-5_alone_3_dishka-17": {
+  "files": [
+   "tests/unit/container/test_components.py",
+   "tests/unit/test_registry.py",
+   "tests/integrations/base/test_wrap_injection.py",
+   "tests/unit/container/test_alias.py",
+   "tests/unit/container/test_type_alias_type.py"
+  ],
+  "price": 0.00049986,
+  "seconds": 4.852
+ },
+ "claude-haiku-5-5_alone_3_glom-01": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.0005194700000000001,
+  "seconds": 5.315
+ },
+ "claude-haiku-5-5_alone_3_glom-02": {
+  "files": [
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_scope_vars.py"
+  ],
+  "price": 0.000543,
+  "seconds": 5.302
+ },
+ "claude-haiku-5-5_alone_3_glom-03": {
+  "files": [
+   "glom/test/test_target_types.py",
+   "glom/test/test_scope_vars.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py"
+  ],
+  "price": 0.00057284,
+  "seconds": 5.83
+ },
+ "claude-haiku-5-5_alone_3_glom-04": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_error.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_spec.py"
+  ],
+  "price": 0.00032958,
+  "seconds": 3.846
+ },
+ "claude-haiku-5-5_alone_3_glom-05": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_streaming.py"
+  ],
+  "price": 0.00030012999999999996,
+  "seconds": 2.862
+ },
+ "claude-haiku-5-5_alone_3_glom-06": {
+  "files": [
+   "glom/test/test_scope_vars.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.00037286000000000003,
+  "seconds": 3.557
+ },
+ "claude-haiku-5-5_alone_3_glom-07": {
+  "files": [
+   "glom/test/test_check.py",
+   "glom/test/test_match.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py"
+  ],
+  "price": 0.00043638,
+  "seconds": 4.5
+ },
+ "claude-haiku-5-5_alone_3_glom-08": {
+  "files": [
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_path_and_t.py"
+  ],
+  "price": 0.00030919,
+  "seconds": 2.884
+ },
+ "claude-haiku-5-5_alone_3_glom-09": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.00042102999999999997,
+  "seconds": 4.056
+ },
+ "claude-haiku-5-5_alone_3_glom-10": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_error.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_check.py"
+  ],
+  "price": 0.00032505,
+  "seconds": 3.49
+ },
+ "claude-haiku-5-5_alone_3_hypercorn-01": {
+  "files": [
+   "tests/protocol/test_h11.py",
+   "tests/asyncio/test_keep_alive.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py"
+  ],
+  "price": 0.00037657,
+  "seconds": 3.565
+ },
+ "claude-haiku-5-5_alone_3_hypercorn-02": {
+  "files": [
+   "tests/trio/test_sanity.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/e2e/test_httpx.py",
+   "tests/trio/test_lifespan.py",
+   "tests/protocol/test_http_stream.py"
+  ],
+  "price": 0.00073288,
+  "seconds": 6.301
+ },
+ "claude-haiku-5-5_alone_3_hypercorn-13": {
+  "files": [
+   "tests/protocol/test_ws_stream.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/protocol/test_h2.py",
+   "tests/asyncio/test_tcp_server.py"
+  ],
+  "price": 0.0005687499999999999,
+  "seconds": 5.143
+ },
+ "claude-haiku-5-5_alone_3_hypercorn-15": {
+  "files": [
+   "tests/test_config.py",
+   "tests/test___main__.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py"
+  ],
+  "price": 0.0006432100000000001,
+  "seconds": 6.277
+ },
+ "claude-haiku-5-5_alone_3_hypercorn-19": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/asyncio/test_task_group.py",
+   "tests/e2e/test_httpx.py"
+  ],
+  "price": 0.0007236699999999999,
+  "seconds": 6.241
+ },
+ "claude-haiku-5-5_alone_3_hypercorn-20": {
+  "files": [
+   "tests/protocol/test_quic.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.00036218,
+  "seconds": 3.775
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-01": {
+  "files": [
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py",
+   "tests/test_linkify.py",
+   "tests/test_api/test_renderer_results.py"
+  ],
+  "price": 0.00065098,
+  "seconds": 6.334
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-02": {
+  "files": [
+   "tests/test_html_inline.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_renderer_results.py"
+  ],
+  "price": 0.00063669,
+  "seconds": 5.739
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-03": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_parser_progress.py"
+  ],
+  "price": 0.00071872,
+  "seconds": 6.906
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-04": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_reference_labels.py",
+   "tests/test_port/test_references.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00056063,
+  "seconds": 5.21
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-05": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_tree.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_parser_progress.py"
+  ],
+  "price": 0.00077943,
+  "seconds": 7.156
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-07": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.00042668999999999997,
+  "seconds": 4.739
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-08": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.00044326,
+  "seconds": 4.102
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-09": {
+  "files": [
+   "tests/test_api/test_highlight_verbatim.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_api/test_renderer_results.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00041068,
+  "seconds": 3.81
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-10": {
+  "files": [
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_task_block_content.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00047055,
+  "seconds": 4.339
+ },
+ "claude-haiku-5-5_alone_3_markdown-it-py-11": {
+  "files": [
+   "tests/test_port/test_whitespace.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00035393,
+  "seconds": 3.614
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-01": {
+  "files": [
+   "tests/constraints/test_int_constraints.py",
+   "tests/constraints/test_float_constraints.py",
+   "tests/constraints/test_decimal_constraints.py",
+   "tests/test_number_generation.py",
+   "tests/constraints/test_byte_constraints.py"
+  ],
+  "price": 0.00049131,
+  "seconds": 4.337
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-03": {
+  "files": [
+   "tests/test_provider_map.py",
+   "tests/test_auto_registration.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_configuration.py",
+   "tests/test_new_types.py"
+  ],
+  "price": 0.00053631,
+  "seconds": 5.054
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-04": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_persistence_handlers.py",
+   "tests/test_factory_configuration.py"
+  ],
+  "price": 0.00052827,
+  "seconds": 4.643
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-05": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/constraints/test_constraint_placement.py",
+   "tests/test_factory_fields.py"
+  ],
+  "price": 0.00051875,
+  "seconds": 5.398
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-06": {
+  "files": [
+   "tests/test_attrs_factory.py",
+   "tests/test_auto_registration.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_configuration.py",
+   "tests/test_options_validation.py"
+  ],
+  "price": 0.0005351,
+  "seconds": 4.791
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-07": {
+  "files": [
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_constraint_placement.py",
+   "tests/constraints/test_get_field_value_constraints.py",
+   "tests/test_complex_types.py",
+   "tests/test_internal.py"
+  ],
+  "price": 0.0007205000000000001,
+  "seconds": 6.64
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-08": {
+  "files": [
+   "tests/test_complex_types.py",
+   "tests/test_collection_length.py",
+   "tests/constraints/test_list_constraints.py",
+   "tests/test_dicts.py",
+   "tests/constraints/test_mapping_constraints.py"
+  ],
+  "price": 0.00041261,
+  "seconds": 3.84
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-09": {
+  "files": [
+   "tests/test_build.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_subclassing.py",
+   "tests/test_factory_configuration.py",
+   "tests/test_dataclass_factory.py"
+  ],
+  "price": 0.00037820999999999997,
+  "seconds": 3.698
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-10": {
+  "files": [
+   "tests/test_build.py",
+   "tests/test_factory_fields.py",
+   "tests/test_base_factories.py",
+   "tests/test_dataclass_factory.py",
+   "tests/test_pydantic_factory.py"
+  ],
+  "price": 0.00046517,
+  "seconds": 4.415
+ },
+ "claude-haiku-5-5_alone_3_polyfactory-12": {
+  "files": [
+   "tests/test_msgspec_factory.py",
+   "tests/test_build.py",
+   "tests/test_factory_fields.py",
+   "tests/test_complex_types.py",
+   "tests/test_optional_model_field_inference.py"
+  ],
+  "price": 0.00048053,
+  "seconds": 4.322
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-02": {
+  "files": [
+   "tests/test_foreign_keys.py",
+   "tests/test_extract.py",
+   "tests/test_m2m.py",
+   "tests/test_extracts.py",
+   "tests/test_lookup.py"
+  ],
+  "price": 0.00047661000000000003,
+  "seconds": 4.559
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-03": {
+  "files": [
+   "tests/test_suggest_column_types.py",
+   "tests/test_utils.py",
+   "tests/test_rows_from_file.py",
+   "tests/test_cli_insert.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00050621,
+  "seconds": 4.851
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-04": {
+  "files": [
+   "tests/test_analyze.py",
+   "tests/test_analyze_tables.py",
+   "tests/test_cli.py",
+   "tests/test_tracer.py",
+   "tests/test_docs.py"
+  ],
+  "price": 0.0004916300000000001,
+  "seconds": 4.53
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-05": {
+  "files": [
+   "tests/test_default_value.py",
+   "tests/test_introspect.py",
+   "tests/test_transform.py",
+   "tests/test_create.py",
+   "tests/test_recreate.py"
+  ],
+  "price": 0.00054524,
+  "seconds": 5.625
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-07": {
+  "files": [
+   "tests/test_fts.py",
+   "tests/test_cli.py",
+   "tests/test_utils.py",
+   "tests/test_hypothesis.py",
+   "tests/test_query.py"
+  ],
+  "price": 0.00037448,
+  "seconds": 3.679
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-08": {
+  "files": [
+   "tests/test_recipes.py",
+   "tests/test_convert.py",
+   "tests/test_cli_convert.py",
+   "tests/test_conversions.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00044184000000000004,
+  "seconds": 4.098
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-09": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00039942,
+  "seconds": 3.498
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-10": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00028016,
+  "seconds": 2.676
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-11": {
+  "files": [
+   "tests/test_create_view.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_query.py",
+   "tests/test_attach.py"
+  ],
+  "price": 0.00048248000000000003,
+  "seconds": 4.751
+ },
+ "claude-haiku-5-5_alone_3_sqlite-utils-13": {
+  "files": [
+   "tests/test_plugins.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_register_function.py",
+   "tests/test_utils.py"
+  ],
+  "price": 0.0008799,
+  "seconds": 8.846
+ },
+ "claude-haiku-5-5_alone_3_structlog-01": {
+  "files": [
+   "tests/processors/test_processors.py",
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_base.py"
+  ],
+  "price": 0.00053214,
+  "seconds": 5.362
+ },
+ "claude-haiku-5-5_alone_3_structlog-02": {
+  "files": [
+   "tests/test_testing.py",
+   "tests/test_output.py",
+   "tests/test_base.py",
+   "tests/test_config.py",
+   "tests/test_contextvars.py"
+  ],
+  "price": 0.0008021,
+  "seconds": 7.511
+ },
+ "claude-haiku-5-5_alone_3_structlog-03": {
+  "files": [
+   "tests/processors/test_renderers.py",
+   "tests/processors/test_processors.py",
+   "tests/test_output.py",
+   "tests/test_generic.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.0005091000000000001,
+  "seconds": 4.655
+ },
+ "claude-haiku-5-5_alone_3_structlog-04": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_tracebacks.py",
+   "tests/test_testing.py",
+   "tests/test_config.py",
+   "tests/processors/test_processors.py"
+  ],
+  "price": 0.00035011,
+  "seconds": 3.213
+ },
+ "claude-haiku-5-5_alone_3_structlog-05": {
+  "files": [
+   "tests/test_native.py",
+   "tests/test_config.py",
+   "tests/test_base.py",
+   "tests/test_generic.py",
+   "tests/test_stdlib.py"
+  ],
+  "price": 0.00056269,
+  "seconds": 5.894
+ },
+ "claude-haiku-5-5_alone_3_structlog-06": {
+  "files": [
+   "tests/test_output.py",
+   "tests/test_config.py",
+   "tests/test_base.py",
+   "tests/test_generic.py",
+   "tests/test_testing.py"
+  ],
+  "price": 0.00056324,
+  "seconds": 5.194
+ },
+ "claude-haiku-5-5_alone_3_structlog-07": {
+  "files": [
+   "tests/test_dev.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_output.py",
+   "tests/test_config.py",
+   "tests/test_tracebacks.py"
+  ],
+  "price": 0.00051395,
+  "seconds": 4.841
+ },
+ "claude-haiku-5-5_alone_3_structlog-08": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/processors/test_processors.py",
+   "tests/test_output.py"
+  ],
+  "price": 0.00044947,
+  "seconds": 4.609
+ },
+ "claude-haiku-5-5_alone_3_structlog-10": {
+  "files": [
+   "tests/test_tracebacks.py",
+   "tests/processors/test_processors.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_dev.py",
+   "tests/test_frames.py"
+  ],
+  "price": 0.0005467100000000001,
+  "seconds": 4.928
+ },
+ "claude-haiku-5-5_alone_3_structlog-11": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_output.py",
+   "tests/processors/test_processors.py",
+   "tests/test_testing.py"
+  ],
+  "price": 0.0005815200000000001,
+  "seconds": 5.698
+ },
+ "claude-haiku-5-5_helped_1_cattrs-01": {
+  "files": [
+   "tests/test_v.py",
+   "tests/test_errors.py",
+   "tests/test_typeddicts.py",
+   "tests/test_cols.py",
+   "tests/test_validation.py"
+  ],
+  "price": 0.0009826000000000001,
+  "seconds": 3.331
+ },
+ "claude-haiku-5-5_helped_1_cattrs-02": {
+  "files": [
+   "tests/test_recursive.py",
+   "tests/test_cols.py",
+   "tests/test_structure_attrs.py",
+   "tests/test_gen_dict.py",
+   "tests/test_self.py"
+  ],
+  "price": 0.0009535,
+  "seconds": 3.318
+ },
+ "claude-haiku-5-5_helped_1_cattrs-03": {
+  "files": [
+   "tests/test_generics.py",
+   "tests/test_generics_696.py",
+   "tests/test_generics_nested.py",
+   "tests/test_generics_604.py",
+   "tests/test_generics_649.py"
+  ],
+  "price": 0.0009051,
+  "seconds": 2.677
+ },
+ "claude-haiku-5-5_helped_1_cattrs-04": {
+  "files": [
+   "tests/test_factory_hooks.py",
+   "tests/test_converter.py",
+   "tests/test_function_dispatch.py",
+   "tests/test_multistrategy_dispatch.py",
+   "tests/test_baseconverter.py"
+  ],
+  "price": 0.0012313,
+  "seconds": 5.647
+ },
+ "claude-haiku-5-5_helped_1_cattrs-05": {
+  "files": [
+   "tests/strategies/test_union_passthrough.py",
+   "tests/strategies/test_union_passthrough_695.py",
+   "tests/test_unions.py",
+   "tests/test_preconf.py",
+   "tests/preconf/test_msgspec_cpython.py"
+  ],
+  "price": 0.0008719,
+  "seconds": 4.012
+ },
+ "claude-haiku-5-5_helped_1_cattrs-06": {
+  "files": [
+   "tests/test_cols.py",
+   "tests/test_unstructure_collections.py",
+   "tests/test_gen_collections.py",
+   "tests/test_generics.py",
+   "tests/test_structure.py"
+  ],
+  "price": 0.0008806,
+  "seconds": 2.598
+ },
+ "claude-haiku-5-5_helped_1_cattrs-07": {
+  "files": [
+   "tests/test_optionals.py",
+   "tests/test_converter.py",
+   "tests/test_structure.py",
+   "tests/test_unions.py",
+   "tests/test_dataclasses.py"
+  ],
+  "price": 0.001087,
+  "seconds": 4.48
+ },
+ "claude-haiku-5-5_helped_1_cattrs-08": {
+  "files": [
+   "tests/test_literals.py",
+   "tests/test_errors.py",
+   "tests/test_converter.py",
+   "tests/test_structure.py",
+   "tests/test_structure_attrs.py"
+  ],
+  "price": 0.0008891999999999999,
+  "seconds": 2.666
+ },
+ "claude-haiku-5-5_helped_1_cattrs-09": {
+  "files": [
+   "tests/test_typeddicts.py",
+   "tests/test_converter_inheritance.py",
+   "tests/test_function_dispatch.py",
+   "tests/test_unstructure.py",
+   "tests/test_generics.py"
+  ],
+  "price": 0.0009732,
+  "seconds": 3.334
+ },
+ "claude-haiku-5-5_helped_1_cattrs-12": {
+  "files": [
+   "tests/test_unstructure.py",
+   "tests/test_unstructure_collections.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py",
+   "tests/test_cols.py"
+  ],
+  "price": 0.0010355000000000002,
+  "seconds": 3.71
+ },
+ "claude-haiku-5-5_helped_1_cleo-03": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py"
+  ],
+  "price": 0.0007569,
+  "seconds": 3.87
+ },
+ "claude-haiku-5-5_helped_1_cleo-05": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.0008828,
+  "seconds": 4.897
+ },
+ "claude-haiku-5-5_helped_1_cleo-06": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.0006513000000000001,
+  "seconds": 2.668
+ },
+ "claude-haiku-5-5_helped_1_cleo-08": {
+  "files": [
+   "tests/io/inputs/test_argv_input.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py",
+   "tests/test_application.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.0006878,
+  "seconds": 2.652
+ },
+ "claude-haiku-5-5_helped_1_cleo-09": {
+  "files": [
+   "tests/ui/test_table.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.0006221,
+  "seconds": 2.299
+ },
+ "claude-haiku-5-5_helped_1_cleo-10": {
+  "files": [
+   "tests/ui/test_progress_bar.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py"
+  ],
+  "price": 0.0008054000000000001,
+  "seconds": 4.162
+ },
+ "claude-haiku-5-5_helped_1_cleo-11": {
+  "files": [
+   "tests/loaders/test_factory_command_loader.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.0006411,
+  "seconds": 2.878
+ },
+ "claude-haiku-5-5_helped_1_cleo-12": {
+  "files": [
+   "tests/test_application.py",
+   "tests/commands/test_command.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.0008416000000000001,
+  "seconds": 4.174
+ },
+ "claude-haiku-5-5_helped_1_cleo-14": {
+  "files": [
+   "tests/ui/test_exception_trace.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py"
+  ],
+  "price": 0.0009411999999999999,
+  "seconds": 5.294
+ },
+ "claude-haiku-5-5_helped_1_cleo-17": {
+  "files": [
+   "tests/io/inputs/test_option.py",
+   "tests/io/inputs/test_argv_input.py",
+   "tests/test_application.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.0007092000000000001,
+  "seconds": 2.647
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-01": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_error_formatter.py",
+   "tests/test_short_alias.py",
+   "tests/test_parse_mode.py"
+  ],
+  "price": 0.0015544,
+  "seconds": 3.998
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-02": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_bind_negative_keys.py",
+   "tests/test_bind_basic.py",
+   "tests/test_parameter_allow_leading_hyphen.py",
+   "tests/completion/test_dynamic.py"
+  ],
+  "price": 0.0017616,
+  "seconds": 5.87
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-03": {
+  "files": [
+   "tests/test_annotations.py",
+   "tests/test_bind_tuple.py",
+   "tests/test_bind_empty_iterable.py",
+   "tests/test_coercion.py",
+   "tests/test_bind_union.py"
+  ],
+  "price": 0.0016430000000000001,
+  "seconds": 4.708
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-05": {
+  "files": [
+   "tests/test_coercion.py",
+   "tests/test_annotations.py",
+   "tests/test_bind_basic.py",
+   "tests/test_docs_types.py",
+   "tests/test_bind_union.py"
+  ],
+  "price": 0.0015826,
+  "seconds": 4.18
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-06": {
+  "files": [
+   "tests/validators/test_validator_group.py",
+   "tests/test_group.py",
+   "tests/test_validate_command.py",
+   "tests/apps/test_burgery.py",
+   "tests/test_bind_list.py"
+  ],
+  "price": 0.0013438,
+  "seconds": 5.263
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-08": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_error_formatter.py",
+   "tests/test_runtime_exceptions.py",
+   "tests/test_error_console.py"
+  ],
+  "price": 0.0014681,
+  "seconds": 3.41
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-09": {
+  "files": [
+   "tests/validators/test_validator_path.py",
+   "tests/types/test_types_path.py",
+   "tests/py312/test_stdio_path.py",
+   "tests/apps/test_burgery.py",
+   "tests/validators/test_validator_group.py"
+  ],
+  "price": 0.0013059,
+  "seconds": 5.219
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-10": {
+  "files": [
+   "tests/test_enum_flag.py",
+   "tests/test_issue_643_flag_change_bug.py",
+   "tests/test_argument.py",
+   "tests/test_coercion.py",
+   "tests/test_bind_basic.py"
+  ],
+  "price": 0.0015984,
+  "seconds": 3.998
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-11": {
+  "files": [
+   "tests/test_json_string_dict.py",
+   "tests/test_json_string_list.py",
+   "tests/test_json_string_special_types.py",
+   "tests/types/test_types_json.py",
+   "tests/test_argument.py"
+  ],
+  "price": 0.0014586000000000002,
+  "seconds": 3.243
+ },
+ "claude-haiku-5-5_helped_1_cyclopts-12": {
+  "files": [
+   "tests/completion/test_zsh.py",
+   "tests/completion/test_behavior.py",
+   "tests/completion/test_dynamic.py",
+   "tests/cli/test_complete.py",
+   "tests/completion/test_install.py"
+  ],
+  "price": 0.0014866,
+  "seconds": 3.366
+ },
+ "claude-haiku-5-5_helped_1_dishka-01": {
+  "files": [
+   "tests/unit/text_rendering/test_path.py",
+   "tests/unit/container/test_recursive.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_alias.py",
+   "tests/unit/container/test_resolve.py"
+  ],
+  "price": 0.0010365,
+  "seconds": 3.083
+ },
+ "claude-haiku-5-5_helped_1_dishka-02": {
+  "files": [
+   "tests/unit/plotter/test_transform.py",
+   "tests/unit/plotter/test_wrappers.py",
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/test_components.py",
+   "tests/unit/test_registry.py"
+  ],
+  "price": 0.0008182,
+  "seconds": 3.71
+ },
+ "claude-haiku-5-5_helped_1_dishka-03": {
+  "files": [
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/override/test_alias.py",
+   "tests/unit/container/override/test_context_var.py",
+   "tests/unit/container/when/test_factory.py"
+  ],
+  "price": 0.0010601,
+  "seconds": 3.157
+ },
+ "claude-haiku-5-5_helped_1_dishka-06": {
+  "files": [
+   "tests/unit/container/test_enter_exit.py",
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/container/test_concurrency.py",
+   "tests/unit/container/test_context_vars.py",
+   "tests/unit/container/test_cache.py"
+  ],
+  "price": 0.0012050000000000001,
+  "seconds": 4.203
+ },
+ "claude-haiku-5-5_helped_1_dishka-08": {
+  "files": [
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/when/test_decorator.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_collect.py",
+   "tests/unit/container/override/test_provide.py"
+  ],
+  "price": 0.0012423,
+  "seconds": 4.384
+ },
+ "claude-haiku-5-5_helped_1_dishka-09": {
+  "files": [
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_alias.py",
+   "tests/unit/container/when/test_alias.py",
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/when/test_factory.py"
+  ],
+  "price": 0.0012872,
+  "seconds": 5.818
+ },
+ "claude-haiku-5-5_helped_1_dishka-10": {
+  "files": [
+   "tests/unit/test_entities.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_enter_exit.py",
+   "tests/integrations/base/test_wrap_injection_custom_scope.py",
+   "tests/unit/container/test_context_vars.py"
+  ],
+  "price": 0.0011352,
+  "seconds": 3.872
+ },
+ "claude-haiku-5-5_helped_1_dishka-11": {
+  "files": [
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/test_alias.py",
+   "tests/unit/test_provider.py"
+  ],
+  "price": 0.0010854,
+  "seconds": 3.526
+ },
+ "claude-haiku-5-5_helped_1_dishka-13": {
+  "files": [
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/test_components.py",
+   "tests/unit/container/test_collect.py"
+  ],
+  "price": 0.0014116,
+  "seconds": 6.333
+ },
+ "claude-haiku-5-5_helped_1_dishka-17": {
+  "files": [
+   "tests/unit/test_registry.py",
+   "tests/unit/container/test_components.py",
+   "tests/unit/container/test_type_alias_type.py",
+   "tests/integrations/base/test_wrap_injection.py",
+   "tests/integrations/base/test_wrap_injection_provide_context.py"
+  ],
+  "price": 0.0011717000000000001,
+  "seconds": 3.925
+ },
+ "claude-haiku-5-5_helped_1_glom-01": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_error.py"
+  ],
+  "price": 0.0008105,
+  "seconds": 4.101
+ },
+ "claude-haiku-5-5_helped_1_glom-02": {
+  "files": [
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_grouping.py"
+  ],
+  "price": 0.0008196,
+  "seconds": 4.552
+ },
+ "claude-haiku-5-5_helped_1_glom-03": {
+  "files": [
+   "glom/test/test_target_types.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_streaming.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.0006979,
+  "seconds": 3.495
+ },
+ "claude-haiku-5-5_helped_1_glom-04": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_error.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_spec.py"
+  ],
+  "price": 0.0007132,
+  "seconds": 3.6
+ },
+ "claude-haiku-5-5_helped_1_glom-05": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.0007392,
+  "seconds": 3.702
+ },
+ "claude-haiku-5-5_helped_1_glom-06": {
+  "files": [
+   "glom/test/test_scope_vars.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_error.py"
+  ],
+  "price": 0.0006093,
+  "seconds": 2.817
+ },
+ "claude-haiku-5-5_helped_1_glom-07": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_check.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.0007537,
+  "seconds": 3.778
+ },
+ "claude-haiku-5-5_helped_1_glom-08": {
+  "files": [
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_match.py",
+   "glom/test/test_fill.py",
+   "glom/test/test_snippets.py"
+  ],
+  "price": 0.0008509,
+  "seconds": 4.829
+ },
+ "claude-haiku-5-5_helped_1_glom-09": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.0007097000000000001,
+  "seconds": 3.312
+ },
+ "claude-haiku-5-5_helped_1_glom-10": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_error.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.0006251,
+  "seconds": 2.565
+ },
+ "claude-haiku-5-5_helped_1_hypercorn-01": {
+  "files": [
+   "tests/protocol/test_h11.py",
+   "tests/asyncio/test_keep_alive.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py"
+  ],
+  "price": 0.0007456,
+  "seconds": 3.204
+ },
+ "claude-haiku-5-5_helped_1_hypercorn-02": {
+  "files": [
+   "tests/trio/test_sanity.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/e2e/test_httpx.py",
+   "tests/trio/test_lifespan.py",
+   "tests/test___main__.py"
+  ],
+  "price": 0.0008895000000000001,
+  "seconds": 5.351
+ },
+ "claude-haiku-5-5_helped_1_hypercorn-13": {
+  "files": [
+   "tests/protocol/test_ws_stream.py",
+   "tests/protocol/test_h11.py",
+   "tests/protocol/test_h2.py",
+   "tests/protocol/test_quic.py",
+   "tests/protocol/test_http_stream.py"
+  ],
+  "price": 0.0007212,
+  "seconds": 2.929
+ },
+ "claude-haiku-5-5_helped_1_hypercorn-15": {
+  "files": [
+   "tests/test_config.py",
+   "tests/test___main__.py",
+   "tests/test_logging.py",
+   "tests/test_utils.py",
+   "tests/test_app_wrappers.py"
+  ],
+  "price": 0.0008102999999999999,
+  "seconds": 4.168
+ },
+ "claude-haiku-5-5_helped_1_hypercorn-19": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/asyncio/test_task_group.py",
+   "tests/asyncio/test_lifespan.py",
+   "tests/trio/test_lifespan.py",
+   "tests/asyncio/test_tcp_server.py"
+  ],
+  "price": 0.0009526000000000001,
+  "seconds": 4.664
+ },
+ "claude-haiku-5-5_helped_1_hypercorn-20": {
+  "files": [
+   "tests/protocol/test_quic.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/asyncio/test_keep_alive.py"
+  ],
+  "price": 0.0007717,
+  "seconds": 3.533
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-01": {
+  "files": [
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_renderer_results.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.0008724000000000001,
+  "seconds": 3.853
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-02": {
+  "files": [
+   "tests/test_html_inline.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_parser_progress.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.0009366,
+  "seconds": 4.537
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-03": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_port/test_whitespace.py",
+   "tests/test_port/test_no_end_newline.py"
+  ],
+  "price": 0.0008907,
+  "seconds": 4.008
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-04": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_references.py",
+   "tests/test_port/test_reference_labels.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_main.py"
+  ],
+  "price": 0.0007114,
+  "seconds": 2.674
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-05": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.0008054,
+  "seconds": 3.766
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-07": {
+  "files": [
+   "tests/test_port/test_misc.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_html_inline.py",
+   "tests/test_api/test_main.py"
+  ],
+  "price": 0.0008671,
+  "seconds": 4.365
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-08": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_html_inline.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.0007365,
+  "seconds": 2.615
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-09": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_highlight_verbatim.py",
+   "tests/test_api/test_renderer_results.py",
+   "tests/test_api/test_main.py"
+  ],
+  "price": 0.0012749,
+  "seconds": 6.875
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-10": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_task_block_content.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.0009373000000000001,
+  "seconds": 4.628
+ },
+ "claude-haiku-5-5_helped_1_markdown-it-py-11": {
+  "files": [
+   "tests/test_port/test_whitespace.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.0007709,
+  "seconds": 3.114
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-01": {
+  "files": [
+   "tests/constraints/test_int_constraints.py",
+   "tests/constraints/test_float_constraints.py",
+   "tests/constraints/test_decimal_constraints.py",
+   "tests/test_number_generation.py",
+   "tests/constraints/test_get_field_value_constraints.py"
+  ],
+  "price": 0.0011798,
+  "seconds": 2.942
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-03": {
+  "files": [
+   "tests/test_provider_map.py",
+   "tests/test_base_factories.py",
+   "tests/test_auto_registration.py",
+   "tests/test_factory_configuration.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.0011298,
+  "seconds": 2.893
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-04": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_persistence_handlers.py",
+   "tests/test_optional_model_field_inference.py"
+  ],
+  "price": 0.0009201,
+  "seconds": 3.648
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-05": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/constraints/test_constraint_placement.py"
+  ],
+  "price": 0.0009492000000000001,
+  "seconds": 3.907
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-06": {
+  "files": [
+   "tests/test_attrs_factory.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/test_dataclass_factory.py",
+   "tests/test_pydantic_factory.py",
+   "tests/test_base_factories.py"
+  ],
+  "price": 0.0009256,
+  "seconds": 4.065
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-07": {
+  "files": [
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_set_constraints.py",
+   "tests/constraints/test_mapping_constraints.py",
+   "tests/constraints/test_frozen_set_constraints.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.0014026,
+  "seconds": 4.883
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-08": {
+  "files": [
+   "tests/test_complex_types.py",
+   "tests/test_collection_length.py",
+   "tests/test_dicts.py",
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_set_constraints.py"
+  ],
+  "price": 0.0011743,
+  "seconds": 3.065
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-09": {
+  "files": [
+   "tests/test_factory_fields.py",
+   "tests/test_build.py",
+   "tests/test_factory_subclassing.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_configuration.py"
+  ],
+  "price": 0.0009423999999999999,
+  "seconds": 4.132
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-10": {
+  "files": [
+   "tests/test_build.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_fields.py",
+   "tests/test_dataclass_factory.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.0012665,
+  "seconds": 3.428
+ },
+ "claude-haiku-5-5_helped_1_polyfactory-12": {
+  "files": [
+   "tests/test_msgspec_factory.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/test_build.py",
+   "tests/test_factory_fields.py",
+   "tests/test_base_factories.py"
+  ],
+  "price": 0.0009603000000000001,
+  "seconds": 4.621
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-02": {
+  "files": [
+   "tests/test_foreign_keys.py",
+   "tests/test_extract.py",
+   "tests/test_extracts.py",
+   "tests/test_m2m.py",
+   "tests/test_column_casing.py"
+  ],
+  "price": 0.0011861,
+  "seconds": 5.347
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-03": {
+  "files": [
+   "tests/test_suggest_column_types.py",
+   "tests/test_utils.py",
+   "tests/test_tracer.py",
+   "tests/test_sniff.py",
+   "tests/test_rows_from_file.py"
+  ],
+  "price": 0.0009681,
+  "seconds": 3.98
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-04": {
+  "files": [
+   "tests/test_analyze.py",
+   "tests/test_analyze_tables.py",
+   "tests/test_cli.py",
+   "tests/test_tracer.py",
+   "tests/test_cli_memory.py"
+  ],
+  "price": 0.0008985,
+  "seconds": 3.365
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-05": {
+  "files": [
+   "tests/test_default_value.py",
+   "tests/test_introspect.py",
+   "tests/test_create.py",
+   "tests/test_transform.py",
+   "tests/test_conversions.py"
+  ],
+  "price": 0.0009732,
+  "seconds": 4.138
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-07": {
+  "files": [
+   "tests/test_fts.py",
+   "tests/test_hypothesis.py",
+   "tests/test_cli.py",
+   "tests/test_query.py",
+   "tests/test_utils.py"
+  ],
+  "price": 0.0009494999999999999,
+  "seconds": 3.76
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-08": {
+  "files": [
+   "tests/test_recipes.py",
+   "tests/test_convert.py",
+   "tests/test_cli_convert.py",
+   "tests/test_conversions.py",
+   "tests/test_docs.py"
+  ],
+  "price": 0.0010827000000000002,
+  "seconds": 5.293
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-09": {
+  "files": [
+   "tests/test_migrations.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py"
+  ],
+  "price": 0.0010718,
+  "seconds": 5.222
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-10": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_migrations.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.0010911000000000002,
+  "seconds": 5.517
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-11": {
+  "files": [
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_create_view.py",
+   "tests/test_cli_insert.py",
+   "tests/test_cli_bulk.py"
+  ],
+  "price": 0.001105,
+  "seconds": 6.244
+ },
+ "claude-haiku-5-5_helped_1_sqlite-utils-13": {
+  "files": [
+   "tests/test_plugins.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_utils.py",
+   "tests/test_cli_memory.py"
+  ],
+  "price": 0.0009979000000000001,
+  "seconds": 4.365
+ },
+ "claude-haiku-5-5_helped_1_structlog-01": {
+  "files": [
+   "tests/processors/test_processors.py",
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/test_base.py",
+   "tests/processors/test_renderers.py"
+  ],
+  "price": 0.0007262,
+  "seconds": 3.368
+ },
+ "claude-haiku-5-5_helped_1_structlog-02": {
+  "files": [
+   "tests/test_testing.py",
+   "tests/test_base.py",
+   "tests/processors/test_processors.py",
+   "tests/test_config.py",
+   "tests/test_threadlocal.py"
+  ],
+  "price": 0.0009179,
+  "seconds": 5.104
+ },
+ "claude-haiku-5-5_helped_1_structlog-03": {
+  "files": [
+   "tests/processors/test_renderers.py",
+   "tests/processors/test_processors.py",
+   "tests/test_base.py",
+   "tests/test_stdlib.py",
+   "tests/test_testing.py"
+  ],
+  "price": 0.0006859,
+  "seconds": 3.29
+ },
+ "claude-haiku-5-5_helped_1_structlog-04": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_tracebacks.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/test_twisted.py"
+  ],
+  "price": 0.0007166000000000001,
+  "seconds": 3.594
+ },
+ "claude-haiku-5-5_helped_1_structlog-05": {
+  "files": [
+   "tests/test_native.py",
+   "tests/test_stdlib.py",
+   "tests/test_base.py",
+   "tests/test_generic.py",
+   "tests/processors/test_processors.py"
+  ],
+  "price": 0.0006827000000000001,
+  "seconds": 3.39
+ },
+ "claude-haiku-5-5_helped_1_structlog-06": {
+  "files": [
+   "tests/test_output.py",
+   "tests/test_dev.py",
+   "tests/test_config.py",
+   "tests/test_base.py",
+   "tests/processors/test_renderers.py"
+  ],
+  "price": 0.0006702,
+  "seconds": 3.09
+ },
+ "claude-haiku-5-5_helped_1_structlog-07": {
+  "files": [
+   "tests/test_dev.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_stdlib.py",
+   "tests/test_output.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.0010399,
+  "seconds": 6.249
+ },
+ "claude-haiku-5-5_helped_1_structlog-08": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/test_twisted.py",
+   "tests/test_base.py"
+  ],
+  "price": 0.0006498000000000001,
+  "seconds": 2.813
+ },
+ "claude-haiku-5-5_helped_1_structlog-10": {
+  "files": [
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/processors/test_processors.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_stdlib.py"
+  ],
+  "price": 0.0009226,
+  "seconds": 5.208
+ },
+ "claude-haiku-5-5_helped_1_structlog-11": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/processors/test_processors.py",
+   "tests/test_output.py",
+   "tests/test_base.py"
+  ],
+  "price": 0.0009003,
+  "seconds": 5.257
+ },
+ "claude-haiku-5-5_helped_2_cattrs-01": {
+  "files": [
+   "tests/test_v.py",
+   "tests/test_errors.py",
+   "tests/test_typeddicts.py",
+   "tests/test_structure.py",
+   "tests/test_tuples.py"
+  ],
+  "price": 0.00036702,
+  "seconds": 3.515
+ },
+ "claude-haiku-5-5_helped_2_cattrs-02": {
+  "files": [
+   "tests/test_recursive.py",
+   "tests/test_cols.py",
+   "tests/test_self.py",
+   "tests/test_structure_attrs.py",
+   "tests/test_tuples.py"
+  ],
+  "price": 0.00043394,
+  "seconds": 3.828
+ },
+ "claude-haiku-5-5_helped_2_cattrs-03": {
+  "files": [
+   "tests/test_generics.py",
+   "tests/test_generics_696.py",
+   "tests/test_generics_695.py",
+   "tests/test_generics_nested.py",
+   "tests/test_generics_604.py"
+  ],
+  "price": 0.00040672,
+  "seconds": 3.658
+ },
+ "claude-haiku-5-5_helped_2_cattrs-04": {
+  "files": [
+   "tests/test_factory_hooks.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py",
+   "tests/test_function_dispatch.py",
+   "tests/test_multistrategy_dispatch.py"
+  ],
+  "price": 0.00055823,
+  "seconds": 5.224
+ },
+ "claude-haiku-5-5_helped_2_cattrs-05": {
+  "files": [
+   "tests/test_unions.py",
+   "tests/strategies/test_union_passthrough.py",
+   "tests/strategies/test_union_passthrough_695.py",
+   "tests/test_preconf.py",
+   "tests/preconf/test_pyyaml.py"
+  ],
+  "price": 0.00046401,
+  "seconds": 4.239
+ },
+ "claude-haiku-5-5_helped_2_cattrs-06": {
+  "files": [
+   "tests/test_cols.py",
+   "tests/test_unstructure_collections.py",
+   "tests/test_gen_collections.py",
+   "tests/test_structure.py",
+   "tests/test_generics.py"
+  ],
+  "price": 0.00037112,
+  "seconds": 3.258
+ },
+ "claude-haiku-5-5_helped_2_cattrs-07": {
+  "files": [
+   "tests/test_optionals.py",
+   "tests/test_unions.py",
+   "tests/test_converter.py",
+   "tests/test_structure.py",
+   "tests/strategies/test_union_passthrough.py"
+  ],
+  "price": 0.00029248999999999996,
+  "seconds": 2.682
+ },
+ "claude-haiku-5-5_helped_2_cattrs-08": {
+  "files": [
+   "tests/test_literals.py",
+   "tests/test_structure.py",
+   "tests/test_converter.py",
+   "tests/test_structure_attrs.py",
+   "tests/test_errors.py"
+  ],
+  "price": 0.00031965,
+  "seconds": 2.882
+ },
+ "claude-haiku-5-5_helped_2_cattrs-09": {
+  "files": [
+   "tests/test_unstructure_collections.py",
+   "tests/test_defaultdicts.py",
+   "tests/test_unstructure.py",
+   "tests/test_function_dispatch.py",
+   "tests/test_dicts.py"
+  ],
+  "price": 0.00051265,
+  "seconds": 4.434
+ },
+ "claude-haiku-5-5_helped_2_cattrs-12": {
+  "files": [
+   "tests/test_unstructure.py",
+   "tests/test_converter.py",
+   "tests/test_unstructure_collections.py",
+   "tests/test_copy.py",
+   "tests/test_baseconverter.py"
+  ],
+  "price": 0.00025134,
+  "seconds": 2.394
+ },
+ "claude-haiku-5-5_helped_2_cleo-03": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py"
+  ],
+  "price": 0.00028971,
+  "seconds": 2.784
+ },
+ "claude-haiku-5-5_helped_2_cleo-05": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.00034613000000000005,
+  "seconds": 3.615
+ },
+ "claude-haiku-5-5_helped_2_cleo-06": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py"
+  ],
+  "price": 0.00026088,
+  "seconds": 2.532
+ },
+ "claude-haiku-5-5_helped_2_cleo-08": {
+  "files": [
+   "tests/io/inputs/test_argv_input.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/test_application.py"
+  ],
+  "price": 0.00030708,
+  "seconds": 3.021
+ },
+ "claude-haiku-5-5_helped_2_cleo-09": {
+  "files": [
+   "tests/ui/test_table.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.00035787000000000004,
+  "seconds": 3.494
+ },
+ "claude-haiku-5-5_helped_2_cleo-10": {
+  "files": [
+   "tests/ui/test_progress_bar.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py"
+  ],
+  "price": 0.00058581,
+  "seconds": 5.577
+ },
+ "claude-haiku-5-5_helped_2_cleo-11": {
+  "files": [
+   "tests/loaders/test_factory_command_loader.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.00030087,
+  "seconds": 3.017
+ },
+ "claude-haiku-5-5_helped_2_cleo-12": {
+  "files": [
+   "tests/commands/test_command.py",
+   "tests/test_application.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.0005734199999999999,
+  "seconds": 5.846
+ },
+ "claude-haiku-5-5_helped_2_cleo-14": {
+  "files": [
+   "tests/ui/test_exception_trace.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py"
+  ],
+  "price": 0.00035465,
+  "seconds": 3.521
+ },
+ "claude-haiku-5-5_helped_2_cleo-17": {
+  "files": [
+   "tests/io/inputs/test_option.py",
+   "tests/io/inputs/test_argv_input.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.0002777,
+  "seconds": 3.333
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-01": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_error_formatter.py",
+   "tests/test_short_alias.py",
+   "tests/test_parse_mode.py"
+  ],
+  "price": 0.0005615100000000001,
+  "seconds": 4.576
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-02": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_parameter_allow_leading_hyphen.py",
+   "tests/types/test_types_number.py",
+   "tests/test_coercion.py",
+   "tests/test_bind_basic.py"
+  ],
+  "price": 0.00098627,
+  "seconds": 8.776
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-03": {
+  "files": [
+   "tests/test_bind_tuple.py",
+   "tests/test_annotations.py",
+   "tests/test_parameter_n_tokens.py",
+   "tests/test_bind_empty_iterable.py",
+   "tests/test_structured_type_parameter_kinds.py"
+  ],
+  "price": 0.00062889,
+  "seconds": 4.963
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-05": {
+  "files": [
+   "tests/test_coercion.py",
+   "tests/test_annotations.py",
+   "tests/test_new_type.py",
+   "tests/test_bind_converter_validator.py",
+   "tests/types/test_types_nested_annotations.py"
+  ],
+  "price": 0.00046147,
+  "seconds": 3.853
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-06": {
+  "files": [
+   "tests/validators/test_validator_group.py",
+   "tests/test_group.py",
+   "tests/test_group_extractors.py",
+   "tests/apps/test_burgery.py",
+   "tests/test_validate_command.py"
+  ],
+  "price": 0.00044343,
+  "seconds": 3.803
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-08": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_error_formatter.py",
+   "tests/test_app_stack_overrides.py",
+   "tests/test_runtime_exceptions.py",
+   "tests/test_exceptions_rich.py"
+  ],
+  "price": 0.00042107,
+  "seconds": 3.398
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-09": {
+  "files": [
+   "tests/py312/test_stdio_path.py",
+   "tests/validators/test_validator_group.py",
+   "tests/validators/test_validator_number.py",
+   "tests/validators/test_validator_slice.py",
+   "tests/apps/test_burgery.py"
+  ],
+  "price": 0.00062871,
+  "seconds": 5.606
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-10": {
+  "files": [
+   "tests/test_enum_flag.py",
+   "tests/test_issue_643_flag_change_bug.py",
+   "tests/test_argument.py",
+   "tests/test_coercion.py",
+   "tests/test_bind_boolean_flag.py"
+  ],
+  "price": 0.00055961,
+  "seconds": 4.43
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-11": {
+  "files": [
+   "tests/test_json_string_dict.py",
+   "tests/test_json_string_list.py",
+   "tests/test_json_string_special_types.py",
+   "tests/types/test_types_json.py",
+   "tests/test_argument.py"
+  ],
+  "price": 0.00038547,
+  "seconds": 3.232
+ },
+ "claude-haiku-5-5_helped_2_cyclopts-12": {
+  "files": [
+   "tests/completion/test_zsh.py",
+   "tests/completion/test_behavior.py",
+   "tests/cli/test_complete.py",
+   "tests/completion/test_dynamic.py",
+   "tests/completion/test_install.py"
+  ],
+  "price": 0.00037847,
+  "seconds": 3.229
+ },
+ "claude-haiku-5-5_helped_2_dishka-01": {
+  "files": [
+   "tests/unit/text_rendering/test_path.py",
+   "tests/unit/container/test_recursive.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/when/test_activation_errors.py",
+   "tests/unit/container/test_resolve.py"
+  ],
+  "price": 0.00050444,
+  "seconds": 4.654
+ },
+ "claude-haiku-5-5_helped_2_dishka-02": {
+  "files": [
+   "tests/unit/plotter/test_transform.py",
+   "tests/unit/plotter/test_wrappers.py",
+   "tests/unit/test_registry.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_components.py"
+  ],
+  "price": 0.0004443,
+  "seconds": 4.256
+ },
+ "claude-haiku-5-5_helped_2_dishka-03": {
+  "files": [
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/override/test_alias.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/override/test_context_var.py",
+   "tests/unit/container/when/test_factory.py"
+  ],
+  "price": 0.00035647,
+  "seconds": 3.058
+ },
+ "claude-haiku-5-5_helped_2_dishka-06": {
+  "files": [
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_collect.py",
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/test_exceptions.py"
+  ],
+  "price": 0.00061519,
+  "seconds": 5.413
+ },
+ "claude-haiku-5-5_helped_2_dishka-08": {
+  "files": [
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/when/test_decorator.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_collect.py",
+   "tests/unit/test_provider.py"
+  ],
+  "price": 0.00047767999999999997,
+  "seconds": 4.563
+ },
+ "claude-haiku-5-5_helped_2_dishka-09": {
+  "files": [
+   "tests/unit/container/when/test_factory.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_alias.py",
+   "tests/unit/container/when/test_alias.py",
+   "tests/unit/container/test_type_alias_type.py"
+  ],
+  "price": 0.00051135,
+  "seconds": 4.99
+ },
+ "claude-haiku-5-5_helped_2_dishka-10": {
+  "files": [
+   "tests/unit/test_entities.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_enter_exit.py",
+   "tests/integrations/base/test_wrap_injection_custom_scope.py",
+   "tests/unit/container/test_context_vars.py"
+  ],
+  "price": 0.00030955,
+  "seconds": 3.01
+ },
+ "claude-haiku-5-5_helped_2_dishka-11": {
+  "files": [
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_alias.py"
+  ],
+  "price": 0.00036476,
+  "seconds": 3.277
+ },
+ "claude-haiku-5-5_helped_2_dishka-13": {
+  "files": [
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/integrations/base/test_wrap_injection.py",
+   "tests/integrations/base/test_add_params.py",
+   "tests/unit/container/override/test_provide.py"
+  ],
+  "price": 0.00059737,
+  "seconds": 5.323
+ },
+ "claude-haiku-5-5_helped_2_dishka-17": {
+  "files": [
+   "tests/unit/container/test_components.py",
+   "tests/unit/test_registry.py",
+   "tests/unit/container/test_type_alias_type.py",
+   "tests/unit/container/test_alias.py",
+   "tests/integrations/base/test_wrap_injection.py"
+  ],
+  "price": 0.0004282,
+  "seconds": 4.454
+ },
+ "claude-haiku-5-5_helped_2_glom-01": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_error.py"
+  ],
+  "price": 0.00048319,
+  "seconds": 4.673
+ },
+ "claude-haiku-5-5_helped_2_glom-02": {
+  "files": [
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py"
+  ],
+  "price": 0.00062472,
+  "seconds": 6.371
+ },
+ "claude-haiku-5-5_helped_2_glom-03": {
+  "files": [
+   "glom/test/test_target_types.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_streaming.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.00037956,
+  "seconds": 3.883
+ },
+ "claude-haiku-5-5_helped_2_glom-04": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_error.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_spec.py"
+  ],
+  "price": 0.0002523,
+  "seconds": 2.482
+ },
+ "claude-haiku-5-5_helped_2_glom-05": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_reduction.py"
+  ],
+  "price": 0.00024835,
+  "seconds": 2.562
+ },
+ "claude-haiku-5-5_helped_2_glom-06": {
+  "files": [
+   "glom/test/test_scope_vars.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py"
+  ],
+  "price": 0.00030908000000000004,
+  "seconds": 3.214
+ },
+ "claude-haiku-5-5_helped_2_glom-07": {
+  "files": [
+   "glom/test/test_check.py",
+   "glom/test/test_match.py",
+   "glom/test/test_error.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.00044459999999999996,
+  "seconds": 4.308
+ },
+ "claude-haiku-5-5_helped_2_glom-08": {
+  "files": [
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_target_types.py",
+   "glom/test/test_snippets.py"
+  ],
+  "price": 0.00036791,
+  "seconds": 3.682
+ },
+ "claude-haiku-5-5_helped_2_glom-09": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_spec.py"
+  ],
+  "price": 0.00024925,
+  "seconds": 2.699
+ },
+ "claude-haiku-5-5_helped_2_glom-10": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_error.py",
+   "glom/test/test_check.py"
+  ],
+  "price": 0.00029777,
+  "seconds": 3.034
+ },
+ "claude-haiku-5-5_helped_2_hypercorn-01": {
+  "files": [
+   "tests/protocol/test_h11.py",
+   "tests/asyncio/test_keep_alive.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py"
+  ],
+  "price": 0.00026292,
+  "seconds": 2.711
+ },
+ "claude-haiku-5-5_helped_2_hypercorn-02": {
+  "files": [
+   "tests/trio/test_sanity.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/e2e/test_httpx.py",
+   "tests/trio/test_lifespan.py",
+   "tests/test___main__.py"
+  ],
+  "price": 0.0005590899999999999,
+  "seconds": 5.649
+ },
+ "claude-haiku-5-5_helped_2_hypercorn-13": {
+  "files": [
+   "tests/protocol/test_ws_stream.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/protocol/test_h11.py",
+   "tests/protocol/test_h2.py"
+  ],
+  "price": 0.0003576,
+  "seconds": 3.204
+ },
+ "claude-haiku-5-5_helped_2_hypercorn-15": {
+  "files": [
+   "tests/test_config.py",
+   "tests/test___main__.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/e2e/test_httpx.py"
+  ],
+  "price": 0.00034948,
+  "seconds": 3.368
+ },
+ "claude-haiku-5-5_helped_2_hypercorn-19": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/asyncio/test_task_group.py",
+   "tests/asyncio/test_lifespan.py",
+   "tests/trio/test_lifespan.py",
+   "tests/asyncio/test_tcp_server.py"
+  ],
+  "price": 0.00036902,
+  "seconds": 3.954
+ },
+ "claude-haiku-5-5_helped_2_hypercorn-20": {
+  "files": [
+   "tests/protocol/test_quic.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/test___main__.py"
+  ],
+  "price": 0.0002724,
+  "seconds": 2.794
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-01": {
+  "files": [
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_cli.py",
+   "tests/test_api/test_renderer_results.py"
+  ],
+  "price": 0.00054396,
+  "seconds": 4.773
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-02": {
+  "files": [
+   "tests/test_html_inline.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py"
+  ],
+  "price": 0.00058667,
+  "seconds": 5.418
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-03": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.0003552,
+  "seconds": 3.314
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-04": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_references.py",
+   "tests/test_port/test_reference_labels.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00025711,
+  "seconds": 2.631
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-05": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_renderer_results.py"
+  ],
+  "price": 0.00037791,
+  "seconds": 3.782
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-07": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py",
+   "tests/test_html_inline.py"
+  ],
+  "price": 0.00049567,
+  "seconds": 4.55
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-08": {
+  "files": [
+   "tests/test_api/test_utils.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_references.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00035074,
+  "seconds": 3.562
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-09": {
+  "files": [
+   "tests/test_api/test_highlight_verbatim.py",
+   "tests/test_api/test_renderer_results.py",
+   "tests/test_api/test_plugin_creation.py",
+   "tests/test_api/test_make_fence_rule.py",
+   "tests/test_api/test_main.py"
+  ],
+  "price": 0.00040516,
+  "seconds": 3.916
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-10": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_task_block_content.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.00048403,
+  "seconds": 4.743
+ },
+ "claude-haiku-5-5_helped_2_markdown-it-py-11": {
+  "files": [
+   "tests/test_port/test_whitespace.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_references.py"
+  ],
+  "price": 0.00032991,
+  "seconds": 2.892
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-01": {
+  "files": [
+   "tests/constraints/test_int_constraints.py",
+   "tests/constraints/test_float_constraints.py",
+   "tests/constraints/test_decimal_constraints.py",
+   "tests/test_number_generation.py",
+   "tests/constraints/test_get_field_value_constraints.py"
+  ],
+  "price": 0.00031798,
+  "seconds": 3.024
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-03": {
+  "files": [
+   "tests/test_provider_map.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_configuration.py",
+   "tests/test_auto_registration.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.00029698,
+  "seconds": 2.57
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-04": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/test_persistence_handlers.py"
+  ],
+  "price": 0.00032912,
+  "seconds": 3.898
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-05": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/constraints/test_constraint_placement.py"
+  ],
+  "price": 0.0005566,
+  "seconds": 5.825
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-06": {
+  "files": [
+   "tests/test_attrs_factory.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/test_auto_registration.py",
+   "tests/test_base_factories.py",
+   "tests/test_dataclass_factory.py"
+  ],
+  "price": 0.00045357,
+  "seconds": 4.24
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-07": {
+  "files": [
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_set_constraints.py",
+   "tests/constraints/test_mapping_constraints.py",
+   "tests/constraints/test_frozen_set_constraints.py",
+   "tests/test_collection_length.py"
+  ],
+  "price": 0.00040767,
+  "seconds": 3.384
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-08": {
+  "files": [
+   "tests/test_complex_types.py",
+   "tests/test_dicts.py",
+   "tests/test_collection_length.py",
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_mapping_constraints.py"
+  ],
+  "price": 0.00029228,
+  "seconds": 2.451
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-09": {
+  "files": [
+   "tests/test_factory_fields.py",
+   "tests/test_base_factories.py",
+   "tests/test_build.py",
+   "tests/test_factory_subclassing.py",
+   "tests/test_type_coverage_generation.py"
+  ],
+  "price": 0.00061281,
+  "seconds": 5.226
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-10": {
+  "files": [
+   "tests/test_build.py",
+   "tests/test_factory_fields.py",
+   "tests/test_base_factories.py",
+   "tests/test_dataclass_factory.py",
+   "tests/test_pydantic_factory.py"
+  ],
+  "price": 0.00053584,
+  "seconds": 4.412
+ },
+ "claude-haiku-5-5_helped_2_polyfactory-12": {
+  "files": [
+   "tests/test_msgspec_factory.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/test_factory_fields.py",
+   "tests/test_build.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.00024098,
+  "seconds": 2.565
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-02": {
+  "files": [
+   "tests/test_foreign_keys.py",
+   "tests/test_extracts.py",
+   "tests/test_extract.py",
+   "tests/test_m2m.py",
+   "tests/test_lookup.py"
+  ],
+  "price": 0.00030997,
+  "seconds": 3.027
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-03": {
+  "files": [
+   "tests/test_suggest_column_types.py",
+   "tests/test_utils.py",
+   "tests/test_cli_insert.py",
+   "tests/test_cli.py",
+   "tests/test_rows_from_file.py"
+  ],
+  "price": 0.00048357,
+  "seconds": 4.432
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-04": {
+  "files": [
+   "tests/test_analyze.py",
+   "tests/test_analyze_tables.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_cli_memory.py"
+  ],
+  "price": 0.00044099,
+  "seconds": 4.057
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-05": {
+  "files": [
+   "tests/test_default_value.py",
+   "tests/test_introspect.py",
+   "tests/test_create.py",
+   "tests/test_transform.py",
+   "tests/test_column_affinity.py"
+  ],
+  "price": 0.0004341,
+  "seconds": 4.438
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-07": {
+  "files": [
+   "tests/test_fts.py",
+   "tests/test_hypothesis.py",
+   "tests/test_cli.py",
+   "tests/test_utils.py",
+   "tests/test_query.py"
+  ],
+  "price": 0.00031384,
+  "seconds": 3.39
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-08": {
+  "files": [
+   "tests/test_recipes.py",
+   "tests/test_cli_convert.py",
+   "tests/test_convert.py",
+   "tests/test_conversions.py",
+   "tests/test_cli_insert.py"
+  ],
+  "price": 0.0003982,
+  "seconds": 3.818
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-09": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_migrations_file.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00039003,
+  "seconds": 3.824
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-10": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00037177,
+  "seconds": 3.52
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-11": {
+  "files": [
+   "tests/test_cli.py",
+   "tests/test_create_view.py",
+   "tests/test_docs.py",
+   "tests/test_cli_insert.py",
+   "tests/test_cli_bulk.py"
+  ],
+  "price": 0.00059559,
+  "seconds": 5.508
+ },
+ "claude-haiku-5-5_helped_2_sqlite-utils-13": {
+  "files": [
+   "tests/test_plugins.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_cli_memory.py",
+   "tests/test_cli_bulk.py"
+  ],
+  "price": 0.00043126,
+  "seconds": 3.974
+ },
+ "claude-haiku-5-5_helped_2_structlog-01": {
+  "files": [
+   "tests/processors/test_processors.py",
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/test_base.py",
+   "tests/test_stdlib.py"
+  ],
+  "price": 0.00044655000000000004,
+  "seconds": 3.997
+ },
+ "claude-haiku-5-5_helped_2_structlog-02": {
+  "files": [
+   "tests/test_testing.py",
+   "tests/test_base.py",
+   "tests/test_generic.py",
+   "tests/test_config.py",
+   "tests/test_output.py"
+  ],
+  "price": 0.0006395099999999999,
+  "seconds": 6.014
+ },
+ "claude-haiku-5-5_helped_2_structlog-03": {
+  "files": [
+   "tests/processors/test_renderers.py",
+   "tests/processors/test_processors.py",
+   "tests/test_generic.py",
+   "tests/test_stdlib.py",
+   "tests/test_dev.py"
+  ],
+  "price": 0.00042801000000000004,
+  "seconds": 4.169
+ },
+ "claude-haiku-5-5_helped_2_structlog-04": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_tracebacks.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/processors/test_processors.py"
+  ],
+  "price": 0.00028752000000000004,
+  "seconds": 2.93
+ },
+ "claude-haiku-5-5_helped_2_structlog-05": {
+  "files": [
+   "tests/test_native.py",
+   "tests/test_base.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/test_generic.py"
+  ],
+  "price": 0.0005876,
+  "seconds": 5.809
+ },
+ "claude-haiku-5-5_helped_2_structlog-06": {
+  "files": [
+   "tests/test_output.py",
+   "tests/test_config.py",
+   "tests/test_base.py",
+   "tests/test_testing.py",
+   "tests/test_twisted.py"
+  ],
+  "price": 0.00043565,
+  "seconds": 4.568
+ },
+ "claude-haiku-5-5_helped_2_structlog-07": {
+  "files": [
+   "tests/test_dev.py",
+   "tests/test_stdlib.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_output.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.00064286,
+  "seconds": 6.228
+ },
+ "claude-haiku-5-5_helped_2_structlog-08": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/processors/test_processors.py",
+   "tests/test_testing.py",
+   "tests/test_twisted.py"
+  ],
+  "price": 0.00044288,
+  "seconds": 4.562
+ },
+ "claude-haiku-5-5_helped_2_structlog-10": {
+  "files": [
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/processors/test_processors.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_frames.py"
+  ],
+  "price": 0.00051912,
+  "seconds": 5.228
+ },
+ "claude-haiku-5-5_helped_2_structlog-11": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/processors/test_processors.py",
+   "tests/test_output.py"
+  ],
+  "price": 0.00033043000000000005,
+  "seconds": 3.321
+ },
+ "claude-haiku-5-5_helped_3_cattrs-01": {
+  "files": [
+   "tests/test_v.py",
+   "tests/test_errors.py",
+   "tests/test_validation.py",
+   "tests/test_typeddicts.py",
+   "tests/test_structure.py"
+  ],
+  "price": 0.00030302,
+  "seconds": 3.2
+ },
+ "claude-haiku-5-5_helped_3_cattrs-02": {
+  "files": [
+   "tests/test_recursive.py",
+   "tests/test_cols.py",
+   "tests/test_self.py",
+   "tests/test_structure_attrs.py",
+   "tests/test_gen_dict.py"
+  ],
+  "price": 0.00038644,
+  "seconds": 3.537
+ },
+ "claude-haiku-5-5_helped_3_cattrs-03": {
+  "files": [
+   "tests/test_generics.py",
+   "tests/test_generics_696.py",
+   "tests/test_generics_nested.py",
+   "tests/test_generics_604.py",
+   "tests/test_generics_649.py"
+  ],
+  "price": 0.00050172,
+  "seconds": 4.513
+ },
+ "claude-haiku-5-5_helped_3_cattrs-04": {
+  "files": [
+   "tests/test_factory_hooks.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py",
+   "tests/test_structure.py",
+   "tests/test_unstructure.py"
+  ],
+  "price": 0.00042723,
+  "seconds": 4.077
+ },
+ "claude-haiku-5-5_helped_3_cattrs-05": {
+  "files": [
+   "tests/strategies/test_union_passthrough.py",
+   "tests/strategies/test_union_passthrough_695.py",
+   "tests/test_unions.py",
+   "tests/strategies/test_tagged_unions.py",
+   "tests/strategies/test_tagged_unions_695.py"
+  ],
+  "price": 0.00037901,
+  "seconds": 3.537
+ },
+ "claude-haiku-5-5_helped_3_cattrs-06": {
+  "files": [
+   "tests/test_cols.py",
+   "tests/test_gen_collections.py",
+   "tests/test_unstructure_collections.py",
+   "tests/test_structure.py",
+   "tests/test_generics.py"
+  ],
+  "price": 0.00030662,
+  "seconds": 2.741
+ },
+ "claude-haiku-5-5_helped_3_cattrs-07": {
+  "files": [
+   "tests/test_optionals.py",
+   "tests/test_converter.py",
+   "tests/test_baseconverter.py",
+   "tests/test_unions.py",
+   "tests/test_structure.py"
+  ],
+  "price": 0.00029248999999999996,
+  "seconds": 2.6
+ },
+ "claude-haiku-5-5_helped_3_cattrs-08": {
+  "files": [
+   "tests/test_literals.py",
+   "tests/test_structure.py",
+   "tests/test_converter.py",
+   "tests/test_unions.py",
+   "tests/test_structure_attrs.py"
+  ],
+  "price": 0.00028714999999999996,
+  "seconds": 3.134
+ },
+ "claude-haiku-5-5_helped_3_cattrs-09": {
+  "files": [
+   "tests/test_converter_inheritance.py",
+   "tests/test_dicts.py",
+   "tests/test_defaultdicts.py",
+   "tests/test_unstructure_collections.py",
+   "tests/test_unstructure.py"
+  ],
+  "price": 0.00044615,
+  "seconds": 4.059
+ },
+ "claude-haiku-5-5_helped_3_cattrs-12": {
+  "files": [
+   "tests/test_unstructure.py",
+   "tests/test_converter.py",
+   "tests/test_structure_attrs.py",
+   "tests/preconf/test_pyyaml.py",
+   "tests/test_preconf.py"
+  ],
+  "price": 0.00041534,
+  "seconds": 3.383
+ },
+ "claude-haiku-5-5_helped_3_cleo-03": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.00047271,
+  "seconds": 4.677
+ },
+ "claude-haiku-5-5_helped_3_cleo-05": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/loaders/test_factory_command_loader.py"
+  ],
+  "price": 0.00048813000000000003,
+  "seconds": 4.894
+ },
+ "claude-haiku-5-5_helped_3_cleo-06": {
+  "files": [
+   "tests/ui/test_question.py",
+   "tests/ui/test_confirmation_question.py",
+   "tests/ui/test_choice_question.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.00028638000000000003,
+  "seconds": 2.986
+ },
+ "claude-haiku-5-5_helped_3_cleo-08": {
+  "files": [
+   "tests/io/inputs/test_argv_input.py",
+   "tests/commands/test_command.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.00041158,
+  "seconds": 4.019
+ },
+ "claude-haiku-5-5_helped_3_cleo-09": {
+  "files": [
+   "tests/ui/test_table.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.00024987,
+  "seconds": 2.675
+ },
+ "claude-haiku-5-5_helped_3_cleo-10": {
+  "files": [
+   "tests/ui/test_progress_bar.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/test_command.py",
+   "tests/test_application.py"
+  ],
+  "price": 0.00036831,
+  "seconds": 3.691
+ },
+ "claude-haiku-5-5_helped_3_cleo-11": {
+  "files": [
+   "tests/loaders/test_factory_command_loader.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/testers/test_command_tester.py"
+  ],
+  "price": 0.00034687,
+  "seconds": 3.526
+ },
+ "claude-haiku-5-5_helped_3_cleo-12": {
+  "files": [
+   "tests/test_application.py",
+   "tests/testers/test_command_tester.py",
+   "tests/testers/test_application_tester.py",
+   "tests/commands/test_command.py",
+   "tests/commands/completion/test_completions_command.py"
+  ],
+  "price": 0.00048142,
+  "seconds": 4.891
+ },
+ "claude-haiku-5-5_helped_3_cleo-14": {
+  "files": [
+   "tests/ui/test_exception_trace.py",
+   "tests/test_application.py",
+   "tests/testers/test_application_tester.py",
+   "tests/testers/test_command_tester.py",
+   "tests/commands/test_command.py"
+  ],
+  "price": 0.00043015,
+  "seconds": 4.392
+ },
+ "claude-haiku-5-5_helped_3_cleo-17": {
+  "files": [
+   "tests/io/inputs/test_option.py",
+   "tests/io/inputs/test_argv_input.py",
+   "tests/test_application.py",
+   "tests/commands/completion/test_completions_command.py",
+   "tests/commands/test_command.py"
+  ],
+  "price": 0.00037519999999999996,
+  "seconds": 3.837
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-01": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_error_formatter.py",
+   "tests/test_tokenization_error.py",
+   "tests/test_short_alias.py"
+  ],
+  "price": 0.00050151,
+  "seconds": 4.095
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-02": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_bind_negative_keys.py",
+   "tests/test_parameter_allow_leading_hyphen.py",
+   "tests/test_bind_basic.py",
+   "tests/completion/test_dynamic.py"
+  ],
+  "price": 0.00077677,
+  "seconds": 6.881
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-03": {
+  "files": [
+   "tests/test_annotations.py",
+   "tests/test_bind_tuple.py",
+   "tests/test_argument.py",
+   "tests/test_bind_empty_iterable.py",
+   "tests/test_parameter_n_tokens.py"
+  ],
+  "price": 0.00036939000000000004,
+  "seconds": 3.43
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-05": {
+  "files": [
+   "tests/test_coercion.py",
+   "tests/test_annotations.py",
+   "tests/test_bind_converter_validator.py",
+   "tests/test_parameter.py",
+   "tests/test_bind_union.py"
+  ],
+  "price": 0.00045397,
+  "seconds": 3.775
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-06": {
+  "files": [
+   "tests/validators/test_validator_group.py",
+   "tests/test_group.py",
+   "tests/test_group_extractors.py",
+   "tests/apps/test_burgery.py",
+   "tests/test_validate_command.py"
+  ],
+  "price": 0.00061993,
+  "seconds": 5.637
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-08": {
+  "files": [
+   "tests/test_exceptions.py",
+   "tests/test_error_formatter.py",
+   "tests/test_exceptions_rich.py",
+   "tests/test_runtime_exceptions.py",
+   "tests/test_error_console.py"
+  ],
+  "price": 0.00036857,
+  "seconds": 3.264
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-09": {
+  "files": [
+   "tests/validators/test_validator_path.py",
+   "tests/types/test_types_path.py",
+   "tests/py312/test_stdio_path.py",
+   "tests/test_coercion.py",
+   "tests/test_bind_union.py"
+  ],
+  "price": 0.00046221,
+  "seconds": 4.123
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-10": {
+  "files": [
+   "tests/test_enum_flag.py",
+   "tests/test_issue_643_flag_change_bug.py",
+   "tests/test_argument.py",
+   "tests/test_bind_dict.py",
+   "tests/config/test_end2end.py"
+  ],
+  "price": 0.0006976100000000001,
+  "seconds": 6.249
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-11": {
+  "files": [
+   "tests/test_json_string_dict.py",
+   "tests/test_json_string_list.py",
+   "tests/test_json_string_special_types.py",
+   "tests/types/test_types_json.py",
+   "tests/test_argument.py"
+  ],
+  "price": 0.00031297,
+  "seconds": 2.577
+ },
+ "claude-haiku-5-5_helped_3_cyclopts-12": {
+  "files": [
+   "tests/completion/test_zsh.py",
+   "tests/completion/test_behavior.py",
+   "tests/cli/test_complete.py",
+   "tests/completion/test_dynamic.py",
+   "tests/completion/test_install.py"
+  ],
+  "price": 0.00037197,
+  "seconds": 3.254
+ },
+ "claude-haiku-5-5_helped_3_dishka-01": {
+  "files": [
+   "tests/unit/text_rendering/test_path.py",
+   "tests/unit/container/test_recursive.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/when/test_activation_errors.py",
+   "tests/unit/container/test_resolve.py"
+  ],
+  "price": 0.00036694,
+  "seconds": 3.309
+ },
+ "claude-haiku-5-5_helped_3_dishka-02": {
+  "files": [
+   "tests/unit/plotter/test_transform.py",
+   "tests/unit/plotter/test_wrappers.py",
+   "tests/unit/test_quickstart_example.py",
+   "tests/unit/test_registry.py",
+   "tests/unit/container/test_components.py"
+  ],
+  "price": 0.0003483,
+  "seconds": 3.638
+ },
+ "claude-haiku-5-5_helped_3_dishka-03": {
+  "files": [
+   "tests/unit/container/override/test_provide.py",
+   "tests/unit/container/override/test_provide_all.py",
+   "tests/unit/container/override/test_alias.py",
+   "tests/unit/container/when/test_factory.py",
+   "tests/unit/container/when/test_provider_when.py"
+  ],
+  "price": 0.00033147,
+  "seconds": 2.876
+ },
+ "claude-haiku-5-5_helped_3_dishka-06": {
+  "files": [
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_enter_exit.py",
+   "tests/unit/container/test_resolve.py",
+   "tests/unit/container/test_concurrency.py",
+   "tests/unit/container/test_context_vars.py"
+  ],
+  "price": 0.0005336900000000001,
+  "seconds": 4.482
+ },
+ "claude-haiku-5-5_helped_3_dishka-08": {
+  "files": [
+   "tests/unit/container/test_decorator.py",
+   "tests/unit/container/when/test_decorator.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_collect.py"
+  ],
+  "price": 0.00048868,
+  "seconds": 4.41
+ },
+ "claude-haiku-5-5_helped_3_dishka-09": {
+  "files": [
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_collect.py",
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/test_type_alias_type.py",
+   "tests/unit/container/test_dynamic.py"
+  ],
+  "price": 0.00053585,
+  "seconds": 4.667
+ },
+ "claude-haiku-5-5_helped_3_dishka-10": {
+  "files": [
+   "tests/unit/test_entities.py",
+   "tests/unit/container/test_exceptions.py",
+   "tests/unit/container/test_enter_exit.py",
+   "tests/unit/container/test_context_vars.py",
+   "tests/integrations/base/test_wrap_injection_custom_scope.py"
+  ],
+  "price": 0.00044505,
+  "seconds": 3.973
+ },
+ "claude-haiku-5-5_helped_3_dishka-11": {
+  "files": [
+   "tests/unit/container/test_with_parents.py",
+   "tests/unit/container/test_generic.py",
+   "tests/unit/container/test_type_alias_type.py",
+   "tests/unit/test_provider.py",
+   "tests/unit/container/test_components.py"
+  ],
+  "price": 0.00044926,
+  "seconds": 3.989
+ },
+ "claude-haiku-5-5_helped_3_dishka-13": {
+  "files": [
+   "tests/unit/container/test_exceptions.py",
+   "tests/integrations/base/test_add_params.py",
+   "tests/integrations/base/test_wrap_injection.py",
+   "tests/unit/container/test_components.py",
+   "tests/unit/container/test_decorator.py"
+  ],
+  "price": 0.00043337,
+  "seconds": 3.935
+ },
+ "claude-haiku-5-5_helped_3_dishka-17": {
+  "files": [
+   "tests/unit/test_registry.py",
+   "tests/integrations/base/test_wrap_injection.py",
+   "tests/integrations/base/test_add_params.py",
+   "tests/integrations/base/test_wrap_injection_custom_scope.py",
+   "tests/integrations/base/test_wrap_injection_provide_context.py"
+  ],
+  "price": 0.00033170000000000004,
+  "seconds": 2.95
+ },
+ "claude-haiku-5-5_helped_3_glom-01": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.00035119000000000003,
+  "seconds": 3.576
+ },
+ "claude-haiku-5-5_helped_3_glom-02": {
+  "files": [
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_grouping.py"
+  ],
+  "price": 0.00047122,
+  "seconds": 4.66
+ },
+ "claude-haiku-5-5_helped_3_glom-03": {
+  "files": [
+   "glom/test/test_target_types.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_reduction.py",
+   "glom/test/test_streaming.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.00028606,
+  "seconds": 2.907
+ },
+ "claude-haiku-5-5_helped_3_glom-04": {
+  "files": [
+   "glom/test/test_path_and_t.py",
+   "glom/test/test_error.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_spec.py"
+  ],
+  "price": 0.00026880000000000003,
+  "seconds": 3.043
+ },
+ "claude-haiku-5-5_helped_3_glom-05": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_streaming.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.00028835,
+  "seconds": 3.24
+ },
+ "claude-haiku-5-5_helped_3_glom-06": {
+  "files": [
+   "glom/test/test_scope_vars.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.00031708,
+  "seconds": 3.205
+ },
+ "claude-haiku-5-5_helped_3_glom-07": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_check.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_error.py",
+   "glom/test/test_basic.py"
+  ],
+  "price": 0.0003826,
+  "seconds": 3.828
+ },
+ "claude-haiku-5-5_helped_3_glom-08": {
+  "files": [
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_match.py",
+   "glom/test/test_mutation.py",
+   "glom/test/test_target_types.py"
+  ],
+  "price": 0.00050391,
+  "seconds": 5.027
+ },
+ "claude-haiku-5-5_helped_3_glom-09": {
+  "files": [
+   "glom/test/test_grouping.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py",
+   "glom/test/test_snippets.py"
+  ],
+  "price": 0.00029725,
+  "seconds": 3.076
+ },
+ "claude-haiku-5-5_helped_3_glom-10": {
+  "files": [
+   "glom/test/test_match.py",
+   "glom/test/test_basic.py",
+   "glom/test/test_error.py",
+   "glom/test/test_spec.py",
+   "glom/test/test_tutorial.py"
+  ],
+  "price": 0.00024277,
+  "seconds": 2.65
+ },
+ "claude-haiku-5-5_helped_3_hypercorn-01": {
+  "files": [
+   "tests/protocol/test_h11.py",
+   "tests/asyncio/test_keep_alive.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py"
+  ],
+  "price": 0.00029141999999999997,
+  "seconds": 2.806
+ },
+ "claude-haiku-5-5_helped_3_hypercorn-02": {
+  "files": [
+   "tests/trio/test_sanity.py",
+   "tests/trio/test_keep_alive.py",
+   "tests/e2e/test_httpx.py",
+   "tests/trio/test_lifespan.py",
+   "tests/test___main__.py"
+  ],
+  "price": 0.00051859,
+  "seconds": 5.064
+ },
+ "claude-haiku-5-5_helped_3_hypercorn-13": {
+  "files": [
+   "tests/protocol/test_ws_stream.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/protocol/test_h11.py",
+   "tests/protocol/test_h2.py"
+  ],
+  "price": 0.0003976,
+  "seconds": 3.63
+ },
+ "claude-haiku-5-5_helped_3_hypercorn-15": {
+  "files": [
+   "tests/test_config.py",
+   "tests/test___main__.py",
+   "tests/test_logging.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py"
+  ],
+  "price": 0.00044248,
+  "seconds": 4.426
+ },
+ "claude-haiku-5-5_helped_3_hypercorn-19": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/asyncio/test_task_group.py",
+   "tests/asyncio/test_lifespan.py",
+   "tests/trio/test_lifespan.py",
+   "tests/asyncio/test_tcp_server.py"
+  ],
+  "price": 0.00037202000000000003,
+  "seconds": 3.42
+ },
+ "claude-haiku-5-5_helped_3_hypercorn-20": {
+  "files": [
+   "tests/protocol/test_quic.py",
+   "tests/e2e/test_httpx.py",
+   "tests/asyncio/test_sanity.py",
+   "tests/trio/test_sanity.py",
+   "tests/asyncio/test_keep_alive.py"
+  ],
+  "price": 0.00028839999999999996,
+  "seconds": 2.69
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-01": {
+  "files": [
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_port/test_references.py",
+   "tests/test_api/test_renderer_results.py"
+  ],
+  "price": 0.00031546000000000005,
+  "seconds": 2.973
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-02": {
+  "files": [
+   "tests/test_html_inline.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py"
+  ],
+  "price": 0.00054417,
+  "seconds": 4.965
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-03": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_port/test_whitespace.py"
+  ],
+  "price": 0.0003792,
+  "seconds": 3.528
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-04": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_references.py",
+   "tests/test_port/test_reference_labels.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py"
+  ],
+  "price": 0.00032361,
+  "seconds": 3.136
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-05": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_whitespace.py"
+  ],
+  "price": 0.00039341,
+  "seconds": 3.661
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-07": {
+  "files": [
+   "tests/test_port/test_misc.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_references.py",
+   "tests/test_html_inline.py"
+  ],
+  "price": 0.00046267,
+  "seconds": 4.792
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-08": {
+  "files": [
+   "tests/test_api/test_utils.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_port/test_misc.py",
+   "tests/test_html_inline.py"
+  ],
+  "price": 0.00032124,
+  "seconds": 2.939
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-09": {
+  "files": [
+   "tests/test_api/test_highlight_verbatim.py",
+   "tests/test_api/test_renderer_results.py",
+   "tests/test_api/test_plugin_creation.py",
+   "tests/test_api/test_main.py",
+   "tests/test_api/test_make_fence_rule.py"
+  ],
+  "price": 0.00047516,
+  "seconds": 4.157
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-10": {
+  "files": [
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_no_end_newline.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_main.py",
+   "tests/test_port/test_whitespace.py"
+  ],
+  "price": 0.00043703,
+  "seconds": 4.478
+ },
+ "claude-haiku-5-5_helped_3_markdown-it-py-11": {
+  "files": [
+   "tests/test_port/test_whitespace.py",
+   "tests/test_api/test_utils.py",
+   "tests/test_cmark_spec/test_spec.py",
+   "tests/test_port/test_fixtures.py",
+   "tests/test_api/test_main.py"
+  ],
+  "price": 0.00032041,
+  "seconds": 2.813
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-01": {
+  "files": [
+   "tests/constraints/test_int_constraints.py",
+   "tests/constraints/test_float_constraints.py",
+   "tests/constraints/test_decimal_constraints.py",
+   "tests/constraints/test_get_field_value_constraints.py",
+   "tests/test_number_generation.py"
+  ],
+  "price": 0.00028548,
+  "seconds": 2.497
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-03": {
+  "files": [
+   "tests/test_provider_map.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_configuration.py",
+   "tests/test_auto_registration.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.00041848,
+  "seconds": 3.295
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-04": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_persistence_handlers.py",
+   "tests/test_optional_model_field_inference.py"
+  ],
+  "price": 0.00041012,
+  "seconds": 4.109
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-05": {
+  "files": [
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_v2.py",
+   "tests/sqlalchemy_factory/test_sqlalchemy_factory_common.py",
+   "tests/sqlalchemy_factory/test_association_proxy.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/constraints/test_constraint_placement.py"
+  ],
+  "price": 0.0004061,
+  "seconds": 3.693
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-06": {
+  "files": [
+   "tests/test_attrs_factory.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/test_auto_registration.py",
+   "tests/test_base_factories.py",
+   "tests/test_dataclass_factory.py"
+  ],
+  "price": 0.00049457,
+  "seconds": 4.835
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-07": {
+  "files": [
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_set_constraints.py",
+   "tests/constraints/test_mapping_constraints.py",
+   "tests/constraints/test_constraint_placement.py",
+   "tests/test_collection_length.py"
+  ],
+  "price": 0.00046467,
+  "seconds": 4.435
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-08": {
+  "files": [
+   "tests/test_complex_types.py",
+   "tests/test_collection_length.py",
+   "tests/test_dicts.py",
+   "tests/constraints/test_list_constraints.py",
+   "tests/constraints/test_mapping_constraints.py"
+  ],
+  "price": 0.00031927999999999997,
+  "seconds": 2.842
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-09": {
+  "files": [
+   "tests/test_factory_fields.py",
+   "tests/test_build.py",
+   "tests/test_base_factories.py",
+   "tests/test_dataclass_factory.py",
+   "tests/test_pydantic_factory.py"
+  ],
+  "price": 0.00044231,
+  "seconds": 4.131
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-10": {
+  "files": [
+   "tests/test_build.py",
+   "tests/test_base_factories.py",
+   "tests/test_factory_fields.py",
+   "tests/test_dataclass_factory.py",
+   "tests/test_pydantic_factory.py"
+  ],
+  "price": 0.00041233999999999997,
+  "seconds": 3.262
+ },
+ "claude-haiku-5-5_helped_3_polyfactory-12": {
+  "files": [
+   "tests/test_msgspec_factory.py",
+   "tests/test_optional_model_field_inference.py",
+   "tests/test_build.py",
+   "tests/test_factory_fields.py",
+   "tests/test_complex_types.py"
+  ],
+  "price": 0.00048198,
+  "seconds": 4.504
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-02": {
+  "files": [
+   "tests/test_foreign_keys.py",
+   "tests/test_extract.py",
+   "tests/test_extracts.py",
+   "tests/test_m2m.py",
+   "tests/test_lookup.py"
+  ],
+  "price": 0.00026647,
+  "seconds": 2.368
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-03": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_suggest_column_types.py",
+   "tests/test_sniff.py",
+   "tests/test_rows_from_file.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00038207,
+  "seconds": 3.843
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-04": {
+  "files": [
+   "tests/test_analyze.py",
+   "tests/test_analyze_tables.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_introspect.py"
+  ],
+  "price": 0.00051599,
+  "seconds": 4.806
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-05": {
+  "files": [
+   "tests/test_conversions.py",
+   "tests/test_default_value.py",
+   "tests/test_create.py",
+   "tests/test_query.py",
+   "tests/test_introspect.py"
+  ],
+  "price": 0.0003631,
+  "seconds": 3.488
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-07": {
+  "files": [
+   "tests/test_fts.py",
+   "tests/test_utils.py",
+   "tests/test_hypothesis.py",
+   "tests/test_cli.py",
+   "tests/test_query.py"
+  ],
+  "price": 0.00023434,
+  "seconds": 2.391
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-08": {
+  "files": [
+   "tests/test_recipes.py",
+   "tests/test_conversions.py",
+   "tests/test_convert.py",
+   "tests/test_cli_convert.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.0004822,
+  "seconds": 4.713
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-09": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00046603,
+  "seconds": 4.26
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-10": {
+  "files": [
+   "tests/test_cli_migrate.py",
+   "tests/test_migrations.py",
+   "tests/test_migrations_file.py",
+   "tests/test_migrations_dry_run.py",
+   "tests/test_cli.py"
+  ],
+  "price": 0.00044777,
+  "seconds": 4.301
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-11": {
+  "files": [
+   "tests/test_cli.py",
+   "tests/test_create_view.py",
+   "tests/test_docs.py",
+   "tests/test_cli_bulk.py",
+   "tests/test_cli_memory.py"
+  ],
+  "price": 0.00060959,
+  "seconds": 5.662
+ },
+ "claude-haiku-5-5_helped_3_sqlite-utils-13": {
+  "files": [
+   "tests/test_plugins.py",
+   "tests/test_cli.py",
+   "tests/test_docs.py",
+   "tests/test_cli_memory.py",
+   "tests/test_utils.py"
+  ],
+  "price": 0.00053126,
+  "seconds": 4.849
+ },
+ "claude-haiku-5-5_helped_3_structlog-01": {
+  "files": [
+   "tests/processors/test_processors.py",
+   "tests/test_tracebacks.py",
+   "tests/test_dev.py",
+   "tests/test_base.py",
+   "tests/test_stdlib.py"
+  ],
+  "price": 0.00037405,
+  "seconds": 3.518
+ },
+ "claude-haiku-5-5_helped_3_structlog-02": {
+  "files": [
+   "tests/test_testing.py",
+   "tests/test_output.py",
+   "tests/test_base.py",
+   "tests/processors/test_processors.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.00044751000000000003,
+  "seconds": 4.147
+ },
+ "claude-haiku-5-5_helped_3_structlog-03": {
+  "files": [
+   "tests/processors/test_renderers.py",
+   "tests/processors/test_processors.py",
+   "tests/test_generic.py",
+   "tests/test_base.py",
+   "tests/test_output.py"
+  ],
+  "price": 0.00040001,
+  "seconds": 3.999
+ },
+ "claude-haiku-5-5_helped_3_structlog-04": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_tracebacks.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/processors/test_renderers.py"
+  ],
+  "price": 0.00037552,
+  "seconds": 3.446
+ },
+ "claude-haiku-5-5_helped_3_structlog-05": {
+  "files": [
+   "tests/test_native.py",
+   "tests/test_base.py",
+   "tests/test_generic.py",
+   "tests/test_stdlib.py",
+   "tests/test_dev.py"
+  ],
+  "price": 0.0003621,
+  "seconds": 3.31
+ },
+ "claude-haiku-5-5_helped_3_structlog-06": {
+  "files": [
+   "tests/test_output.py",
+   "tests/test_config.py",
+   "tests/test_dev.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_base.py"
+  ],
+  "price": 0.00042965,
+  "seconds": 4.006
+ },
+ "claude-haiku-5-5_helped_3_structlog-07": {
+  "files": [
+   "tests/test_dev.py",
+   "tests/test_stdlib.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_output.py",
+   "tests/test_config.py"
+  ],
+  "price": 0.0008753599999999999,
+  "seconds": 8.172
+ },
+ "claude-haiku-5-5_helped_3_structlog-08": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/test_twisted.py",
+   "tests/processors/test_processors.py"
+  ],
+  "price": 0.00049238,
+  "seconds": 4.738
+ },
+ "claude-haiku-5-5_helped_3_structlog-10": {
+  "files": [
+   "tests/test_tracebacks.py",
+   "tests/processors/test_processors.py",
+   "tests/processors/test_renderers.py",
+   "tests/test_dev.py",
+   "tests/test_frames.py"
+  ],
+  "price": 0.00051662,
+  "seconds": 4.989
+ },
+ "claude-haiku-5-5_helped_3_structlog-11": {
+  "files": [
+   "tests/test_stdlib.py",
+   "tests/processors/test_processors.py",
+   "tests/test_config.py",
+   "tests/test_testing.py",
+   "tests/test_output.py"
+  ],
+  "price": 0.00035893000000000003,
+  "seconds": 3.74
+ }
+}

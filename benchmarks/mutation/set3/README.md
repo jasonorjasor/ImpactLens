@@ -123,6 +123,68 @@ To repeat the scoring (`results.json` holds every suggestion):
 
     python -m benchmarks.mutation.score CHECKOUTS --set benchmarks/mutation/set3
 
+## The AI contest: rules, written before any AI saw this set
+
+Does an AI model pick better test files than ImpactLens, and does ImpactLens's
+list make the AI better? Four methods answer for the same 96 faults: file names,
+ImpactLens, an AI alone, and the same AI with ImpactLens's list.
+
+- Model: `claude-haiku-5-5` at medium effort, asked through Claude Code. It gets the
+  change and the names of the test files. It has no tools and starts in an empty
+  folder, so it cannot open the project or look up the answers.
+- The prompt is `build_prompt` in `../ai_contest.py`. Both versions are the same
+  apart from ImpactLens's list and the lines that explain it. Claude Code adds the
+  same short text of its own to both.
+- The prompt may change after practice on the first set, and not after an answer for
+  this set has been seen.
+- Each question is asked three times, because answers vary. The table shows the
+  lowest and highest run.
+- Main measure: every failing file in the top five, as above. The first pick, a
+  failing file in the top five, the price the API would charge, and the time per
+  answer are also reported.
+- Only the first five files count. A file that does not exist or never ran takes a
+  place, as it does for ImpactLens. A refusal or an answer in the wrong shape is a
+  miss. A question that never reached the AI is asked again.
+- The result is published whoever wins.
+
+These projects are public, so a model may have seen their code in training. The
+result is about this model with this prompt. An AI that can search the code is a
+different test.
+
+    python -m benchmarks.mutation.ai_contest ask --set benchmarks/mutation/set3
+    python -m benchmarks.mutation.ai_contest score --set benchmarks/mutation/set3
+
+## Results: the AI contest
+
+Run once on December 24, 2026. Each cell counts the 96 faults, and the last column is
+the main measure. A range is the lowest and highest of the AI's three runs.
+
+| Method | First pick fails | A failing file in the top 5 | Every failing file in the top 5 |
+| --- | ---: | ---: | ---: |
+| File names only | 47 | 61 | 32 |
+| ImpactLens | 55 | 74 | 44 |
+| **Claude Haiku 5.5** | **64 to 67** | **89 to 91** | **55 to 58** |
+| Claude Haiku 5.5 with ImpactLens's list | 68 to 72 | 88 to 92 | 55 to 58 |
+
+- **The AI alone beats ImpactLens on every measure.** Count a fault as right for the
+  AI when at least two of its three runs are. Then the AI alone gets 17 faults that
+  ImpactLens misses, and ImpactLens gets 5 that the AI misses. A gap that uneven would
+  come from luck about 1 time in 60. Treat that as a guide, because faults in the same
+  project are alike.
+- **ImpactLens's list did not help the AI on the main measure.** With the list it got 4
+  faults it had missed, and lost 3. Its first pick improved on 7 faults and got worse on
+  1. That is a hint, not proof: luck would do it about 1 time in 14.
+- The AI's lead comes from faults that break one file: 48 of 51, against 38 for
+  ImpactLens. All methods are weak on faults that break two to five files: of 27,
+  ImpactLens gets 6, the AI alone 8, and the AI with the list 9.
+- All 576 questions got an answer with five files. Four of the 2,880 files named do
+  not exist.
+- An answer took about 5 seconds. All 576 would cost about $0.36 through the API.
+- The prompt was not changed after practice. The rules were written before the run but
+  were not published first, so readers have only this file's word for the order.
+
+`ai_answers.json` holds every answer.
+
 ## The projects
 
 | Project | Version | Commit | Test files run |

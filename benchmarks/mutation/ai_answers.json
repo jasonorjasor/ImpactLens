@@ -1,0 +1,222 @@
+{
+ "claude-haiku-5-5_alone_1_httpx-oauth-01": {
+  "files": [
+   "tests/test_clients_discord.py",
+   "tests/test_branding.py",
+   "tests/test_integrations_fastapi.py",
+   "tests/test_oauth2.py",
+   "tests/test_clients_openid.py"
+  ],
+  "price": 0.000679,
+  "seconds": 3.81
+ },
+ "claude-haiku-5-5_alone_1_httpx-oauth-04": {
+  "files": [
+   "tests/test_clients_kakao.py",
+   "tests/test_integrations_fastapi.py",
+   "tests/test_oauth2.py",
+   "tests/test_branding.py",
+   "tests/test_clients_naver.py"
+  ],
+  "price": 0.0006659,
+  "seconds": 3.79
+ },
+ "claude-haiku-5-5_alone_1_httpx-oauth-06": {
+  "files": [
+   "tests/test_integrations_fastapi.py",
+   "tests/test_oauth2.py",
+   "tests/test_branding.py",
+   "tests/test_clients_google.py",
+   "tests/test_clients_github.py"
+  ],
+  "price": 0.0006867,
+  "seconds": 3.695
+ },
+ "claude-haiku-5-5_alone_1_httpx-oauth-08": {
+  "files": [
+   "tests/test_oauth2.py",
+   "tests/test_clients_github.py",
+   "tests/test_clients_naver.py",
+   "tests/test_clients_kakao.py",
+   "tests/test_clients_openid.py"
+  ],
+  "price": 0.0011610000000000001,
+  "seconds": 7.837
+ },
+ "claude-haiku-5-5_alone_1_pydantic-settings-02": {
+  "files": [
+   "tests/test_source_toml.py",
+   "tests/test_source_pyproject_toml.py",
+   "tests/test_precedence_and_merging.py",
+   "tests/test_settings.py",
+   "tests/test_source_json.py"
+  ],
+  "price": 0.0006971,
+  "seconds": 4.0
+ },
+ "claude-haiku-5-5_alone_1_pydantic-settings-04": {
+  "files": [
+   "tests/test_settings.py",
+   "tests/test_precedence_and_merging.py",
+   "tests/test_source_nested_secrets.py",
+   "tests/test_source_azure_key_vault.py",
+   "tests/test_source_gcp_secret_manager.py"
+  ],
+  "price": 0.0011298,
+  "seconds": 7.437
+ },
+ "claude-haiku-5-5_alone_1_pydantic-settings-06": {
+  "files": [
+   "tests/test_source_cli.py",
+   "tests/test_settings.py",
+   "tests/test_precedence_and_merging.py",
+   "tests/test_source_nested_secrets.py",
+   "tests/test_utils.py"
+  ],
+  "price": 0.0009589000000000002,
+  "seconds": 6.304
+ },
+ "claude-haiku-5-5_alone_1_pydantic-settings-09": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_settings.py",
+   "tests/test_precedence_and_merging.py",
+   "tests/test_source_nested_secrets.py",
+   "tests/test_source_json.py"
+  ],
+  "price": 0.0006035000000000001,
+  "seconds": 3.027
+ },
+ "claude-haiku-5-5_alone_1_sqlmodel-02": {
+  "files": [
+   "tests/test_tutorial/test_insert/test_tutorial001.py",
+   "tests/test_tutorial/test_select/test_tutorial001_tutorial002.py",
+   "tests/test_main.py",
+   "tests/test_tutorial/test_one/test_tutorial001.py",
+   "tests/test_tutorial/test_relationship_attributes/test_create_and_update_relationships/test_tutorial001.py"
+  ],
+  "price": 0.0015163000000000002,
+  "seconds": 5.89
+ },
+ "claude-haiku-5-5_alone_1_sqlmodel-05": {
+  "files": [
+   "tests/test_datetime.py",
+   "tests/test_advanced/test_datetime/test_tutorial001.py",
+   "tests/test_advanced/test_datetime/test_tutorial002.py",
+   "tests/test_advanced/test_datetime/test_tutorial003.py",
+   "tests/test_advanced/test_datetime/test_tutorial004.py"
+  ],
+  "price": 0.0017875999999999999,
+  "seconds": 8.148
+ },
+ "claude-haiku-5-5_helped_1_httpx-oauth-01": {
+  "files": [
+   "tests/test_clients_discord.py",
+   "tests/test_branding.py",
+   "tests/test_integrations_fastapi.py",
+   "tests/test_oauth2.py",
+   "tests/test_clients_openid.py"
+  ],
+  "price": 0.0007549,
+  "seconds": 4.222
+ },
+ "claude-haiku-5-5_helped_1_httpx-oauth-04": {
+  "files": [
+   "tests/test_clients_kakao.py",
+   "tests/test_branding.py",
+   "tests/test_integrations_fastapi.py",
+   "tests/test_oauth2.py",
+   "tests/test_clients_naver.py"
+  ],
+  "price": 0.000603,
+  "seconds": 2.901
+ },
+ "claude-haiku-5-5_helped_1_httpx-oauth-06": {
+  "files": [
+   "tests/test_integrations_fastapi.py",
+   "tests/test_oauth2.py",
+   "tests/test_clients_openid.py",
+   "tests/test_clients_github.py",
+   "tests/test_clients_google.py"
+  ],
+  "price": 0.0008742000000000001,
+  "seconds": 5.426
+ },
+ "claude-haiku-5-5_helped_1_httpx-oauth-08": {
+  "files": [
+   "tests/test_oauth2.py",
+   "tests/test_clients_openid.py",
+   "tests/test_clients_microsoft.py",
+   "tests/test_clients_okta.py",
+   "tests/test_clients_franceconnect.py"
+  ],
+  "price": 0.0008064000000000001,
+  "seconds": 4.611
+ },
+ "claude-haiku-5-5_helped_1_pydantic-settings-02": {
+  "files": [
+   "tests/test_source_toml.py",
+   "tests/test_source_pyproject_toml.py",
+   "tests/test_settings.py",
+   "tests/test_precedence_and_merging.py",
+   "tests/test_source_yaml.py"
+  ],
+  "price": 0.0006791,
+  "seconds": 3.319
+ },
+ "claude-haiku-5-5_helped_1_pydantic-settings-04": {
+  "files": [
+   "tests/test_settings.py",
+   "tests/test_source_nested_secrets.py",
+   "tests/test_source_cli.py",
+   "tests/test_precedence_and_merging.py",
+   "tests/test_source_azure_key_vault.py"
+  ],
+  "price": 0.0011823,
+  "seconds": 7.577
+ },
+ "claude-haiku-5-5_helped_1_pydantic-settings-06": {
+  "files": [
+   "tests/test_source_cli.py",
+   "tests/test_settings.py",
+   "tests/test_precedence_and_merging.py",
+   "tests/test_source_toml.py",
+   "tests/test_source_yaml.py"
+  ],
+  "price": 0.0007979,
+  "seconds": 4.605
+ },
+ "claude-haiku-5-5_helped_1_pydantic-settings-09": {
+  "files": [
+   "tests/test_utils.py",
+   "tests/test_settings.py",
+   "tests/test_precedence_and_merging.py",
+   "tests/test_source_nested_secrets.py",
+   "tests/test_source_cli.py"
+  ],
+  "price": 0.0007360000000000001,
+  "seconds": 3.591
+ },
+ "claude-haiku-5-5_helped_1_sqlmodel-02": {
+  "files": [
+   "tests/test_main.py",
+   "tests/test_query.py",
+   "tests/test_update.py",
+   "tests/test_tutorial/test_insert/test_tutorial001.py",
+   "tests/test_tutorial/test_select/test_tutorial001_tutorial002.py"
+  ],
+  "price": 0.0022065,
+  "seconds": 5.076
+ },
+ "claude-haiku-5-5_helped_1_sqlmodel-05": {
+  "files": [
+   "tests/test_datetime.py",
+   "tests/test_advanced/test_datetime/test_tutorial001.py",
+   "tests/test_advanced/test_datetime/test_tutorial002.py",
+   "tests/test_advanced/test_datetime/test_tutorial003.py",
+   "tests/test_advanced/test_datetime/test_tutorial004.py"
+  ],
+  "price": 0.0020398,
+  "seconds": 3.934
+ }
+}
