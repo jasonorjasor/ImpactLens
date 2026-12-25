@@ -39,6 +39,19 @@ def _stop_process_tree(process):
             process.kill()
 
 
+def run_in_folder(arguments, folder, *, environment, input_text, timeout):
+    """Run a program that is not Git inside a folder, and stop everything it started if it takes too long."""
+    process = subprocess.Popen(arguments, cwd=folder, env=environment, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
+    try:
+        stdout, _ = process.communicate(input=input_text, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _stop_process_tree(process)
+        process.communicate()
+        raise
+    return stdout
+
+
 def run_git_command(arguments, *, timeout, text=False, input_data=None):
     guard = _repository_guard.get()
     if guard is None:

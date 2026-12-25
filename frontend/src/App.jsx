@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { requestAnalysis } from './api.js'
 import PullRequestHeading, { PullRequestCommits } from './PullRequestSummary.jsx'
 import ReportView, { Section } from './ReportView.jsx'
+import SubwayView from './SubwayView.jsx'
 import TestMap from './TestMap.jsx'
 import { PULL_REQUEST_EXAMPLE, pullRequestLinkError } from './pullRequest.js'
 
@@ -16,6 +17,7 @@ const initialForm = {
 
 export function Report({ report, initialView = 'tests', onUseImportRoot }) {
   const [view, setView] = useState(initialView)
+  const [subway, setSubway] = useState({ map: report.subway })
   const [mapFocus, setMapFocus] = useState(null)
   const detail = useRef(null)
   function explore(focus) {
@@ -29,6 +31,20 @@ export function Report({ report, initialView = 'tests', onUseImportRoot }) {
   const hasDetails = Boolean(report.pull_request || report.import_root || warnings.length)
   const routes = report.affected_routes.length
   const hasMap = hasChanges || report.changed_python_files?.length > 0
+  const hasSubway = Boolean(report.subway) || (report.subway_available && hasChanges)
+  async function drawSubway() {
+    setSubway({ loading: true })
+    try {
+      setSubway({ map: await requestAnalysis({
+        repository: report.repository_url,
+        base_commit: report.resolved_commits.base,
+        target_commit: report.resolved_commits.target,
+        ...(report.import_root && { import_root: report.import_root }),
+      }, fetch, '/analyze-subway') })
+    } catch (caught) {
+      setSubway({ error: caught.message })
+    }
+  }
   return (
     <div className="report">
       <div className="report-top" ref={detail} tabIndex={-1}>
@@ -37,6 +53,7 @@ export function Report({ report, initialView = 'tests', onUseImportRoot }) {
           <p className="commit-pair"><code>{report.base_commit}</code> → <code>{report.target_commit}</code></p>
         </div>}
         {hasMap && <div className="view-switch" role="group" aria-label="Result view">
+          {hasSubway && <button type="button" aria-pressed={view === 'subway'} onClick={() => setView('subway')}>Subway</button>}
           <button type="button" aria-pressed={view === 'tests'} onClick={() => setView('tests')}>Map</button>
           <button type="button" aria-pressed={view === 'report'} onClick={() => setView('report')}>{routes > 0 ? `List (${routes} ${routes === 1 ? 'route' : 'routes'})` : 'List'}</button>
         </div>}
@@ -71,8 +88,9 @@ export function Report({ report, initialView = 'tests', onUseImportRoot }) {
           <p className="caution">ImpactLens stopped listing impact paths after reaching its limit of {report.evidence_limit.limit} {report.evidence_limit.resource}, so some paths are missing from the map. Changed code, callers, routes, and tests are complete.</p>
         </div>
       )}
-      {hasMap && (view === 'tests' ? <TestMap report={report} focus={mapFocus} /> : <ReportView report={report} onExplore={explore} />)}
-      {hasMap && <p className="report-caution">Read from source code, not run. A link means a test may be affected, not that it fails.</p>}
+      {hasMap && (view === 'subway' ? <SubwayView {...subway} report={report} onDraw={drawSubway} onShowTests={() => setView('tests')} />
+        : view === 'tests' ? <TestMap report={report} focus={mapFocus} /> : <ReportView report={report} onExplore={explore} />)}
+      {hasMap && view !== 'subway' && <p className="report-caution">Read from source code, not run. A link means a test may be affected, not that it fails.</p>}
       {hasDetails && (
         <details className="report-details">
           <summary>Details and limits{report.import_root_detected && ` · imports read from ${report.import_root}/`}{warnings.length > 0 && ` · ${warnings.length} FastAPI ${warnings.length === 1 ? 'declaration' : 'declarations'} not fully traced`}</summary>

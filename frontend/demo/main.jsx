@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import Demo, { exampleFor } from './Demo.jsx'
 import '../src/styles.css'
+import '../src/subway.css'
 import './demo.css'
 
 const root = createRoot(document.getElementById('root'))

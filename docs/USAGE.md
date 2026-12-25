@@ -121,6 +121,26 @@ The API runs at most two analyses at once per process; extra requests return 503
 For public GitHub repositories, the temporary checkout is sampled while Git runs and Git's process tree is stopped if it exceeds 100 MiB. Size is also checked after cloning, after each commit fetch, and after analysis. Sampling can overshoot the limit between checks; this is a disk-use guard, not a network download cap.
 For a server without development reload, use one worker: `python -m uvicorn impactlens.api:app --workers 1`. Each additional worker would have its own two-analysis limit; deployment capacity and shared admission control have not been established.
 
+## Draw the subway map
+
+The subway map needs [Claude Code](https://code.claude.com/docs) on the same computer, signed in. Turn it on
+when you start the app:
+
+```powershell
+$env:IMPACTLENS_AI = "claude"
+.\.venv\Scripts\python.exe -m uvicorn impactlens.web:create_app --factory --workers 1
+```
+
+Map a pull request, open **Subway**, and select **Draw the subway map**. It takes one to three minutes and counts
+toward your Claude plan. ImpactLens removes API keys from the program's environment, so it does not bill one.
+
+The project's Python files and the change are sent to Claude. The AI can only read files, in a temporary folder that
+holds those files. It cannot run anything. Leave this off on a server that other people can reach, because every map
+would use your plan.
+
+A map can have up to 40 changed functions. Two maps of the same change can differ, because the AI may word a stop
+differently or miss one.
+
 ## Run the frontend
 
 Start the API first, then in a second terminal:

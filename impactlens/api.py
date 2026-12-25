@@ -19,12 +19,14 @@ from .repository_loader import (
 )
 from .request_budget import AnalysisLimitExceeded, RequestDeadlineExceeded, check_deadline, request_deadline
 from .resolution import ImportRootError, normalize_import_root
+from .subway_ai import SubwayError, ai_available, draw_subway
 
 
 app = FastAPI(title="ImpactLens API")
 logger = logging.getLogger(__name__)
 MAX_CONCURRENT_ANALYSES = 2
 MAX_REQUEST_SECONDS = 120
+MAX_SUBWAY_SECONDS = 360
 analysis_slots = threading.BoundedSemaphore(MAX_CONCURRENT_ANALYSES)
 
 
@@ -186,6 +188,42 @@ class EvidenceLimit(APIModel):
     limit: int
 
 
+class SubwayPart(APIModel):
+    name: str
+    did: str
+    path: str
+    line: int = Field(ge=1)
+    reached: bool
+
+
+class SubwayStop(APIModel):
+    id: str
+    from_: str | None = Field(default=None, alias="from")
+    name: str
+    changed: bool
+    did: str | None = None
+    say: str
+    path: str
+    line: int = Field(ge=1)
+    code: str | None = None
+    icon: str | None = None
+    end: bool
+
+
+class SubwayOther(APIModel):
+    name: str
+    path: str
+    line: int = Field(ge=1)
+
+
+class SubwayMap(APIModel):
+    title: str
+    parts: list[SubwayPart]
+    stops: list[SubwayStop]
+    others: list[SubwayOther] = []
+    dropped: int = 0
+
+
 class AnalyzeResponse(ImpactSummary):
     schema_version: Literal[3]
     import_root: str | None = None
@@ -204,6 +242,8 @@ class AnalyzeResponse(ImpactSummary):
     import_root_hint: ImportRootHint | None = None
     import_root_detected: ImportRootHint | None = None
     pull_request: PullRequestInfo | None = None
+    subway: SubwayMap | None = None
+    subway_available: bool | None = None
     historical_impact: ImpactSummary
     analysis_errors: list[AnalysisError]
     analysis_warnings: list[AnalysisWarning]
@@ -227,18 +267,22 @@ def _import_root_options(value):
     return {"import_root": import_root} if (value or "").strip() else {"detect_import_root": True}
 
 
-def _run_analysis(work):
+def _run_analysis(work, seconds=None):
     if not analysis_slots.acquire(blocking=False):
         raise HTTPException(status_code=503, detail="Analysis is busy. Try again shortly.")
     try:
-        with request_deadline(MAX_REQUEST_SECONDS):
+        with request_deadline(seconds or MAX_REQUEST_SECONDS):
             report = work()
             check_deadline()
+            if seconds is None and ai_available():
+                report["subway_available"] = True
             return report
     except PullRequestError as error:
         raise HTTPException(status_code=error.status_code, detail=str(error)) from error
     except ImportRootError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
+    except SubwayError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
     except AnalysisLimitExceeded as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except (RepositoryTimeoutError, AnalysisTimeoutError, RequestDeadlineExceeded) as error:
@@ -280,6 +324,21 @@ def analyze_repository_change(request: AnalyzeRequest):
         return report
 
     return _run_analysis(work)
+
+
+@app.post("/analyze-subway", response_model=SubwayMap, response_model_exclude_none=True)
+def draw_subway_map(request: AnalyzeRequest):
+    if not ai_available():
+        raise HTTPException(status_code=404, detail="The subway map is turned off on this server.")
+    if not is_github_url(request.repository):
+        raise HTTPException(status_code=400, detail="repository must be a public HTTPS GitHub URL")
+    import_root_options = _import_root_options(request.import_root)
+
+    def work():
+        with open_repository(request.repository, request.base_commit, request.target_commit) as repository:
+            return draw_subway(repository, request.base_commit, request.target_commit, **import_root_options)
+
+    return _run_analysis(work, MAX_SUBWAY_SECONDS)
 
 
 @app.post("/analyze-pull-request", response_model=AnalyzeResponse, response_model_exclude_none=True)

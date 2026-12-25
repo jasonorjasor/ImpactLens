@@ -10,8 +10,12 @@ test('every demo example opens on its own pull request and map', async () => {
   for (const example of examples) {
     const report = read(`public/reports/${example.id}.json`)
     const html = await renderComponent('/demo/Demo.jsx', 'default', { example, report })
-    assert.match(html, /aria-label="Test map"/)
-    assert.match(html, /Run first</)
+    assert.match(html, /aria-label="Subway map"/)
+    assert.ok(html.includes(report.subway.title), example.id)
+    assert.ok(html.includes(`<code>${report.test_suggestions[0].path}</code>`), example.id)
+    const tests = await renderComponent('/src/App.jsx', 'Report', { report })
+    assert.match(tests, /aria-label="Test map"/)
+    assert.match(tests, /Run first</)
     assert.ok(html.includes(`href="${example.url}/files"`), example.id)
     assert.ok(html.includes(`href="#${example.id}" aria-current="true"`), example.id)
   }
