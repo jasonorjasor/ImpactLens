@@ -79,6 +79,17 @@ function curve(points, radius) {
   return `M${x1} ${y1}H${bend - round}Q${bend} ${y1} ${bend} ${y1 + way * round}V${y2 - way * round}Q${bend} ${y2} ${bend + round} ${y2}H${x2}`
 }
 
+/** About how far below its stop a name ends, when each row holds the words that fit. */
+function nameDepth(name, width) {
+  const letters = (width - 8) / 8
+  let [rows, used] = [1, 0]
+  for (const word of name.split(' ')) {
+    if (used && used + 1 + word.length > letters) { rows += 1; used = 0 }
+    used += (used ? 1 : 0) + word.length
+  }
+  return 26 + rows * 19.2
+}
+
 /** Places and lines for a subway map, as plain numbers. A narrow map shows only the endings. */
 export function subwayScene(subway, width) {
   // Saved maps leave out empty fields, so a first stop may have no "from" at all.
@@ -172,10 +183,11 @@ export function subwayScene(subway, width) {
     const beside = turns.filter((item) => item.bottom > stop.y + 20 && item.top < stop.y + 90).map((item) => Math.abs(item.x - stop.x))
     stop.nameWidth = Math.min(NAME_WIDTH, deepest < 3 ? NAME_WIDTH : Math.floor(column) - 8, Math.floor(2 * (Math.min(...beside) - HALF_LINE - 3)))
   })
+  const lowest = Math.max(height, ...visible.filter((stop) => !stop.end).map((stop) => Math.ceil(stop.y + nameDepth(stop.name, stop.nameWidth) + 12)))
   const last = !small && trunk.length ? byId.get(trunk.at(-1).id) : null
   const split = last && Math.min(...turns.filter((item) => item.x > last.x && item.top <= last.y && item.bottom >= last.y).map((item) => item.x))
   return {
-    small, width, height, stops: placed, visible, tracks,
+    small, width, height: lowest, stops: placed, visible, tracks,
     stem: last ? `M${last.x} ${last.y}H${split - Math.min(24, column * .3)}` : null, stemColor: TRUNK,
     start: { ...start, name: hub ? hub.name : subway.parts.length === 1 ? '1 part changed' : `${subway.parts.length} parts changed`, changed: Boolean(hub) },
   }
