@@ -6,6 +6,8 @@ COPY frontend/index.html frontend/vite.config.js frontend/vite.demo.config.js ./
 COPY frontend/src ./src
 COPY frontend/tests ./tests
 COPY frontend/demo ./demo
+# A test compares the icons listed here with the ones the page can draw.
+COPY impactlens/subway_ai.py /impactlens/subway_ai.py
 RUN npm test && npm run build && npm run build:demo
 
 FROM python:3.14-slim AS runtime
