@@ -3,7 +3,7 @@
 import pytest
 
 from impactlens.subway import build_subway, changed_parts
-from impactlens.subway_ai import HARD_WORDS, _environment, _write_files, simplify_words
+from impactlens.subway_ai import HARD_WORDS, _environment, _write_files, answer_shape, simplify_words
 
 SOURCES = {
     "app/tokens.py": "def sign(data):\n    return data\n",
@@ -154,3 +154,75 @@ def test_the_ai_never_receives_keys(monkeypatch):
     for name in ("ANTHROPIC_API_KEY", "GITHUB_TOKEN", "CLAUDECODE"):
         monkeypatch.setenv(name, "secret")
     assert "secret" not in _environment().values()
+
+
+STATS = {"app/cards.py": (
+    "def weekly(rows):\n    return rows\n\n\n"
+    "def weight(child):\n    return weekly(child)\n\n\n"
+    "def height(child):\n    return weekly(child)\n\n\n"
+    "def card(child):\n    return weight(child), height(child)\n"
+)}
+
+
+def stats(*stops, paths=()):
+    """The shape of babybuddy #1160: a changed helper, two changed users of it, and one screen that shows both."""
+    parts = [{"id": f"app/cards.py::{name}", "path": "app/cards.py", "qualname": name, "line_start": line, "impact_paths": [
+        {"source": "target", "symbols": [f"app/cards.py::{step}" for step in path]} for path in paths if path[0] == name]}
+        for name, line in [("weekly", 1), ("weight", 5), ("height", 9)]]
+    starts = [{"id": f"c{number}", "name": f"Part {number}", "say": "It changed."} for number in (1, 2, 3)]
+    return build_subway({"title": "A title", "starts": starts, "stops": list(stops)}, parts, STATS)
+
+
+def test_every_changed_part_that_reaches_an_ending_has_a_line():
+    result = stats(stop("w", "c2", "app/cards.py", "card", name="See weight"), stop("h", "c3", "app/cards.py", "card", name="See height"))
+    assert names(result) == ["Part 2", "See weight", "Part 3", "See height"]
+    assert [item["name"] for item in result["stops"] if item["end"]] == ["See weight", "See height"]
+
+
+def test_an_ending_with_one_name_is_not_drawn_twice():
+    result = stats(stop("w", "c2", "app/cards.py", "card", name="See the card"), stop("h", "c3", "app/cards.py", "card", name="See the card"))
+    assert [item["name"] for item in result["stops"] if item["end"]] == ["See the card"]
+    assert [part["leads_to"] for part in result["parts"]] == [None, None, "See the card"]
+
+
+def test_a_link_impactlens_found_itself_joins_stops_on_the_map():
+    screen = [stop("w", "c2", "app/cards.py", "card", name="See weight"), stop("h", "c3", "app/cards.py", "card", name="See height")]
+    assert not stats(*screen)["parts"][0]["reached"]
+    result = stats(*screen, paths=[("weekly", "weight", "card"), ("weekly", "height")])
+    assert names(result) == ["Part 1", "Part 2", "See weight", "Part 3", "See height"]
+    assert result["parts"][0]["reached"]
+    assert result["stops"][1]["code"] == "return weekly(child)"
+
+
+def test_a_link_impactlens_found_does_not_add_a_stop_the_ai_did_not_name():
+    assert stats(paths=[("weekly", "card")])["stops"] == []
+
+
+def test_a_marker_with_a_web_address_makes_a_page_and_other_markers_do_not():
+    sources = {"app/pages.py": (
+        "def sort(habits):\n    return habits\n\n\n"
+        "@router.get('/export')\ndef export():\n    return sort([])\n\n\n"
+        "@ui.page('/add')\ndef add_page():\n    return sort([])\n\n\n"
+        "@cache.keep('habits')\ndef cached():\n    return sort([])\n"
+    )}
+    part = {"id": "app/pages.py::sort", "path": "app/pages.py", "qualname": "sort", "line_start": 1}
+    stops = [stop(name, "c1", "app/pages.py", name) for name in ("export", "add_page", "cached")]
+    answer = {"title": "A title", "starts": [{"id": "c1", "name": "Sort", "say": "It changed."}], "stops": stops}
+    result = build_subway(answer, [part], sources)
+    assert [item["name"] for item in result["stops"] if item["end"]] == ["Name export", "Name add_page"]
+    assert [item["name"] for item in result["others"]] == ["Name cached"]
+
+
+def test_the_ai_can_only_use_the_names_it_was_given_for_changed_functions():
+    starts = answer_shape(["c1", "c2"])["properties"]["starts"]["items"]["properties"]
+    assert starts["id"]["enum"] == ["c1", "c2"]
+
+
+@pytest.mark.parametrize(("marker", "found"), [("    @property\n", 1), ("    @cached_property\n", 1), ("", 0)])
+def test_a_property_is_used_without_a_call_and_a_method_is_not(marker, found):
+    sources = {"app/event.py": f"class Event:\n{marker}    def slug(self):\n        return 1\n\n\ndef export(event):\n    return event.slug\n"}
+    part = {"id": "app/event.py::Event.slug", "path": "app/event.py", "qualname": "Event.slug", "line_start": 2}
+    answer = {"title": "A title", "starts": [{"id": "c1", "name": "Shorten", "say": "It changed."}],
+              "stops": [stop("a", "c1", "app/event.py", "export")]}
+    result = build_subway(answer, [part], sources)
+    assert (result["dropped"], sum(item["end"] for item in result["stops"])) == (1 - found, found)

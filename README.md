@@ -8,7 +8,7 @@ line of code behind its connection.
 
 [![A train follows colored lines from one changed line to things people do, such as Log in, and then the lines turn red](docs/demo/impactlens-loop.webp)](https://www.youtube.com/watch?v=PAcT2wH04lk)
 
-**[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)** with three real pull requests, nothing to install, or **[watch the 50-second video](https://www.youtube.com/watch?v=PAcT2wH04lk)** (with sound).
+**[Try the live demo](https://jasonorjasor.github.io/ImpactLens/)** with six real pull requests, nothing to install, or **[watch the 50-second video](https://www.youtube.com/watch?v=PAcT2wH04lk)** (with sound).
 
 In a small project, just run every test.
 

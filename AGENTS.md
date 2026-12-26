@@ -50,4 +50,6 @@ Milestones, each with its check:
 8. When a changed file stops parsing, the report lists it under files not analyzed but does not suggest the tests that import it. Suggest them with their own label, not as a former import.
 9. Working-tree comparisons skip a file name that is not valid UTF-8 without a message; commit comparisons list it under files not analyzed.
 10. Follow requests made with FastAPI's test client, such as `client.post("/login/access-token")`, to the route they reach. On template #2105 this connects `test_login.py` to `authenticate()`, which the map now shows as import-only. Match only when the method and full path resolve to one route; score on a newly frozen set.
-11. Show changed lines outside functions (imports, constants, class fields). The map lists those files but not what changed in them.
+11. The subway map can run out of time on a change that upgrades a whole project (linkding #1579 did, twice). Find out what the AI spends the time on before raising the limit.
+12. The subway map does not follow calls through `functools.singledispatch`, so in beets it stops one step before the command a person runs.
+13. Show changed lines outside functions (imports, constants, class fields). The map lists those files but not what changed in them.
