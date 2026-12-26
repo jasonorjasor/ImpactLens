@@ -65,3 +65,15 @@ def test_files_are_still_read_when_the_single_request_fails(partial_clone, downl
     git(clone, "remote", "rename", "origin", "upstream")
     assert function_counts(analyze_commit(clone, older)) == ALL_FILES
     assert downloads() > 1
+
+
+def test_files_of_a_commit_the_clone_already_has_arrive_in_one_download(partial_clone, comparison, downloads, tmp_path):
+    source, _ = comparison
+    # GitHub keeps this index too. With it, a server leaves out files of commits the clone says it has.
+    git(source, "repack", "-a", "-d", "-b")
+    clone = tmp_path / "without_files"
+    git(tmp_path, "clone", "-q", "--no-checkout", "--filter=blob:none", source.as_uri(), str(clone))
+    before = downloads()
+    report = analyze_commit(clone, git(clone, "rev-parse", "HEAD"))
+    assert ALL_FILES.items() <= function_counts(report).items()
+    assert downloads() - before == 1

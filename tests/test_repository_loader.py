@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from impactlens import repository_loader
+from impactlens.git_analyzer import read_python_files
 from impactlens.request_budget import RequestDeadlineExceeded, request_deadline
 from impactlens.repository_loader import (
     RepositoryLoadError,
@@ -222,3 +223,20 @@ def test_git_command_uses_remaining_request_time(monkeypatch):
 
     assert len(seen) == 1
     assert 0 < seen[0] <= 1
+
+
+def test_a_file_name_this_computer_cannot_create_does_not_stop_the_download(monkeypatch, tmp_path):
+    def git(*arguments, **options):
+        return subprocess.run(["git", "-C", str(tmp_path), "-c", "core.protectNTFS=false", *arguments],
+                              check=True, capture_output=True, **options).stdout.decode().strip()
+
+    git("init", "-q")
+    code = git("hash-object", "-w", "--stdin", input=b"def f():\n    return 1\n")
+    # searxng has a file like this one, and Windows does not allow a colon in a name.
+    tree = git("mktree", input=f"100644 blob {code}\tapp.py\n100644 blob {code}\tsearxng.conf:socket\n".encode())
+    commit = git("-c", "user.name=a", "-c", "user.email=a@example.com", "commit-tree", tree, "-m", "one")
+    git("update-ref", "HEAD", commit)
+    monkeypatch.setattr(repository_loader, "normalize_github_url", lambda url: tmp_path.as_uri())
+    with open_repository("https://github.com/owner/name", commit, commit) as repository:
+        assert [path.name for path in repository.iterdir()] == [".git"]
+        assert list(read_python_files(repository, commit)[0]) == ["app.py"]

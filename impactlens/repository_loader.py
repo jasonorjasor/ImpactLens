@@ -204,6 +204,8 @@ def open_repository(location, base_commit=None, target_commit=None, max_bytes=MA
                         "git",
                         "clone",
                         "--no-tags",
+                        # Only Python files are read, and straight from Git, so nothing else is downloaded or unpacked.
+                        "--no-checkout",
                         "--filter=blob:none",
                         repository_url,
                         str(repository),

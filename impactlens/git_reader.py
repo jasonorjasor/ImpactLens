@@ -34,8 +34,9 @@ class AnalysisGitError(RuntimeError):
 
 def run_git(repository, *arguments, binary=False, input_data=None):
     operation = arguments[0] if arguments else "unknown"
-    # Otherwise these commands escape non-English file names in their output.
-    options = ["-c", "core.quotePath=false"] if operation in {"diff", "ls-files"} else []
+    # Otherwise diff and ls-files escape non-English file names, and fetch leaves out files of commits it already has.
+    options = {"diff": ["-c", "core.quotePath=false"], "ls-files": ["-c", "core.quotePath=false"],
+               "fetch": ["-c", "fetch.negotiationAlgorithm=noop"]}.get(operation, [])
     try:
         result = run_git_command(
             ["git", "-C", str(repository), *options, *arguments],

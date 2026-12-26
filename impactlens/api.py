@@ -194,6 +194,7 @@ class SubwayPart(APIModel):
     path: str
     line: int = Field(ge=1)
     reached: bool
+    leads_to: str | None = None
 
 
 class SubwayStop(APIModel):

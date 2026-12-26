@@ -7,11 +7,13 @@ words. Every connection is looked up in the source here, and one that is not the
 import ast
 from dataclasses import dataclass, field
 
+from .domain import split_symbol_id
 from .parsing import decode_python_source
 from .pytest_facts import is_test_path
 
 MODULE = "<module>"
 ENDPOINT_DECORATORS = {"get", "post", "put", "patch", "delete", "route", "api_route", "websocket", "command"}
+PROPERTY_DECORATORS = {"property", "cached_property"}
 
 
 @dataclass
@@ -88,6 +90,13 @@ def _call_lines(file, box, name, same_file):
                 yield value.end_lineno
 
 
+def _is_property(file, qualname):
+    """Whether a function is read like a value, as in event.slug, and not called."""
+    return file is not None and any(
+        getattr(decorator, "attr", getattr(decorator, "id", None)) in PROPERTY_DECORATORS
+        for node in file.functions.get(qualname, []) for decorator in node.decorator_list)
+
+
 def _annotation_lines(file, box, name, same_file):
     bare = _bare_names(file, name, same_file)
     for node in ast.walk(box):
@@ -120,6 +129,8 @@ def _locate(stop, used, sources):
             lines += _call_lines(file, box, used["alias"], same_file)
         else:
             lines += _call_lines(file, box, name, same_file)
+            if _is_property(sources.get(used["path"]), used["qualname"]):
+                lines += [node.end_lineno for node in ast.walk(box) if isinstance(node, ast.Attribute) and node.attr == name]
     if not lines:
         return None
     line = min(lines, key=lambda number: abs(number - stop["line"]))
@@ -128,11 +139,19 @@ def _locate(stop, used, sources):
             "code": file.lines[line - 1].strip()[:200]}
 
 
+def _marks_a_page(decorator):
+    """Whether a decorator names a kind of page, or carries a web address such as "/add"."""
+    if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute):
+        return False
+    first = decorator.args[0] if decorator.args else None
+    return decorator.func.attr in ENDPOINT_DECORATORS or (
+        isinstance(first, ast.Constant) and isinstance(first.value, str) and first.value.startswith("/"))
+
+
 def _is_endpoint(place, sources):
     file = sources.get(place["path"])
     return file is not None and any(
-        isinstance(decorator, ast.Call) and isinstance(decorator.func, ast.Attribute)
-        and decorator.func.attr in ENDPOINT_DECORATORS
+        _marks_a_page(decorator)
         for node in file.find(place["qualname"]) for decorator in getattr(node, "decorator_list", []))
 
 
@@ -172,28 +191,75 @@ def _check(answer, parts, sources):
             saved = places.setdefault(key, {**place, "changed": False, "name": stop["name"], "icon": None})
             saved["icon"] = saved["icon"] or stop["icon"]
             uses.setdefault(key, {})
-            uses[known[stop["from"]]].setdefault(key, {"say": stop["say"], "line": place["line"], "code": place["code"]})
+            uses[known[stop["from"]]].setdefault(key, {
+                "name": stop["name"], "say": stop["say"], "line": place["line"], "code": place["code"]})
         ready = [stop for stop in waiting if stop["from"] in known]
+    _add_traced_links(parts, places, uses, sources)
     return places, uses, dropped + len(waiting)
 
 
+def _add_traced_links(parts, places, uses, sources):
+    """Join stops the AI named with calls ImpactLens traced itself, in case the AI missed the link."""
+    for part in parts:
+        for path in part.get("impact_paths", []):
+            if path["source"] != "target":
+                continue
+            keys = [split_symbol_id(symbol) for symbol in path["symbols"]]
+            for used, user in zip(keys, keys[1:]):
+                if used not in places or user not in places or user in uses[used]:
+                    continue
+                stop = {"file": user[0], "function": user[1], "line": places[user]["line"]}
+                place = _locate(stop, places[used], sources)
+                if place:
+                    uses[used][user] = {"name": places[user]["name"], "say": "It uses the stop before it.",
+                                        "line": place["line"], "code": place["code"]}
+
+
+def _routes_from(start, uses):
+    """The shortest route from a stop to everything it leads to. Each stop is extended once, so a circle ends."""
+    routes, queue = {start: [start]}, [start]
+    while queue:
+        last = queue.pop(0)
+        for key in uses[last]:
+            if key not in routes:
+                routes[key] = [*routes[last], key]
+                queue.append(key)
+    return routes
+
+
+def _ending_name(route, places, uses):
+    return uses[route[-2]][route[-1]]["name"] if len(route) > 1 else places[route[-1]]["name"]
+
+
 def _routes_to_endings(places, uses, endings):
-    """One route to each ending: the one through the most changed code, then the shortest."""
-    best = {}
-    for start in (key for key, place in places.items() if place["changed"]):
-        # Each stop is extended once per start, so a large map cannot grow without end.
-        reached, queue = {start}, [[start]]
-        while queue:
-            route = queue.pop(0)
-            if route[-1] in endings:
-                rank = (-sum(places[key]["changed"] for key in route), len(route))
-                if route[-1] not in best or rank < best[route[-1]][0]:
-                    best[route[-1]] = (rank, route)
-            for key in uses[route[-1]]:
-                if key not in reached:
-                    reached.add(key)
-                    queue.append([*route, key])
-    return [best[key][1] for key in endings if key in best]
+    """A route to each ending: the one through the most changed code, then the shortest.
+
+    A changed part that is on none of them gets a route of its own, if the AI named its ending differently.
+    """
+    def rank(route):
+        return -sum(places[key]["changed"] for key in route), len(route)
+
+    changed = [key for key, place in places.items() if place["changed"]]
+    reach = {key: _routes_from(key, uses) for key in changed}
+    drawn = [min(found, key=rank) for ending in endings
+             if (found := [routes[ending] for routes in reach.values() if ending in routes])]
+    for part in changed:
+        onward = [reach[part][ending] for ending in endings if ending in reach[part]]
+        if not onward or any(part in route for route in drawn):
+            continue
+        onward = min(onward, key=rank)
+        before = [routes[part] for routes in reach.values() if part in routes and not set(routes[part][:-1]) & set(onward)]
+        route = [*min(before, key=rank), *onward[1:]]
+        name = _ending_name(route, places, uses)
+        if name not in {_ending_name(other, places, uses) for other in drawn if other[-1] == route[-1]}:
+            drawn.append(route)
+    return drawn
+
+
+def _shared_ending(part, places, uses, endings):
+    """Where a changed part leads when its line would only repeat one already on the map."""
+    routes = _routes_from(part, uses)
+    return next(_ending_name(routes[key], places, uses) for key in endings if key in routes)
 
 
 def _leading_to(endings, uses):
@@ -213,13 +279,15 @@ def _draw(routes, places, uses):
             if prefix in drawn:
                 continue
             place, use = places[key], uses[route[index - 1]][key] if index else None
+            end = index == len(route) - 1
             drawn[prefix] = f"s{len(drawn)}"
             stops.append({
                 "id": drawn[prefix], "from": drawn[prefix[:-1]] if index else None,
-                "name": place["name"], "changed": place["changed"], "did": place.get("did"),
+                "name": _ending_name(route, places, uses) if end and not place["changed"] else place["name"],
+                "changed": place["changed"], "did": place.get("did"),
                 "say": use["say"] if use else place["did"], "path": place["path"],
                 "line": use["line"] if use else place["line"], "code": use["code"] if use else None,
-                "icon": place["icon"], "end": index == len(route) - 1,
+                "icon": place["icon"], "end": end,
             })
     return stops
 
@@ -235,9 +303,11 @@ def build_subway(answer, parts, sources):
     people = [key for key in endings if key in pages] or endings
     routes = _routes_to_endings(places, uses, people)
     reached = _leading_to(people, uses)
+    on_a_line = {key for route in routes for key in route}
     return {
         "title": answer["title"],
-        "parts": [{"name": place["name"], "did": place["did"], "path": place["path"], "line": place["line"], "reached": key in reached}
+        "parts": [{"name": place["name"], "did": place["did"], "path": place["path"], "line": place["line"], "reached": key in reached,
+                   "leads_to": _shared_ending(key, places, uses, people) if key in reached and key not in on_a_line else None}
                   for key, place in places.items() if place["changed"]],
         "stops": _draw(routes, places, uses),
         "others": [{"name": places[key]["name"], "path": places[key]["path"], "line": places[key]["line"]}

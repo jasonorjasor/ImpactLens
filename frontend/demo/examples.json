@@ -5,6 +5,21 @@
     "title": "One line, 18 test files"
   },
   {
+    "id": "shopping-list",
+    "url": "https://github.com/mealie-recipes/mealie/pull/9371",
+    "title": "A shopping list fix"
+  },
+  {
+    "id": "baby-growth",
+    "url": "https://github.com/babybuddy/babybuddy/pull/1160",
+    "title": "A baby tracker fix"
+  },
+  {
+    "id": "music-genres",
+    "url": "https://github.com/beetbox/beets/pull/7165",
+    "title": "A music library fix"
+  },
+  {
     "id": "login-timing",
     "url": "https://github.com/fastapi/full-stack-fastapi-template/pull/2105",
     "title": "A security fix to login"

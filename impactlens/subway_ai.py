@@ -22,7 +22,8 @@ MODEL = "claude-haiku-5-5"
 AI_TIMEOUT_SECONDS = 280
 MAX_DIFF_CHARACTERS = 200_000
 MAX_PARTS = 40
-ICONS = ["person", "key", "lock", "mail", "link", "list", "edit", "trash", "shield", "page", "gear", "bell"]
+ICONS = ["person", "key", "lock", "mail", "link", "list", "edit", "trash", "shield", "page", "gear", "bell",
+         "cart", "calendar", "chart", "music", "download", "send"]
 
 
 class SubwayError(RuntimeError):
@@ -34,13 +35,17 @@ def _object(properties):
 
 
 _TEXT, _NUMBER = {"type": "string"}, {"type": "integer"}
-ANSWER = _object({
-    "title": _TEXT,
-    "starts": {"type": "array", "items": _object({"id": _TEXT, "name": _TEXT, "say": _TEXT})},
-    "stops": {"type": "array", "items": _object({
-        "id": _TEXT, "from": _TEXT, "name": _TEXT, "say": _TEXT, "file": _TEXT, "line": _NUMBER, "function": _TEXT,
-        "icon": {"type": "string", "enum": ICONS}})},
-})
+
+def answer_shape(ids):
+    """The answer the AI must give. It can only use the given ids for the changed functions."""
+    return _object({
+        "title": _TEXT,
+        "starts": {"type": "array", "items": _object({
+            "id": {"type": "string", "enum": ids}, "name": _TEXT, "say": _TEXT})},
+        "stops": {"type": "array", "items": _object({
+            "id": _TEXT, "from": _TEXT, "name": _TEXT, "say": _TEXT, "file": _TEXT, "line": _NUMBER, "function": _TEXT,
+            "icon": {"type": "string", "enum": ICONS}})},
+    })
 
 PROMPT = """You are in a folder with a project's Python files. This change was just made to it:
 
@@ -66,8 +71,11 @@ Leave out tests, examples, and docs. Only list a use you have seen in the code. 
 Words. A 7-year-old reads them aloud, so use only words a child says at home.
 name: 2 to 5 words for what it does, starting with a verb. The last stop of a line names what a person using the
 app does, like "Reset a password" or "Log in". Give different functions different names.
+When one function uses several stops or starts for different things, name each use for its own thing, like "See the weight"
+and "See the height".
 say: one short sentence. For a stop, why it needs the thing before it. For a start, what is different now. Do not
 say that anything is broken.
+icon: the picture that fits the name best. Use page when none fits, and the same icon for stops that are alike.
 title: 3 to 7 words for what the change does for people, like "Keep login emails secret".
 Words to swap: token, JWT, code or credential -> pass. Authenticate -> check who you are. Response -> answer.
 Template -> letter with blanks. Database -> list of people, or what it holds. Admin or superuser -> boss.
@@ -163,6 +171,6 @@ def draw_subway(repository, base_commit, target_commit, *, ask=ask_claude, **imp
                        for number, part in enumerate(parts, start=1))
     with tempfile.TemporaryDirectory(prefix="impactlens-ai-") as folder:
         _write_files(folder, sources)
-        answer = ask(PROMPT.format(diff=diff, parts=listed), folder, ANSWER)
+        answer = ask(PROMPT.format(diff=diff, parts=listed), folder, answer_shape([f"c{number}" for number in range(1, len(parts) + 1)]))
         answer = simplify_words(answer, lambda prompt, schema: ask(prompt, folder, schema))
     return build_subway(answer, parts, sources)
