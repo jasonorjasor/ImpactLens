@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SourceLocation } from './SourceEvidence.jsx'
 import { endingsOf, everyStep, lineThrough, subwayScene, trainPath } from './subwayScene.js'
+import { hasSeenTutorial, rememberTutorial, tutorialSteps } from './tutorial.js'
 
 const ICONS = {
   start: 'M14.5 6.5a4 4 0 0 0-5.3 5.2L3.500 17.400a2.200 2.200 0 0 0 3.100 3.100l5.700-5.700a4 4 0 0 0 5.200-5.300l-2.600 2.600-2.600-.5-.5-2.600z',
@@ -39,7 +40,7 @@ function ItemList({ items, report }) {
   ))}</ul>
 }
 
-function Panel({ subway, scene, selected, broken, report, onShowTests }) {
+function Panel({ subway, scene, selected, broken, report, pointed, onShowTests }) {
   const stop = scene.stops.find((item) => item.id === selected)
   if (stop) return <>
     <h3>{stop.name}</h3>
@@ -61,15 +62,30 @@ function Panel({ subway, scene, selected, broken, report, onShowTests }) {
     <ItemList items={subway.parts.filter((part) => part.reached)} report={report} />
     {apart.length > 0 && <><h4>Changed, but no line to something people do was found</h4><ItemList items={apart} report={report} /></>}
     {subway.others?.length > 0 && <><h4>Other code that uses the change</h4><ItemList items={subway.others} report={report} /></>}
-    {first && <p>Test to run first: <code>{first.path}</code> <button type="button" className="subway-tests" onClick={onShowTests}>See the tests</button></p>}
+    {first && <p className={pointed ? 'is-pointed' : undefined}>Test to run first: <code>{first.path}</code> <button type="button" className="subway-tests" onClick={onShowTests}>See the tests</button></p>}
   </>
+}
+
+function Tutorial({ steps, at, onNext, onClose }) {
+  const step = steps[at]
+  const last = at === steps.length - 1
+  return (
+    <section className="subway-tutorial" aria-label="Tutorial">
+      <p aria-live="polite"><small>{at + 1} of {steps.length}</small> {step.text}</p>
+      {!last && <button type="button" className="subway-skip" onClick={onClose}>Skip</button>}
+      <button type="button" onClick={onNext}>{last ? 'Done' : step.doIt ? 'Show me' : 'Next'}</button>
+    </section>
+  )
 }
 
 export function SubwayMap({ subway, report, onShowTests }) {
   const box = useRef(null)
+  const whole = useRef(null)
   const [width, setWidth] = useState(1100)
   const [selected, setSelected] = useState(null)
   const [broken, setBroken] = useState(false)
+  const steps = tutorialSteps(Boolean(report.test_suggestions?.length))
+  const [at, setAt] = useState(() => (hasSeenTutorial() ? null : 0))
   useEffect(() => {
     const watcher = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)))
     watcher.observe(box.current)
@@ -78,20 +94,44 @@ export function SubwayMap({ subway, report, onShowTests }) {
   const scene = subwayScene(subway, width)
   const lit = scene.stops.some((stop) => stop.id === selected) ? lineThrough(scene.stops, selected) : null
   const dim = (id) => (lit && !lit.has(id) ? ' is-dim' : '')
-  const choose = (id) => setSelected(selected === id ? null : id)
+  const now = scene.stops.length > 0 ? steps[at]?.id : undefined
+  const pointed = (...ids) => (ids.includes(now) ? ' is-pointed' : '')
+  const goTo = (next) => {
+    if (next >= steps.length) { rememberTutorial(); setAt(null); return }
+    const { id } = steps[next]
+    if (id !== 'why') setSelected(null)
+    setBroken(id === 'could')
+    setAt(next)
+  }
+  const choose = (id) => {
+    if (now === 'pick' && scene.stops.some((stop) => stop.id === id && stop.end)) goTo(at + 1)
+    setSelected(selected === id ? null : id)
+  }
+  const next = () => (now === 'pick' ? choose(endingsOf(scene.stops)[0].id) : goTo(at + 1))
+  const pressBreak = () => {
+    if (now === 'break') { goTo(at + 1); return }
+    setBroken(!broken)
+    setSelected(null)
+  }
+  useEffect(() => {
+    if (at > 0) whole.current.querySelector('.is-pointed')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [at])
   // Lines share their first stretch, so the lit ones are drawn last.
   const tracks = [...scene.tracks].sort((a, b) => Number(!dim(a.id)) - Number(!dim(b.id)))
   return (
-    <div className={`subway${scene.small ? ' is-small' : ''}${broken ? ' is-broken' : ''}`}
+    <div ref={whole} className={`subway${scene.small ? ' is-small' : ''}${broken ? ' is-broken' : ''}`}
       onKeyDown={(event) => { if (event.key === 'Escape') setSelected(null) }}>
       <div className="subway-top">
         <div>
           <h3 className="subway-title">{subway.title}</h3>
           {scene.stops.length > 0 && <p>Follow a color from the change to something people do. {scene.visible.some((stop) => stop.changed && !stop.end) ? 'Filled dots changed too. ' : ''}Pick any stop.</p>}
         </div>
-        {scene.stops.length > 0 && <button type="button" className="subway-break" aria-pressed={broken}
-          onClick={() => { setBroken(!broken); setSelected(null) }}>{broken ? 'Put it back' : 'What if it breaks?'}</button>}
+        {scene.stops.length > 0 && <div className="subway-actions">
+          {!now && <button type="button" className="subway-how" onClick={() => goTo(0)}>How to read this</button>}
+          <button type="button" className={`subway-break${pointed('break')}`} aria-pressed={broken} onClick={pressBreak}>{broken ? 'Put it back' : 'What if it breaks?'}</button>
+        </div>}
       </div>
+      {now && <Tutorial steps={steps} at={at} onNext={next} onClose={() => goTo(steps.length)} />}
       <div className="subway-map" ref={box} style={{ height: scene.height }} role="group" aria-label="Subway map">
         <svg aria-hidden="true">
           {tracks.map((track) => <path key={track.id} className={`subway-track${dim(track.id)}`} d={track.d}
@@ -100,22 +140,22 @@ export function SubwayMap({ subway, report, onShowTests }) {
           {lit && !broken && <circle key={selected} className="subway-train" r={scene.small ? 9 : 12}
             style={{ offsetPath: `path("${trainPath(scene, selected)}")` }} />}
         </svg>
-        <button type="button" className="subway-stop is-start" aria-pressed={selected === 'start'} onClick={() => choose('start')}
+        <button type="button" className={`subway-stop is-start${pointed('start')}`} aria-pressed={selected === 'start'} onClick={() => choose('start')}
           style={{ left: scene.start.x, top: scene.start.y }}>
           <span className="subway-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS.start} /></svg></span>
           <span className="subway-name">{unbroken(scene.start.name)}{scene.start.changed && <small>changed</small>}</span>
         </button>
         {scene.visible.map((stop) => (
           <button key={stop.id} type="button" aria-pressed={selected === stop.id} onClick={() => choose(stop.id)}
-            className={`subway-stop${stop.end ? ' is-end' : ''}${stop.changed ? ' is-changed' : ''}${dim(stop.id)}`}
+            className={`subway-stop${stop.end ? ' is-end' : ''}${stop.changed ? ' is-changed' : ''}${dim(stop.id)}${stop.end ? pointed('pick', 'could') : ''}`}
             style={{ left: stop.x, top: stop.y, '--line': stop.color, '--step': stop.end ? 3 : 1 }}>
             <span className="subway-dot">{stop.end && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[stop.icon] || ICONS.page} /></svg>}</span>
             <span className="subway-name" style={{ maxWidth: stop.nameWidth }}>{unbroken(stop.name)}{stop.end && stop.changed && <small>changed too</small>}</span>
           </button>
         ))}
       </div>
-      <section className="subway-panel" aria-live="polite">
-        <Panel subway={subway} scene={scene} selected={selected} broken={broken} report={report} onShowTests={onShowTests} />
+      <section className={`subway-panel${pointed('why')}`} aria-live="polite">
+        <Panel subway={subway} scene={scene} selected={selected} broken={broken} report={report} pointed={now === 'test'} onShowTests={onShowTests} />
       </section>
       <p className="subway-note">An AI found and named the stops. ImpactLens checked that each connection is in the code. {subway.dropped > 0 && 'It left out some that it could not confirm, so a line may stop early. '}The AI can miss a stop or choose a wrong name, and a stop could be affected, not proven broken.</p>
     </div>
