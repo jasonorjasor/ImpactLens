@@ -5,6 +5,17 @@
 .subway .subway-break { margin: 0; padding: 9px 22px; border: 3px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 700; }
 .subway .subway-break:hover:not(:disabled) { background: #f1f1ee; }
 .subway .subway-break[aria-pressed="true"], .subway .subway-break[aria-pressed="true"]:hover { background: var(--ink); color: #fff; }
+.subway-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.subway .subway-how, .subway .subway-how:hover, .subway .subway-skip, .subway .subway-skip:hover { margin: 0; padding: 6px 0; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.subway-tutorial { position: sticky; top: 10px; z-index: 3; display: flex; align-items: center; gap: 12px 22px; margin: 18px 0 0; padding: 14px 16px 14px 22px; border-radius: 18px; background: var(--ink); color: #fff; }
+.subway-tutorial p { flex: 1; margin: 0; font-size: 19px; font-weight: 600; line-height: 1.35; }
+.subway-tutorial small { display: block; font-size: 14px; font-weight: 400; opacity: .75; }
+.subway .subway-tutorial button:last-child, .subway .subway-tutorial button:last-child:hover { margin: 0; padding: 9px 22px; border: 0; border-radius: 99px; background: #fff; color: var(--ink); font-weight: 700; }
+.subway .subway-tutorial button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.is-pointed { scroll-margin: 130px 0 40px; }
+.is-pointed.subway-stop .subway-dot, .is-pointed.subway-break, .is-pointed.subway-panel, .subway-panel p.is-pointed { animation: subway-point 1.4s ease-in-out infinite; }
+.subway-panel p.is-pointed { width: fit-content; padding: 10px 14px; border-radius: 12px; background: #ffd23f; }
+@keyframes subway-point { from, to { box-shadow: 0 0 0 5px #ffd23f; } 50% { box-shadow: 0 0 0 12px #ffd23f; } }
 .subway-map { position: relative; margin: 18px 0 12px; }
 .subway-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .subway-track { fill: none; stroke: var(--line); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
@@ -34,7 +45,7 @@
 .subway-panel { min-height: 190px; padding: 22px 26px; border-radius: 18px; background: #f1f1ee; }
 .subway-panel h3 { margin: 0 0 10px; font-size: 22px; font-weight: 750; line-height: 1.2; }
 .subway-panel h4 { margin: 22px 0 8px; font-size: 16px; font-weight: 700; }
-.subway-panel p { max-width: 70ch; margin: 0 0 14px; }
+.subway-panel p { max-width: 70ch; margin: 0 0 14px; overflow-wrap: anywhere; }
 .subway-panel ul + p { margin: 20px 0 0; }
 .subway-panel ul, .subway-panel ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px 26px; margin: 0; padding: 0; list-style: none; }
 .subway-panel li { min-width: 0; }
@@ -55,5 +66,8 @@
 .is-small .is-start .subway-dot { width: 72px; height: 72px; }
 .is-small .is-end .subway-name { max-width: 160px; font-size: 17px; }
 .is-small .is-start .subway-name { top: 50%; left: calc(100% + 12px); max-width: 190px; transform: translateY(-50%); text-align: left; }
+.is-small .is-pointed { scroll-margin-top: 200px; }
+.is-small .subway-tutorial { flex-wrap: wrap; }
+.is-small .subway-tutorial p { flex-basis: 100%; font-size: 17px; }
 .is-small .subway-panel { padding: 18px; }
-@media (prefers-reduced-motion: reduce) { .subway * { transition: none; } .subway-train { display: none; } }
+@media (prefers-reduced-motion: reduce) { .subway * { transition: none; } .subway .is-pointed, .subway .is-pointed .subway-dot { animation: none; box-shadow: 0 0 0 7px #ffd23f; } .subway-train { display: none; } }
