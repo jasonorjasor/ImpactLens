@@ -87,7 +87,7 @@ export function SubwayMap({ subway, report, onShowTests }) {
       <div className="subway-top">
         <div>
           <h3 className="subway-title">{subway.title}</h3>
-          <p>Follow a color from the change to something people do. {scene.visible.some((stop) => stop.changed && !stop.end) ? 'Filled dots changed too. ' : ''}Pick any stop.</p>
+          {scene.stops.length > 0 && <p>Follow a color from the change to something people do. {scene.visible.some((stop) => stop.changed && !stop.end) ? 'Filled dots changed too. ' : ''}Pick any stop.</p>}
         </div>
         {scene.stops.length > 0 && <button type="button" className="subway-break" aria-pressed={broken}
           onClick={() => { setBroken(!broken); setSelected(null) }}>{broken ? 'Put it back' : 'What if it breaks?'}</button>}

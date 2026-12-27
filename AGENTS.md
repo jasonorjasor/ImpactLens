@@ -53,3 +53,4 @@ Milestones, each with its check:
 11. The subway map can run out of time on a change that upgrades a whole project (linkding #1579 did, twice). Find out what the AI spends the time on before raising the limit.
 12. The subway map does not follow calls through `functools.singledispatch`, so in beets it stops one step before the command a person runs.
 13. Show changed lines outside functions (imports, constants, class fields). The map lists those files but not what changed in them.
+14. calibre (1,625 Python files) passes the 120-second limit. The time is spread over every analysis step, so measure before choosing what to speed up.

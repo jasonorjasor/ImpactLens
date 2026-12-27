@@ -58,6 +58,10 @@ class _Sources:
                 self.files[path] = None
         return self.files[path]
 
+    def is_function(self, key):
+        path, qualname = key
+        return any(not isinstance(node, ast.ClassDef) for node in self.get(path).functions.get(qualname, []))
+
 
 def _bare_names(file, name, same_file):
     """The names this file can use for a function without a dot before them."""
@@ -82,12 +86,74 @@ def _used_values(node):
         yield from node.decorator_list
 
 
-def _call_lines(file, box, name, same_file):
+def _walk(box):
+    """Everything in a function or class. For a whole file, only the code outside functions."""
+    pending = [box]
+    while pending:
+        node = pending.pop()
+        yield node
+        if isinstance(box, ast.Module) and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            pending += [*node.decorator_list, node.args]
+        else:
+            pending += ast.iter_child_nodes(node)
+
+
+def _handed_on(node):
+    """Names a statement passes on without calling them, as in ``steps = [send]`` or ``send.delay()``."""
+    if isinstance(node, (ast.Assign, ast.AnnAssign, ast.Return)):
+        yield node.value
+    elif isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        yield from node.elts
+    elif isinstance(node, ast.Dict):
+        yield from node.values
+    elif isinstance(node, ast.IfExp):
+        yield from (node.body, node.orelse)
+    elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        yield node.func.value
+
+
+def _call_lines(file, box, name, same_file, making=False):
+    """Lines that use ``name``. ``making`` is for a class, where only creating one counts."""
     bare = _bare_names(file, name, same_file)
-    for node in ast.walk(box):
+    if making:
+        bare |= {child for child, nodes in file.functions.items() for node in nodes
+                 if isinstance(node, ast.ClassDef) and f"{child}.__init__" not in file.functions
+                 and any(isinstance(base, ast.Name) and base.id in bare for base in node.bases)}
+    variables = {getattr(node, "id", getattr(node, "arg", None)) for node in ast.walk(box)
+                 if isinstance(node, ast.arg) or isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)}
+    for node in _walk(box):
         for value in _used_values(node):
             if (isinstance(value, ast.Name) and value.id in bare) or (isinstance(value, ast.Attribute) and value.attr == name):
                 yield value.end_lineno
+        for value in _handed_on(node):
+            if isinstance(value, ast.Name) and value.id in bare - variables and not (making and isinstance(node, ast.Call)):
+                yield value.end_lineno
+
+
+def _method_lines(box, qualname, function):
+    """Lines that hand on a method without calling it: ``Button.press``, or ``self.press`` inside Button."""
+    owner, _, name = qualname.rpartition(".")
+    holders = {owner.split(".")[-1]} | ({"self", "cls"} if function.startswith(f"{owner}.") else set())
+    for node in _walk(box):
+        for value in _handed_on(node):
+            if isinstance(value, ast.Attribute) and value.attr == name and isinstance(value.value, ast.Name) and value.value.id in holders:
+                yield value.end_lineno
+
+
+def _reached_through(file, qualname):
+    """The function other code calls to get ``qualname``: the outermost one it is defined inside."""
+    names = qualname.split(".")
+    for end in range(1, len(names)):
+        outer = ".".join(names[:end])
+        if any(not isinstance(node, ast.ClassDef) for node in file.functions.get(outer, [])):
+            return outer
+    return qualname
+
+
+def _marked_function(file, line):
+    """The function whose decorator is on this line."""
+    return next((name for name, nodes in file.functions.items() for node in nodes for decorator in node.decorator_list
+                 if decorator.lineno <= line <= decorator.end_lineno), None)
 
 
 def _is_property(file, qualname):
@@ -116,11 +182,13 @@ def _assigned_name(file, line):
 def _locate(stop, used, sources):
     """The stop with the line that uses ``used``, or None when the source has no such line."""
     path = stop["file"].replace("\\", "/").removeprefix("./")
-    file = sources.get(path)
+    file, used_file = sources.get(path), sources.get(used["path"])
     if file is None or is_test_path(path):
         return None
     names = used["qualname"].split(".")
-    name = names[-2] if names[-1] == "__init__" and len(names) > 1 else names[-1]
+    making = names[-1] == "__init__" and len(names) > 1
+    name = names[-2] if making else names[-1]
+    outer = _reached_through(used_file, used["qualname"]) if used_file else used["qualname"]
     same_file = path == used["path"]
     lines = []
     for box in file.find(stop["function"]):
@@ -128,14 +196,18 @@ def _locate(stop, used, sources):
             lines += _annotation_lines(file, box, used["alias"], same_file)
             lines += _call_lines(file, box, used["alias"], same_file)
         else:
-            lines += _call_lines(file, box, name, same_file)
-            if _is_property(sources.get(used["path"]), used["qualname"]):
+            lines += _call_lines(file, box, name, same_file, making)
+            lines += _method_lines(box, used["qualname"], stop["function"] if same_file else "")
+            if outer not in (used["qualname"], stop["function"]):
+                lines += _call_lines(file, box, outer.split(".")[-1], same_file)
+            if _is_property(used_file, used["qualname"]):
                 lines += [node.end_lineno for node in ast.walk(box) if isinstance(node, ast.Attribute) and node.attr == name]
     if not lines:
         return None
     line = min(lines, key=lambda number: abs(number - stop["line"]))
     alias = _assigned_name(file, line) if stop["function"] == MODULE else None
-    return {"path": path, "qualname": alias or stop["function"], "alias": alias, "line": line,
+    marked = _marked_function(file, line) if stop["function"] == MODULE else None
+    return {"path": path, "qualname": alias or marked or stop["function"], "alias": alias, "line": line,
             "code": file.lines[line - 1].strip()[:200]}
 
 
@@ -300,7 +372,8 @@ def build_subway(answer, parts, sources):
     uses = {key: {} if key in pages else users for key, users in uses.items()}
     used_by_change = {key for users in uses.values() for key in users}
     endings = [key for key in places if not uses[key] and (key in used_by_change or key in pages)]
-    people = [key for key in endings if key in pages] or endings
+    # Code outside functions only connects things, so it is an ending when there is no other.
+    people = [key for key in endings if sources.is_function(key)] or endings
     routes = _routes_to_endings(places, uses, people)
     reached = _leading_to(people, uses)
     on_a_line = {key for route in routes for key in route}

@@ -70,7 +70,9 @@ Leave out tests, examples, and docs. Only list a use you have seen in the code. 
 
 Words. A 7-year-old reads them aloud, so use only words a child says at home.
 name: 2 to 5 words for what it does, starting with a verb. The last stop of a line names what a person using the
-app does, like "Reset a password" or "Log in". Give different functions different names.
+app does, like "Reset a password" or "Log in", when its own code shows that. When the code does the same for many
+things, or runs by itself, name what it does for all of them, like "Check every order". Never pick one example.
+Give different functions different names.
 When one function uses several stops or starts for different things, name each use for its own thing, like "See the weight"
 and "See the height".
 say: one short sentence. For a stop, why it needs the thing before it. For a start, what is different now. Do not

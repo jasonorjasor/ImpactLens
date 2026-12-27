@@ -2,6 +2,7 @@
 
 import pytest
 
+from impactlens import git_analyzer
 from impactlens.api import AnalyzeResponse
 from impactlens.git_analyzer import analyze_change
 
@@ -26,6 +27,17 @@ def test_a_clear_import_root_is_used_and_reported(comparison):
     assert {key: value for key, value in report.items() if key != "import_root_detected"} == analyze_change(
         repository, base, head, import_root="backend")
     assert [item["path"] for item in report["test_suggestions"]] == ["backend/tests/test_api.py"]
+
+
+def test_a_large_project_is_fully_read_once_to_find_the_folder(comparison, monkeypatch):
+    # Reading calibre's 1,625 files takes over a minute, so doing it twice passed the time limit.
+    repository, commit = comparison
+    base, head = commit(SOURCES), commit(CHANGE)
+    read = []
+    real = git_analyzer.analyze_sources
+    monkeypatch.setattr(git_analyzer, "analyze_sources", lambda *args, **options: read.append(options) or real(*args, **options))
+    assert analyze_change(repository, base, head, detect_import_root=True)["import_root"] == "backend"
+    assert read == [{"import_root": "backend"}]
 
 
 SRC_LAYOUT = {

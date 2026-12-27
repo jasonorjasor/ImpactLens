@@ -130,6 +130,7 @@ test('a map with no lines still says what changed', async () => {
   const html = await renderComponent('/src/App.jsx', 'Report', { report, initialView: 'subway' })
   assert.match(html, /no line to something people do was found/)
   assert.doesNotMatch(html, /What if it breaks/)
+  assert.doesNotMatch(html, /Pick any stop/)
 })
 
 test('the subway view is offered only when it can be shown', async () => {
@@ -187,4 +188,14 @@ test('a short map keeps every step, and one that cannot fit shows only its endin
   const scene = subwayScene(branching, 1100)
   assert.ok(scene.small)
   assert.ok(scene.visible.every((item) => item.end))
+})
+
+test('the lowest name on a narrow column stays inside the map', () => {
+  const map = { ...long, stops: long.stops.map((item) => ({ ...item, name: 'Collect everybody waiting downstairs' })) }
+  for (const width of [900, 1100]) {
+    const scene = subwayScene(map, width)
+    const lowest = scene.visible.filter((item) => !item.end).reduce((a, b) => (b.y > a.y ? b : a))
+    assert.ok(lowest.nameWidth < 120, 'each long word needs a row of its own')
+    assert.ok(scene.height >= lowest.y + 22 + 4 * 19.2, `four rows end below the map at ${width}`)
+  }
 })

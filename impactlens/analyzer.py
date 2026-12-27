@@ -27,6 +27,22 @@ def find_python_files(root):
             yield path
 
 
+def read_imports(source_by_path):
+    """Only what each file imports: enough to find the import root without a full analysis."""
+    files = []
+    for path, source in source_by_path.items():
+        check_deadline()
+        module = module_name(path)
+        try:
+            imports = extract_imports(ast.parse(decode_python_source(source)))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        for item in imports:
+            item["resolved_module"] = resolve_import_module(item["module"], module, path.endswith("__init__.py"))
+        files.append({"path": path, "module": module, "imports": imports})
+    return files
+
+
 def analyze_sources(source_by_path, *, import_root=None):
     files = []
     errors = []

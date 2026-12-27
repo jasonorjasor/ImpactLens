@@ -203,14 +203,15 @@ def test_a_marker_with_a_web_address_makes_a_page_and_other_markers_do_not():
         "def sort(habits):\n    return habits\n\n\n"
         "@router.get('/export')\ndef export():\n    return sort([])\n\n\n"
         "@ui.page('/add')\ndef add_page():\n    return sort([])\n\n\n"
-        "@cache.keep('habits')\ndef cached():\n    return sort([])\n"
+        "@cache.keep('habits')\ndef cached():\n    return sort([])\n\n\n"
+        "def menu():\n    return export(), add_page(), cached()\n"
     )}
     part = {"id": "app/pages.py::sort", "path": "app/pages.py", "qualname": "sort", "line_start": 1}
     stops = [stop(name, "c1", "app/pages.py", name) for name in ("export", "add_page", "cached")]
+    stops += [stop(f"menu {name}", name, "app/pages.py", "menu") for name in ("export", "add_page", "cached")]
     answer = {"title": "A title", "starts": [{"id": "c1", "name": "Sort", "say": "It changed."}], "stops": stops}
     result = build_subway(answer, [part], sources)
-    assert [item["name"] for item in result["stops"] if item["end"]] == ["Name export", "Name add_page"]
-    assert [item["name"] for item in result["others"]] == ["Name cached"]
+    assert [item["name"] for item in result["stops"] if item["end"]] == ["Name export", "Name add_page", "Name menu cached"]
 
 
 def test_the_ai_can_only_use_the_names_it_was_given_for_changed_functions():
@@ -226,3 +227,101 @@ def test_a_property_is_used_without_a_call_and_a_method_is_not(marker, found):
               "stops": [stop("a", "c1", "app/event.py", "export")]}
     result = build_subway(answer, [part], sources)
     assert (result["dropped"], sum(item["end"] for item in result["stops"])) == (1 - found, found)
+
+
+def used_in(source, function, qualname="send", line=1):
+    """Whether a use of ``qualname`` in app/mail.py is found in ``function`` of app/shop.py."""
+    part = {"id": f"app/mail.py::{qualname}", "path": "app/mail.py", "qualname": qualname, "line_start": 1}
+    mail = (
+        "def send(user):\n    return user\n\n\n"
+        "def guard(limit):\n    def wrap(function):\n        def check():\n            return function()\n        return check\n    return wrap\n\n\n"
+        "class Button:\n    def __init__(self):\n        pass\n\n    def press(self):\n        pass\n"
+    )
+    answer = {"title": "A title", "starts": [], "stops": [stop("a", "c1", "app/shop.py", function, line)]}
+    return build_subway(answer, [part], {"app/mail.py": mail.encode(), "app/shop.py": source.encode()})
+
+
+@pytest.mark.parametrize("line", [
+    "writer = send if user else print\n    writer(user)",
+    "steps = [send, print]\n    return steps",
+    "steps = {'mail': send}\n    return steps",
+    "return send",
+    "return run(user, [send])",
+])
+def test_a_function_handed_on_by_name_is_a_use(line):
+    result = used_in(f"from .mail import send\n\n\ndef buy(user):\n    {line}\n", "buy")
+    assert result["dropped"] == 0
+    assert "send" in result["stops"][1]["code"]
+
+
+@pytest.mark.parametrize("line", ["total = user.send", "send = 1", "return user.send", "return [user.send]"])
+def test_a_value_that_only_shares_the_name_is_not_a_use(line):
+    assert used_in(f"def buy(user):\n    {line}\n", "buy")["dropped"] == 1
+
+
+def test_a_function_sent_to_a_worker_is_a_use():
+    assert used_in("from .mail import send\n\n\ndef buy(user):\n    send.delay(user)\n", "buy")["dropped"] == 0
+
+
+def test_calling_something_on_a_class_does_not_use_how_it_is_made():
+    source = "from .mail import Button\n\n\ndef buy():\n    return Button.press(None)\n"
+    assert used_in(source, "buy", "Button.__init__")["dropped"] == 1
+
+
+def test_a_class_that_extends_the_changed_one_uses_how_it_is_made():
+    source = "from .mail import Button as Plain\n\n\nclass Button(Plain):\n    {}\n\n\ndef show():\n    return Button()\n"
+    assert used_in(source.format("pass"), "show", "Button.__init__")["dropped"] == 0
+    assert used_in(source.format("def __init__(self):\n        pass"), "show", "Button.__init__")["dropped"] == 1
+
+
+def test_a_marker_made_by_a_wrapper_leads_to_the_page_it_marks():
+    source = "from .mail import guard\n\n\n@app.route('/files')\n@guard(\n    limit=3,\n)\ndef files():\n    return 1\n"
+    result = used_in(source, "<module>", "guard.wrap.check", line=5)
+    assert result["dropped"] == 0
+    assert (result["stops"][1]["code"], result["stops"][1]["end"]) == ("@guard(", True)
+    assert result["others"] == []
+
+
+def test_code_outside_functions_is_not_confirmed_by_a_line_inside_one():
+    source = "from .mail import send\n\n\ndef buy(user):\n    return send(user)\n"
+    assert used_in(source, "<module>")["dropped"] == 1
+    assert used_in(source + "\n\nsend(1)\n", "<module>")["stops"][1]["code"] == "send(1)"
+
+
+def test_a_line_ends_at_every_function_even_when_only_one_is_a_known_page():
+    source = "from .mail import send\n\n\n@app.get('/a')\ndef page():\n    send(1)\n\n\ndef sync():\n    send(2)\n\n\nJOBS = [send]\n"
+    answer = {"title": "A title", "starts": [], "stops": [
+        stop(name, "c1", "app/shop.py", name) for name in ("page", "sync", "<module>")]}
+    part = {"id": "app/mail.py::send", "path": "app/mail.py", "qualname": "send", "line_start": 1}
+    result = build_subway(answer, [part], {"app/mail.py": b"def send(user):\n    return user\n", "app/shop.py": source.encode()})
+    assert [item["name"] for item in result["stops"] if item["end"]] == ["Name page", "Name sync"]
+    assert [item["name"] for item in result["others"]] == ["Name <module>"]
+
+
+@pytest.mark.parametrize("body", [
+    "send = 0\n    return send",
+    "send, other = 1, 2\n    return other",
+    "for send in user:\n        jobs = [send]",
+])
+def test_a_variable_with_the_same_name_is_not_a_use(body):
+    assert used_in(f"from .mail import send\n\n\ndef buy(user):\n    {body}\n", "buy")["dropped"] == 1
+    assert used_in("from .mail import send\n\n\ndef buy(send):\n    return send\n", "buy")["dropped"] == 1
+
+
+@pytest.mark.parametrize("line, found", [
+    ("return self.press", True),
+    ("self.action = Button.press", True),
+    ("return self.other.press", False),
+    ("return other.press", False),
+])
+def test_a_method_handed_on_by_its_own_class_is_a_use(line, found):
+    source = f"class Button:\n    def press(self):\n        pass\n\n    def pick(self, other):\n        {line}\n"
+    part = {"id": "app/ui.py::Button.press", "path": "app/ui.py", "qualname": "Button.press", "line_start": 2}
+    answer = {"title": "A title", "starts": [], "stops": [stop("a", "c1", "app/ui.py", "Button.pick", 6)]}
+    assert (build_subway(answer, [part], {"app/ui.py": source.encode()})["dropped"] == 0) is found
+
+
+def test_a_value_on_another_class_is_not_a_method():
+    source = "from .mail import Button\n\n\nclass Shop:\n    def buy(self):\n        return self.press\n"
+    assert used_in(source, "Shop.buy", "Button.press")["dropped"] == 1
+    assert used_in(source.replace("self.press", "Button.press"), "Shop.buy", "Button.press")["dropped"] == 0

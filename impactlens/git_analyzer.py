@@ -3,7 +3,7 @@
 from itertools import pairwise
 from pathlib import Path
 
-from .analyzer import analyze_repository, analyze_sources
+from .analyzer import analyze_repository, analyze_sources, read_imports
 from .changes import changed_python_line_ranges, changed_symbols, python_file_changes
 from .domain import Version
 from .git_reader import fetch_missing_files, resolve_commit, run_git
@@ -219,15 +219,15 @@ def _optional(**fields):
 
 
 def _analyze_with_detected_root(repository, base_commit, target_commit):
-    plain = analyze_change(repository, base_commit, target_commit)
-    hint = plain.get("import_root_hint")
-    if hint is None:
-        return plain
-    try:
-        rooted = analyze_change(repository, base_commit, target_commit, import_root=hint["folder"])
-    except ImportRootError:
-        return plain
-    return {**rooted, "import_root_detected": hint}
+    target = _comparison(repository, base_commit, target_commit, None)["target"]
+    hint = import_root_hint(read_imports(read_python_files(repository, target)[0]))
+    if hint is not None:
+        try:
+            rooted = analyze_change(repository, base_commit, target_commit, import_root=hint["folder"])
+            return {**rooted, "import_root_detected": hint}
+        except ImportRootError:
+            pass
+    return analyze_change(repository, base_commit, target_commit)
 
 
 def analyze_change(repository, base_commit, target_commit=None, *, import_root=None, detect_import_root=False):
