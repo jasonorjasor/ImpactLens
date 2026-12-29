@@ -199,3 +199,11 @@ test('the lowest name on a narrow column stays inside the map', () => {
     assert.ok(scene.height >= lowest.y + 22 + 4 * 19.2, `four rows end below the map at ${width}`)
   }
 })
+
+test('the map says why the first test comes first', async () => {
+  const panel = async (id) => (await renderComponent('/src/App.jsx', 'Report', { report: saved(id), initialView: 'subway' })).split('Test to run first:')[1]
+  assert.match(await panel('shopping-list'), /First because this pull request also edits it\. No call to the changed code was found/)
+  const called = await panel('one-line')
+  assert.match(called, /It calls the changed code directly\./)
+  assert.doesNotMatch(called, /also edits it/)
+})

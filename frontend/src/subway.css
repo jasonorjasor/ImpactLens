@@ -56,6 +56,7 @@
 .subway-file a { color: inherit; text-underline-offset: 3px; }
 .subway .subway-tests { margin: 0 0 0 8px; padding: 4px 12px; background: #fff; color: #14213d; }
 .subway .subway-tests:hover:not(:disabled) { background: #eef2fb; }
+.subway-reason { display: block; margin-top: 6px; }
 .subway-note { max-width: 90ch; margin: 12px 0 20px; color: #5a5f69; font-size: 14px; }
 .subway-empty { max-width: 640px; margin: 24px 0; }
 .subway-empty h3 { margin: 0 0 6px; font-size: 22px; }

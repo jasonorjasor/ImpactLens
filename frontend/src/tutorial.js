@@ -17,6 +17,6 @@ export function tutorialSteps(hasTest) {
     { id: 'why', text: 'Now only its route is lit. Each step here says why it needs the one before it, with the line of code.' },
     { id: 'break', text: 'What if the change has a mistake? Press “What if it breaks?”', doIt: true },
     { id: 'could', text: 'These things could stop working. It is a warning, not proof.' },
-    ...(hasTest ? [{ id: 'test', text: 'So run this test first. A test is code that checks the app still works.' }] : []),
+    ...(hasTest ? [{ id: 'test', text: 'So run this test first. The reason is below its name. A test is code that checks the app still works.' }] : []),
   ]
 }

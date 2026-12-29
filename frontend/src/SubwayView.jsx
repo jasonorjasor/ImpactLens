@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SourceLocation } from './SourceEvidence.jsx'
 import { endingsOf, everyStep, lineThrough, subwayScene, trainPath } from './subwayScene.js'
+import { rankedTests, runFirstReason, WHOLE_CHANGE } from './testMap.js'
 import { hasSeenTutorial, rememberTutorial, tutorialSteps } from './tutorial.js'
 
 const ICONS = {
@@ -56,13 +57,15 @@ function Panel({ subway, scene, selected, broken, report, pointed, onShowTests }
     <p>{endings.map((item) => item.name).join(', ')}.</p>
   </>
   const apart = subway.parts.filter((part) => !part.reached)
-  const first = report.test_suggestions?.[0]
+  const tests = rankedTests(report, WHOLE_CHANGE)
+  const [first] = tests
+  const reason = runFirstReason(tests, WHOLE_CHANGE, report.pull_request ? 'pull request' : 'comparison')
   return <>
     <h3>What changed</h3>
     <ItemList items={subway.parts.filter((part) => part.reached)} report={report} />
     {apart.length > 0 && <><h4>Changed, but no line to something people do was found</h4><ItemList items={apart} report={report} /></>}
     {subway.others?.length > 0 && <><h4>Other code that uses the change</h4><ItemList items={subway.others} report={report} /></>}
-    {first && <p className={pointed ? 'is-pointed' : undefined}>Test to run first: <code>{first.path}</code> <button type="button" className="subway-tests" onClick={onShowTests}>See the tests</button></p>}
+    {first && <p className={pointed ? 'is-pointed' : undefined}>Test to run first: <code>{first.path}</code> <button type="button" className="subway-tests" onClick={onShowTests}>See the tests</button><span className="subway-reason">{reason.text}</span></p>}
   </>
 }
 
