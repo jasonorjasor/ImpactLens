@@ -459,3 +459,11 @@ Each entry records a meaningful choice: what was chosen, why, the alternative, i
 - Alternative: a video or a help page. Both are away from the map, and neither lets the reader try it. A window over the page was not chosen because it hides what it explains.
 - Limitation: it teaches how to read the map, not the change itself. It covers the subway map only, not the Map and List views or how to start the app. No one new to ImpactLens has tried it yet. When the browser blocks storage, it does not open by itself.
 - Evidence: the tests for a first visit, a return visit, a map without tests, and blocked storage failed before it was built. All six steps were followed in Chrome at 1280 and 390 pixels wide without page errors. A long test file name, which ran off the side of a phone screen, now wraps.
+
+## 2026-12-29: Say why the first test comes first on the subway map
+
+- Choice: under "Test to run first", the subway map now shows the sentence the Map view already wrote, such as "First because this pull request also edits it." The tutorial's last step points to it.
+- Reason: the milestone 3 check asks which test to run first and what evidence leads there. The subway map, which opens first, answered only the first half.
+- Alternative: explain it in the tutorial alone. That would leave out everyone who skips it, and the reason differs between changes.
+- Limitation: the sentence is for the whole pull request, while the Map view starts on one function, so the two can be worded differently. In five of the six demo examples the first test is one the author already edited, which a reviewer could find without ImpactLens.
+- Evidence: the new test failed before the change. All six examples were opened in Chrome and show their reason.
